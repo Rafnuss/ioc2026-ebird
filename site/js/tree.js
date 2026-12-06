@@ -130,23 +130,37 @@ export function drawTree(el, { newick, has, nameOf, orderOf, on, onSelect, uid =
     .attr("class", (d) => `tip ${on(d.data.name) ? "on" : "off"}`)
     .attr("transform", (d) => `rotate(${d.x - 90}) translate(${d.r},0)`);
   tip.append("circle").attr("class", "dot").attr("r", width < 520 ? 1.8 : 2.4);
-  tip.append("circle").attr("class", "hit").attr("r", Math.max(4, Math.min(9, (Math.PI * R * step) / 180)));
-  tip.append("title").text((d) => nameOf(d.data.name));
 
   // selected label, along the radius
   const sel = svg.append("g").attr("class", "sel-label").attr("pointer-events", "none");
 
+  // tips are a few pixels apart, too small to aim at: a ring over the tips and the order
+  // band picks the tip nearest to the pointer's angle instead
+  const ring = svg.append("path").attr("class", "tip-ring")
+    .attr("d", d3.arc()({ innerRadius: Math.max(0, R - 28), outerRadius: outer, startAngle: 0, endAngle: 2 * Math.PI }));
   const tipEl = document.createElement("div");
   tipEl.className = "tree-tip";
   tipEl.hidden = true;
-  tip.on("pointerenter", (e, d) => {
+  let hover = null;
+  const nearest = (e) => {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.node().getScreenCTM().inverse());
+    const a = ((Math.atan2(p.y, p.x) * 180) / Math.PI + 90 + 360) % 360;
+    const k = Math.round((a - leaves[0].x) / step);
+    return leaves[((k % leaves.length) + leaves.length) % leaves.length];
+  };
+  ring.on("pointermove", (e) => {
+    const d = nearest(e);
+    if (d !== hover) { hover = d; tip.classed("hover", (t) => t === d); }
     tipEl.textContent = `${nameOf(d.data.name)}${on(d.data.name) ? "" : " (not in this scope)"}`;
     tipEl.hidden = false;
     const b = el.getBoundingClientRect();
-    tipEl.style.left = `${e.clientX - b.left + 12}px`;
+    // right half: the label goes left of the pointer, so it stays over the tree
+    const x = e.clientX - b.left, right = x > b.width / 2;
+    tipEl.style.left = right ? "" : `${x + 12}px`;
+    tipEl.style.right = right ? `${b.width - x + 12}px` : "";
     tipEl.style.top = `${e.clientY - b.top - 10}px`;
-  }).on("pointerleave", () => { tipEl.hidden = true; })
-    .on("click", (e, d) => onSelect(d.data.name));
+  }).on("pointerleave", () => { hover = null; tip.classed("hover", false); tipEl.hidden = true; })
+    .on("click", (e) => onSelect(nearest(e).data.name));
 
   el.append(svg.node(), tipEl);
 

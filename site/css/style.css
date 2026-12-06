@@ -32,7 +32,7 @@
   --base: #5f6a7c;           /* baseline years, neutral */
   --base-band: rgba(140, 152, 170, 0.22);
   --congress-band: rgba(46, 196, 214, 0.08);
-  --session-band: rgba(224, 129, 79, 0.10);
+  --session-band: rgba(231, 102, 36, 0.20);
   --good: #53c556;
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 8px 30px rgba(0, 0, 0, 0.35);
   --ebird-ink: #f3f0e8;
@@ -67,7 +67,7 @@
   --base: #a3a7aa;
   --base-band: rgba(120, 126, 130, 0.16);
   --congress-band: rgba(10, 143, 163, 0.07);
-  --session-band: rgba(164, 69, 27, 0.08);
+  --session-band: rgba(224, 96, 31, 0.14);
   --good: #006c10;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(30, 25, 10, 0.06);
   --ebird-ink: #2e261f;          /* eBird logo colours */
@@ -75,7 +75,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-padding-top: 72px; }
+html { scroll-padding-top: calc(var(--topbar-h, 60px) + 12px); }
 body {
   margin: 0;
   background: var(--page);
@@ -213,8 +213,14 @@ main { max-width: 1320px; margin: 0 auto; padding: 0 clamp(14px, 3vw, 32px) 64px
 .maplibregl-popup-close-button { color: var(--ink-2); font-size: 18px; }
 .pop h4 { margin: 0 0 4px; font-size: 14px; }
 .pop .row { color: var(--ink-2); }
-.venue-marker { width: 38px; height: 38px; border-radius: 50%; background: #fff; border: 2px solid var(--accent); display: grid; place-items: center; box-shadow: 0 2px 10px rgba(0,0,0,.4); cursor: pointer; }
-.venue-marker img { height: 26px; width: auto; }
+.venue-marker { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid var(--gold); display: grid; place-items: center; box-shadow: 0 1px 6px rgba(0,0,0,.45); cursor: pointer; }
+.venue-marker img { height: 17px; width: auto; }
+/* location popups: compact, and scroll instead of running off the map */
+.loc-pop .maplibregl-popup-content { padding: 10px 12px !important; }
+.loc-pop .pop { overflow: auto; padding-right: 6px; }
+.loc-pop .pop h4 { padding-right: 16px; }
+.loc-pop .pop .row + .row { margin-top: 1px; }
+.maplibregl-ctrl button.map-reset { display: grid; place-items: center; color: #333; }
 
 /* ---------------------------------------------------------------- stat tiles -- */
 .stat { display: flex; flex-direction: column; gap: 2px; }
@@ -300,6 +306,9 @@ td .sci { color: var(--ink-3); font-style: italic; font-size: 12px; }
 .site-foot a { color: var(--ink-2); }
 
 .loading { display: grid; place-items: center; min-height: 60vh; color: var(--ink-2); }
+.boot-help { max-width: 560px; background: var(--surface); border: 1px solid var(--ring); border-radius: 16px; padding: 22px 26px; }
+.boot-help h2 { font-size: 28px; text-transform: uppercase; margin-bottom: 8px; color: var(--ink); }
+.boot-help pre { background: var(--surface-2); padding: 10px 12px; border-radius: 10px; overflow: auto; color: var(--ink); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
 details summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
 

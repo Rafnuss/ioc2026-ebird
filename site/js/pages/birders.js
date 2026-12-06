@@ -21,7 +21,7 @@ const RANKS = [
 const rankOf = (k) => RANKS.find((r) => r.k === k) || RANKS[0];
 
 let showAll = false;
-let lastCtx = null;
+let lastCtx = null, lastMe = null;
 
 function href(params) {
   const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== "")).toString();
@@ -78,10 +78,13 @@ export function mount(el) {
     <div class="card bd-find">
       <div class="bd-card-head"><h3>Find yourself</h3></div>
       <div class="bd-search">
-        <input class="search" id="bd-q" type="search" list="bd-names" placeholder="Your name as on eBird" autocomplete="off" aria-label="Find a birder by name">
+        <div class="bd-qwrap">
+          <input class="search" id="bd-q" type="search" placeholder="Type part of your name" autocomplete="off" spellcheck="false"
+            role="combobox" aria-expanded="false" aria-controls="bd-sugg" aria-autocomplete="list" aria-label="Find a birder by name">
+          <ul class="bd-sugg" id="bd-sugg" role="listbox" aria-label="Matching birders" hidden></ul>
+        </div>
         <button class="chip" id="bd-random" type="button" title="Show a random attendee">Surprise me</button>
       </div>
-      <datalist id="bd-names"></datalist>
       <div id="bd-me"></div>
     </div>
   </div>
@@ -97,13 +100,74 @@ export function mount(el) {
     lastCtx.go("birders", clean({ rank: b.dataset.rank, me: lastCtx.params.get("me") }));
   });
   $(".bd-more", el).addEventListener("click", () => { showAll = !showAll; if (lastCtx) drawBoard(lastCtx); });
-  const q = $("#bd-q", el);
-  const pick = () => {
-    const i = lastCtx?.D.obsByName.get(q.value.trim());
-    if (i && i > 0) lastCtx.go("birders", clean({ rank: lastCtx.params.get("rank"), me: i }));
+  // name search: accent- and case-insensitive, any part of the name, suggestions as a list
+  const q = $("#bd-q", el), sugg = $("#bd-sugg", el);
+  let hits = [], active = -1;
+  const showSugg = (on) => { sugg.hidden = !on; q.setAttribute("aria-expanded", String(on)); };
+  const choose = (i) => {
+    if (!lastCtx || !(i > 0)) return;
+    showSugg(false);
+    q.value = lastCtx.D.observers[i].n;
+    lastCtx.go("birders", clean({ rank: lastCtx.params.get("rank"), me: i }));
   };
-  q.addEventListener("change", pick);
-  q.addEventListener("input", () => { if (lastCtx?.D.obsByName.has(q.value.trim())) pick(); });
+  const mark = (k) => {
+    active = k;
+    [...sugg.children].forEach((li, j) => li.setAttribute("aria-selected", String(j === k)));
+    if (k >= 0) { q.setAttribute("aria-activedescendant", `bd-s${k}`); sugg.children[k]?.scrollIntoView({ block: "nearest" }); }
+    else q.removeAttribute("aria-activedescendant");
+  };
+  const suggest = () => {
+    if (!lastCtx) return;
+    hits = findBirders(lastCtx, q.value);
+    if (!q.value.trim()) { showSugg(false); return; }
+    const obs = lastCtx.V.observers();
+    sugg.innerHTML = hits.length ? hits.map((i, k) => {
+      const x = obs[i];
+      return `<li id="bd-s${k}" role="option" aria-selected="false" data-i="${i}">
+        <span class="nm">${hl(lastCtx.D.observers[i].n, q.value)}</span>
+        <span class="small muted">${x ? `${fmt(x.nsp)} species` : "not in this scope"}</span></li>`;
+    }).join("") : `<li class="bd-sugg-none small muted">No attendee matches “${esc(q.value.trim())}”.</li>`;
+    mark(hits.length ? 0 : -1);
+    showSugg(true);
+  };
+  q.addEventListener("input", suggest);
+  q.addEventListener("focus", () => { if (q.value.trim() && !sugg.children.length) suggest(); else if (q.value.trim() && hits.length) showSugg(true); });
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (sugg.hidden) suggest();
+      if (!hits.length) return;
+      e.preventDefault();
+      mark((active + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (sugg.hidden) suggest();
+      if (hits.length) choose(hits[Math.max(0, active)]);
+    } else if (e.key === "Escape") {
+      if (!sugg.hidden) { e.preventDefault(); showSugg(false); }
+    }
+  });
+  // mousedown, not click: picking must happen before the input's blur hides the list
+  sugg.addEventListener("mousedown", (e) => {
+    const li = e.target.closest("li[data-i]");
+    if (!li) return;
+    e.preventDefault();
+    choose(Number(li.dataset.i));
+  });
+  sugg.addEventListener("mousemove", (e) => {
+    const li = e.target.closest("li[data-i]");
+    if (li) mark([...sugg.children].indexOf(li));
+  });
+  q.addEventListener("blur", () => setTimeout(() => showSugg(false), 120));
+  // the search field's clear button also closes the card
+  q.addEventListener("search", () => {
+    if (!q.value && lastCtx?.params.get("me")) lastCtx.go("birders", clean({ rank: lastCtx.params.get("rank") }));
+  });
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pick]");
+    if (b) choose(Number(b.dataset.pick));
+    const s = e.target.closest("[data-scope-to]");
+    if (s) document.querySelector(`#scope button[data-scope="${s.dataset.scopeTo}"]`)?.click();
+  });
   $("#bd-random", el).addEventListener("click", () => {
     if (!lastCtx) return;
     const { people } = prep(lastCtx);
@@ -113,6 +177,39 @@ export function mount(el) {
 }
 const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== ""));
 
+// ---- name search ------------------------------------------------------------------------
+const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// birders whose name contains every typed word; names starting with the query first, then
+// those active in this scope, then by species
+function findBirders(ctx, text, max = 8) {
+  const words = fold(text).trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const obs = ctx.V.observers();
+  const out = [];
+  ctx.D.observers.forEach((o, i) => {
+    if (i === 0) return;
+    const n = fold(o.n);
+    if (!words.every((w) => n.includes(w))) return;
+    const start = n.startsWith(words[0]) || n.includes(" " + words[0]) ? 0 : 1;
+    out.push({ i, start, nsp: obs[i]?.nsp ?? -1 });
+  });
+  return out.sort((a, b) => a.start - b.start || (b.nsp >= 0) - (a.nsp >= 0) || b.nsp - a.nsp).slice(0, max).map((d) => d.i);
+}
+// highlight the typed words in a name (accent-insensitive)
+function hl(name, text) {
+  const words = fold(text).trim().split(/\s+/).filter(Boolean);
+  const f = fold(name), on = new Array(name.length).fill(false);
+  // fold() keeps one character per character for Latin names (it only drops combining marks
+  // that NFD added), so positions line up after re-composing
+  if (f.length === name.length) for (const w of words) { let k = f.indexOf(w); while (k >= 0) { for (let j = k; j < k + w.length; j++) on[j] = true; k = f.indexOf(w, k + 1); } }
+  let html = "", open = false;
+  [...name].forEach((ch, j) => {
+    if (on[j] !== open) { html += on[j] ? "<mark>" : "</mark>"; open = on[j]; }
+    html += esc(ch);
+  });
+  return html + (open ? "</mark>" : "");
+}
+
 export function render(ctx) {
   lastCtx = ctx;
   const el = $("#page-birders");
@@ -120,13 +217,18 @@ export function render(ctx) {
     const r = rankOf(ctx.params.get("rank"));
     $(".bd-ranks", el).innerHTML = RANKS.map((x) =>
       `<button class="chip" data-rank="${x.k}" aria-pressed="${x.k === r.k}"${x.tip ? ` title="${esc(x.tip)}"` : ""}>${esc(x.label)}</button>`).join("");
-    const { people } = prep(ctx);
-    $("#bd-names", el).innerHTML = [...people].sort((a, b) => ctx.D.observers[a.i].n.localeCompare(ctx.D.observers[b.i].n))
-      .map((x) => `<option value="${esc(ctx.D.observers[x.i].n)}"></option>`).join("");
     drawBoard(ctx);
     drawRecords(ctx);
   }
   drawMe(ctx);
+  // a birder picked while the card is off screen (one column on a phone, or far down the
+  // leaderboard): bring the card into view
+  const me = meOf(ctx);
+  if (ctx.changed === "params" && me != null && me !== lastMe) {
+    const card = $(".bd-find", el), r = card.getBoundingClientRect();
+    if (r.top < 0 || r.top > innerHeight - 120) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  lastMe = me;
 }
 
 // ---- leaderboard ------------------------------------------------------------------------
@@ -168,7 +270,18 @@ function drawMe(ctx) {
   const q = $("#bd-q");
   if (me == null) {
     if (document.activeElement !== q) q.value = "";
-    el.innerHTML = `<p class="muted small bd-hint">Type your name as it appears on eBird, or click a name in the leaderboard.</p>`;
+    // something to click instead of an empty panel: the top of the current ranking, and
+    // the presenters who went birding
+    const r = rankOf(ctx.params.get("rank"));
+    const { people } = prep(ctx);
+    const top = people.filter((x) => r.v(x) > 0).sort((a, b) => r.v(b) - r.v(a) || b.nsp - a.nsp).slice(0, 6);
+    const shown = new Set(top.map((x) => x.i));
+    const pres = people.filter((x) => D.observers[x.i].p && !shown.has(x.i)).sort((a, b) => b.nsp - a.nsp).slice(0, 6);
+    const chips = (xs, val) => xs.map((x) => `<button class="chip" type="button" data-pick="${x.i}">${esc(D.observers[x.i].n)} <span class="muted">${val(x)}</span></button>`).join("");
+    el.innerHTML = `<p class="muted small bd-hint">Type a few letters of your name as it appears on eBird (accents optional), or click any name.</p>
+      <div class="bd-lbl">Top for ${esc(r.unit)}</div><div class="chips bd-quick">${chips(top, (x) => r.f(r.v(x)))}</div>
+      ${pres.length ? `<div class="bd-lbl">More presenters</div><div class="chips bd-quick">${chips(pres, (x) => `${fmt(x.nsp)} sp.`)}</div>` : ""}
+      <p class="muted small bd-hint">${fmt(people.length)} attendees have checklists in this scope.</p>`;
     return;
   }
   const ob = D.observers[me];
@@ -177,7 +290,9 @@ function drawMe(ctx) {
   const url = profileUrl(ob.h);
   const head = `<div class="me-name">${esc(ob.n)}${ob.p ? `<span class="badge">Presenter</span>` : ""}${url ? `<a class="small bd-prof" href="${url}" target="_blank" rel="noopener">eBird profile ↗</a>` : ""}</div>`;
   if (!x) {
-    el.innerHTML = `${head}<p class="muted small">No checklists in this scope. Try the other one (top right).</p>`;
+    const other = ctx.scope === "congress" ? "trip" : "congress";
+    el.innerHTML = `${head}<p class="muted small bd-hint">No checklists in this scope.</p>
+      <button class="chip" type="button" data-scope-to="${other}">Show ${other === "trip" ? "the whole trip" : "the congress in Mérida"}</button>`;
     return;
   }
   const c = prep(ctx);
@@ -201,7 +316,7 @@ function drawMe(ctx) {
   const rk = rankOf(ctx.params.get("rank")).k;
   el.innerHTML = `${head}
     <div class="me-grid">
-      ${stat(fmt(x.nsp), `species · #${rank} of ${fmt(c.people.length)}`)}
+      ${stat(fmt(x.nsp), x.nsp ? `species · #${rank} of ${fmt(c.people.length)}` : "species")}
       ${stat(fmt(x.n), "checklists")}
       ${stat(fmt1(x.hours), "hours")}
       ${stat(fmt1(x.km), "km on foot")}
@@ -221,7 +336,7 @@ function drawMe(ctx) {
     </ul>
     ${topMates.length ? `<div class="lbl bd-lbl">Birded most with</div>
     <ul class="bd-mates">${topMates.map(([o, k]) => `<li><a href="${href({ rank: rk, me: o })}">${esc(D.observers[o].n)}</a> <span class="muted small">${k} outing${k > 1 ? "s" : ""}</span></li>`).join("")}</ul>` : ""}
-    <details class="bd-sp"><summary>All ${fmt(x.nsp)} species</summary>
+    <details class="bd-sp"${x.nsp ? "" : " hidden"}><summary>All ${fmt(x.nsp)} species</summary>
       <ol class="bd-splist">${[...x.species].sort((a, b) => a - b).map((s) => `<li>${spLink(s)}</li>`).join("")}</ol>
     </details>`;
   const cong = new Set(D.congressDays);

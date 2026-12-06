@@ -187,7 +187,7 @@ function drawCard(s, ctx) {
   }
   const card = $("#sp-card", root);
   card.innerHTML = `
-    <div class="spc-img">${stickerImg(s, "sticker spc-sticker")}</div>
+    ${sp.img ? `<div class="spc-img">${stickerImg(s, "sticker spc-sticker")}</div>` : ""}
     <h2 class="spc-en">${esc(sp.en)}</h2>
     <div class="spc-sci">${esc(sp.sci)}</div>
     <div class="spc-fam">${esc(sp.fam)} · ${esc(sp.ord)}</div>

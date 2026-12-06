@@ -24,6 +24,22 @@
 .bd-search { display: flex; gap: 8px; align-items: center; }
 .bd-search .search { flex: 1; max-width: none; min-width: 0; }
 .bd-hint { margin: 14px 2px 4px; }
+.bd-qwrap { position: relative; flex: 1 1 200px; min-width: 0; }
+.bd-qwrap .search { max-width: none; }
+.bd-sugg {
+  position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none;
+  background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  max-height: 320px; overflow: auto;
+}
+.bd-sugg li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 9px; border-radius: 7px; cursor: pointer; font-size: 14px; }
+.bd-sugg li .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-sugg li .small { flex: none; }
+.bd-sugg li[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.bd-sugg li mark { background: none; color: var(--accent); font-weight: 700; }
+.bd-sugg li.bd-sugg-none { cursor: default; }
+.bd-quick { gap: 6px; }
+.bd-quick .chip { padding: 5px 10px; }
+.bd-quick .chip .muted { font-weight: 500; margin-left: 2px; }
 #bd-me .me-name { margin-top: 14px; font-size: 28px; line-height: 1.1; }
 .bd-prof { font-family: Inter, system-ui, sans-serif; font-weight: 500; }
 #bd-me .me-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
@@ -85,4 +101,5 @@
   .bd-lb li { grid-template-columns: 28px minmax(0, 1fr) 54px; }
   .bd-lb li .barcell { display: none; }
   .bd-search { flex-wrap: wrap; }
+  .bd-qwrap { flex-basis: 100%; }
 }

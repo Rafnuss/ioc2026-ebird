@@ -96,11 +96,11 @@
 .phylo { display: block; max-width: 100%; height: auto; font-family: Inter, system-ui, sans-serif; }
 .phylo .links path { fill: none; stroke: var(--ink-3); stroke-opacity: 0.45; stroke-width: 0.8; }
 .phylo .links path.hl { stroke: var(--highlight); stroke-opacity: 1; stroke-width: 2; }
-.phylo .tip { cursor: pointer; }
+.phylo .tip { pointer-events: none; }
+.phylo .tip-ring { fill: transparent; cursor: pointer; }
 .phylo .tip .dot { fill: var(--base); opacity: 0.55; }
 .phylo .tip.on .dot { fill: var(--series); opacity: 1; }
-.phylo .tip .hit { fill: transparent; }
-.phylo .tip:hover .dot { fill: var(--ink); opacity: 1; }
+.phylo .tip.hover .dot { fill: var(--ink); opacity: 1; r: 4.5; }
 .phylo .tip.sel .dot { fill: var(--highlight); opacity: 1; r: 5; stroke: var(--surface); stroke-width: 1.5; }
 .phylo .oarc { fill: none; stroke: var(--ink-3); stroke-opacity: 0.55; stroke-width: 3; }
 .phylo .oarc.alt { stroke: var(--gold); stroke-opacity: 0.6; }

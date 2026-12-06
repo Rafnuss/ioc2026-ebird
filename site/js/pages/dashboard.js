@@ -13,7 +13,7 @@ let map = null, cur = null, timer = null, fitted = null;
 const NOTE = {
   checklists: (V) => `${fmt(V.kpi.complete)} complete`,
   species: (V) => `${V.kpi.specialties_found} of ${V.kpi.specialties_total} specialities`,
-  birders: (V) => `attendees${V.kpi.anonymous ? ` · +${fmt(V.kpi.anonymous)} anonymous lists` : ""}`,
+  birders: () => "attendees with a checklist",
   hours: () => "person-hours in the field",
   birds: () => "once per outing",
   km: () => "walked while birding",

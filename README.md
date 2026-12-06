@@ -60,6 +60,10 @@ python -m pipeline all              # first run: ~30 min (≈10k API calls), the
 python -m http.server -d site 8000  # open http://localhost:8000
 ```
 
+To look at the site, serve the `site` folder as above: opening `site/index.html` straight
+from disk does not work, because browsers block the scripts and data of a page opened as a
+file (the page then says so).
+
 Steps can be run on their own: `python -m pipeline feed checklists build export`.
 API responses are cached in `data/raw/` (git-ignored); recent days are refetched
 every 2 hours.

@@ -71,6 +71,21 @@
     <div id="info-body" class="info-body"></div>
   </dialog>
 
+  <script>
+    // The page needs a web server: browsers block its scripts and data on a file:// page, and
+    // a blocked or failed script would otherwise leave "Loading…" on screen for ever.
+    (function () {
+      var box = document.getElementById("loading");
+      function help(why) {
+        if (!box || box.hidden || box.textContent.indexOf("Loading") !== 0) return;   // started, or already explained
+        box.innerHTML = '<div class="boot-help"><h2>The page cannot start</h2><p>' + why + '</p>' +
+          '<p>Serve the <code>site</code> folder with a local web server, then open the address it prints:</p>' +
+          '<pre>python3 -m http.server -d site 8000</pre><p>and go to <a href="http://localhost:8000">http://localhost:8000</a>.</p></div>';
+      }
+      if (location.protocol === "file:") help("It was opened as a file. Browsers do not let a page opened from disk load its scripts and data.");
+      else setTimeout(function () { help("Its scripts or data did not load within 20 seconds (offline, or a blocked CDN?). Reload to try again."); }, 20000);
+    })();
+  </script>
   <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
