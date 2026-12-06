@@ -1,8 +1,10 @@
 // "Who birded with whom": attendees as circles (area = checklists), a line between two
 // attendees who shared outings (width = number of shared outings), colour = birding group
-// found by label propagation on that network. Force layout, computed once per scope.
+// found by label propagation on that network. Drawn on a canvas with force-graph: zoom and
+// pan keep lines and names at a constant size, and more names appear as you zoom in.
+import ForceGraph from "https://cdn.jsdelivr.net/npm/force-graph@1.52.1/+esm";
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
-import { fmt } from "./util.js";
+import { fmt, esc, cssVar } from "./util.js";
 
 const GROUP_COLORS = 10;
 
@@ -25,15 +27,17 @@ export function networkData(evObs, obs, names) {
     for (const [u, v] of [[a, b], [b, a]]) { if (!adj.has(u)) adj.set(u, new Map()); adj.get(u).set(v, n); }
     return { source: a, target: b, n };
   });
-  const nodes = [...ids].sort((a, b) => a - b).map((i) => ({
+  const nodes = [...ids].map((i) => ({
     id: i, n: obs[i]?.n || 0, name: names[i].n, p: names[i].p,
     deg: [...adj.get(i).values()].reduce((s, v) => s + v, 0), mates: adj.get(i).size,
-  }));
+  })).sort((a, b) => b.deg - a.deg || a.id - b.id);   // most connected first: they get the names
+  nodes.forEach((d, k) => { d.rank = k; });
   // birding groups: weighted label propagation (deterministic order, ties to the lower label)
   const label = new Map(nodes.map((d) => [d.id, d.id]));
+  const byId = [...nodes].sort((a, b) => a.id - b.id);
   for (let it = 0; it < 30; it++) {
     let changed = 0;
-    for (const d of nodes) {
+    for (const d of byId) {
       const score = new Map();
       for (const [v, n] of adj.get(d.id)) score.set(label.get(v), (score.get(label.get(v)) || 0) + n);
       let best = label.get(d.id), bv = score.get(best) || 0;
@@ -42,95 +46,114 @@ export function networkData(evObs, obs, names) {
     }
     if (!changed) break;
   }
-  const size = d3.rollup(nodes, (v) => v.length, (d) => label.get(d.id));
+  const size = new Map();
+  for (const d of nodes) size.set(label.get(d.id), (size.get(label.get(d.id)) || 0) + 1);
   const order = [...size].sort((a, b) => b[1] - a[1]).map(([l]) => l);
   for (const d of nodes) { const k = order.indexOf(label.get(d.id)); d.g = k < GROUP_COLORS && size.get(label.get(d.id)) > 2 ? k : -1; }
   return { nodes, links, adj, shared };
 }
 
-// draw into el; onPick(i) when a circle is clicked. Returns highlight(me).
+// one graph per container, given a scope's network. Returns focus(me).
+let G = null, host = null;
+const st = { hover: null, me: null, focus: null, on: null, fitted: false, net: null };
+const col = {};
+const readTheme = () => Object.assign(col, {
+  ink: cssVar("--ink"), ink2: cssVar("--ink-2"), ink3: cssVar("--ink-3"), surface: cssVar("--surface"), hi: cssVar("--highlight"),
+});
+const fade = (c, a) => { const x = d3.color(c); if (!x) return c; x.opacity = a; return x.formatRgb(); };
+const repaint = () => G && G.linkColor(G.linkColor());
+
+function refocus() {
+  st.focus = st.hover ?? st.me;
+  st.on = st.focus == null ? null : new Set([st.focus, ...(st.net?.adj.get(st.focus)?.keys() || [])]);
+  repaint();
+}
+
 export function drawNetwork(el, net, onPick) {
-  const { nodes, links, adj } = net;
-  const W = Math.max(320, el.clientWidth || 900);
-  const H = Math.round(Math.max(440, Math.min(760, W * 0.6)));
-  const r = d3.scaleSqrt().domain([1, d3.max(nodes, (d) => d.n) || 1]).range([3, 20]);
-  const lw = d3.scaleSqrt().domain([1, d3.max(links, (d) => d.n) || 1]).range([0.7, 8]);
-  const color = (d) => (d.g < 0 ? "var(--ink-3)" : d3.schemeTableau10[d.g]);
-
-  if (!net.laid) {
-    const sim = d3.forceSimulation(nodes)
-      .force("link", d3.forceLink(links).id((d) => d.id).distance((l) => 26 + 50 / Math.sqrt(l.n)).strength((l) => Math.min(1, 0.12 + 0.12 * Math.sqrt(l.n))))
-      .force("charge", d3.forceManyBody().strength(-55).distanceMax(320))
-      .force("collide", d3.forceCollide((d) => r(d.n) + 2))
-      .force("x", d3.forceX(W / 2).strength(0.07))
-      .force("y", d3.forceY(H / 2).strength(0.1))
-      .stop();
-    for (let k = 0; k < 320; k++) sim.tick();
-    net.sim = sim;
-    net.laid = { W, H };
+  readTheme();
+  if (host !== el || !el.querySelector(".net-canvas")) {
+    el.innerHTML = `<div class="net-canvas"></div>
+      <div class="net-tools">
+        <button class="icon-btn" type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button>
+        <button class="icon-btn" type="button" data-z="out" aria-label="Zoom out" title="Zoom out">−</button>
+        <button class="icon-btn" type="button" data-z="fit" aria-label="Show everyone" title="Show everyone">⤢</button>
+      </div>
+      <p class="net-hint small muted">Pinch or ctrl/⌘ + scroll to zoom · drag to pan · hover a circle for their birding partners</p>`;
+    host = el;
+    st.net = null;
+    G = new ForceGraph(el.querySelector(".net-canvas"))
+      .backgroundColor("rgba(0,0,0,0)")
+      .minZoom(0.3).maxZoom(8)
+      // the mouse wheel scrolls the page; pinch (ctrl + wheel) or ctrl/⌘ + scroll zooms
+      .enableZoomInteraction((e) => e.type !== "wheel" || e.ctrlKey || e.metaKey)
+      .nodeId("id")
+      .nodeLabel((d) => `<b>${esc(d.name)}</b>${d.p ? " · talk" : ""}<br>${fmt(d.n)} checklists<br>birded with ${d.mates} attendee${d.mates > 1 ? "s" : ""} on ${fmt(d.deg)} shared outing${d.deg > 1 ? "s" : ""}`)
+      .linkLabel((l) => `${esc(l.source.name)} &amp; ${esc(l.target.name)}: ${fmt(l.n)} shared outing${l.n > 1 ? "s" : ""}`)
+      .linkColor((l) => {
+        if (!st.on) return fade(col.ink3, 0.4);
+        return l.source.id === st.focus || l.target.id === st.focus ? fade(col.ink2, 0.9) : fade(col.ink3, 0.06);
+      })
+      .linkWidth((l) => st.LW(l))
+      .nodePointerAreaPaint((d, color, ctx) => {
+        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(d.x, d.y, st.R(d) + 2, 0, 2 * Math.PI); ctx.fill();
+      })
+      .nodeCanvasObject((d, ctx, s) => {
+        const r = st.R(d);
+        ctx.globalAlpha = st.on && !st.on.has(d.id) ? 0.15 : 1;
+        ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, 2 * Math.PI);
+        ctx.fillStyle = d.g < 0 ? col.ink3 : d3.schemeTableau10[d.g]; ctx.fill();
+        ctx.lineWidth = (d.id === st.me ? 3.5 : 1.2) / s;
+        ctx.strokeStyle = d.id === st.me ? col.hi : col.surface; ctx.stroke();
+        ctx.globalAlpha = 1;
+      })
+      // names last, on top: the focused birder's partners, or else the most connected,
+      // more of them as you zoom in, skipping any that would overlap
+      .onRenderFramePost((ctx, s) => {
+        const fs = 12 / s, boxes = [];
+        ctx.font = `600 ${fs}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        ctx.lineJoin = "round"; ctx.lineWidth = 3 / s; ctx.strokeStyle = col.surface; ctx.fillStyle = col.ink;
+        const want = st.on ? (d) => st.on.has(d.id) : (d) => d.rank < 8 * s * s;
+        for (const d of G.graphData().nodes) {
+          if (d.x == null || !want(d)) continue;
+          const y = d.y + st.R(d) + 3 / s, w = ctx.measureText(d.name).width;
+          if (boxes.some((b) => Math.abs(b.x - d.x) < (b.w + w) / 2 + 4 / s && Math.abs(b.y - y) < fs * 1.2)) continue;
+          boxes.push({ x: d.x, y, w });
+          ctx.strokeText(d.name, d.x, y); ctx.fillText(d.name, d.x, y);
+        }
+      })
+      .onNodeHover((d) => { st.hover = d ? d.id : null; el.style.cursor = d ? "pointer" : ""; refocus(); })
+      .onNodeClick((d) => st.pick?.(d.id))
+      .warmupTicks(120).cooldownTicks(150)
+      .onEngineStop(() => { if (!st.fitted) { st.fitted = true; G.zoomToFit(500, 24); } });
+    G.d3Force("charge").strength(-45).distanceMax(300);
+    G.d3Force("collide", d3.forceCollide((d) => st.R(d) + 1.5));
+    G.d3Force("x", d3.forceX(0).strength(0.06));
+    G.d3Force("y", d3.forceY(0).strength(0.08));
+    G.d3Force("link").distance((l) => 18 + 40 / Math.sqrt(l.n)).strength((l) => Math.min(1, 0.1 + 0.12 * Math.sqrt(l.n)));
+    el.querySelector(".net-tools").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-z]");
+      if (!b) return;
+      if (b.dataset.z === "fit") G.zoomToFit(400, 24);
+      else G.zoom(G.zoom() * (b.dataset.z === "in" ? 1.6 : 1 / 1.6), 300);
+    });
+    new MutationObserver(() => { readTheme(); repaint(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    addEventListener("resize", () => { if (host?.isConnected && host.clientWidth) G.width(host.clientWidth); });
   }
-  // fit the layout in the box
-  const [x0, x1] = d3.extent(nodes, (d) => d.x), [y0, y1] = d3.extent(nodes, (d) => d.y);
-  const k = Math.min(1.6, (W - 40) / Math.max(1, x1 - x0), (H - 40) / Math.max(1, y1 - y0));
-  const t0 = d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2, H / 2 - k * (y0 + y1) / 2).scale(k);
-
-  el.innerHTML = "";
-  const svg = d3.select(el).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", W).attr("height", H)
-    .attr("class", "net-svg").attr("role", "img").attr("aria-label", "Network of attendees who birded together");
-  const g = svg.append("g");
-  const zoom = d3.zoom().scaleExtent([0.4, 6]).on("zoom", (e) => g.attr("transform", e.transform));
-  svg.call(zoom).call(zoom.transform, t0).on("dblclick.zoom", null);
-
-  const link = g.append("g").attr("class", "net-links").selectAll("line").data(links).join("line")
-    .attr("stroke-width", (d) => lw(d.n));
-  link.append("title").text((d) => `${d.source.name} & ${d.target.name}: ${fmt(d.n)} shared outing${d.n > 1 ? "s" : ""}`);
-  const node = g.append("g").attr("class", "net-nodes").selectAll("g").data(nodes, (d) => d.id).join("g")
-    .attr("class", "net-node").attr("tabindex", 0).attr("role", "button")
-    .attr("aria-label", (d) => `${d.name}: ${d.n} checklists, birded with ${d.mates} attendees`);
-  node.append("circle").attr("r", (d) => r(d.n)).attr("fill", color);
-  node.append("title").text((d) => `${d.name}${d.p ? " (talk)" : ""}\n${fmt(d.n)} checklists · birded with ${d.mates} attendee${d.mates > 1 ? "s" : ""} on ${fmt(d.deg)} shared outing${d.deg > 1 ? "s" : ""}`);
-  // names of the most connected birders
-  const named = new Set(), boxes = [];
-  for (const d of [...nodes].sort((a, b) => b.deg - a.deg)) {
-    if (named.size >= 12) break;
-    const x = t0.applyX(d.x), y = t0.applyY(d.y) + k * r(d.n) + 11, w = d.name.length * 6.4;
-    if (boxes.some((b) => Math.abs(b.x - x) < (b.w + w) / 2 + 6 && Math.abs(b.y - y) < 16)) continue;
-    boxes.push({ x, y, w });
-    named.add(d.id);
+  st.pick = onPick;
+  if (st.net !== net) {
+    const rMax = Math.max(...net.nodes.map((d) => d.n), 1);
+    const wMax = Math.max(...net.links.map((d) => d.n), 2);
+    st.R = (d) => 2.5 + 15 * Math.sqrt(d.n / rMax);
+    st.LW = (l) => 0.6 + 5.4 * Math.sqrt((l.n - 1) / (wMax - 1));
+    st.net = net; st.fitted = false; st.hover = null;
+    // fresh copies: force-graph writes positions and replaces link ends with node objects
+    G.graphData({ nodes: net.nodes.map((d) => ({ ...d })), links: net.links.map((l) => ({ ...l })) });
   }
-  // names on their own layer, above every circle
-  const lbl = g.append("g").attr("class", "net-lbls").selectAll("text").data(nodes, (d) => d.id).join("text")
-    .attr("class", "net-lbl").attr("dy", (d) => r(d.n) + 11)
-    .text((d) => d.name).attr("display", (d) => (named.has(d.id) ? null : "none"));
-
-  const place = () => {
-    link.attr("x1", (d) => d.source.x).attr("y1", (d) => d.source.y).attr("x2", (d) => d.target.x).attr("y2", (d) => d.target.y);
-    node.attr("transform", (d) => `translate(${d.x},${d.y})`);
-    lbl.attr("x", (d) => d.x).attr("y", (d) => d.y);
-  };
-  place();
-  net.sim.on("tick", place);
-  node.call(d3.drag()
-    .on("start", (e, d) => { if (!e.active) net.sim.alphaTarget(0.25).restart(); d.fx = d.x; d.fy = d.y; })
-    .on("drag", (e, d) => { d.fx = e.x; d.fy = e.y; })
-    .on("end", (e, d) => { if (!e.active) net.sim.alphaTarget(0); d.fx = null; d.fy = null; }));
-  node.on("click", (e, d) => onPick(d.id))
-    .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(d.id); } });
-
-  let cur = null;
-  const focus = (i) => {
-    const on = i == null ? null : new Set([i, ...(adj.get(i)?.keys() || [])]);
-    svg.classed("focused", on != null);
-    node.classed("on", (d) => on?.has(d.id) ?? false).classed("me", (d) => d.id === i);
-    lbl.attr("display", (d) => ((on ? on.has(d.id) : named.has(d.id)) ? null : "none"));
-    link.classed("on", (d) => i != null && (d.source.id === i || d.target.id === i));
-  };
-  node.on("mouseenter", (e, d) => focus(d.id)).on("mouseleave", () => focus(cur))
-    .on("focus", (e, d) => focus(d.id)).on("blur", () => focus(cur));
-  // reset view button
-  d3.select(el).append("button").attr("class", "chip net-reset").attr("type", "button").text("Reset view")
-    .on("click", () => svg.transition().duration(400).call(zoom.transform, t0));
-  return (me) => { cur = nodes.some((d) => d.id === me) ? me : null; focus(cur); };
+  const W = el.clientWidth || 900;
+  G.width(W).height(Math.round(Math.max(460, Math.min(720, W * 0.58))));
+  return (me) => { st.me = net.adj.has(me) ? me : null; refocus(); };
 }
 
 export const legendHtml = (net) => `${fmt(net.nodes.length)} attendees shared at least one of ${fmt(net.shared)} shared outings.

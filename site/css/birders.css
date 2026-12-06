@@ -61,18 +61,13 @@
 .net-key .l { width: 18px; height: 3px; border-radius: 2px; background: var(--ink-3); }
 .net-key .g { width: 30px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #4e79a7, #f28e2c, #e15759, #76b7b2, #59a14f); }
 .bd-net { position: relative; }
-.net-svg { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; }
-.net-svg:active { cursor: grabbing; }
-.net-links line { stroke: var(--ink-3); stroke-opacity: 0.35; stroke-linecap: round; transition: stroke-opacity 0.15s; }
-.net-node { cursor: pointer; outline: none; }
-.net-node circle { stroke: var(--surface); stroke-width: 1.5; transition: opacity 0.15s; }
-.net-node:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
-.net-lbl { font-size: 11px; font-weight: 600; fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; pointer-events: none; }
-.net-svg.focused .net-node:not(.on) { opacity: 0.18; }
-.net-svg.focused .net-links line { stroke-opacity: 0.06; }
-.net-svg.focused .net-links line.on { stroke-opacity: 0.85; stroke: var(--ink-2); }
-.net-node.me circle { stroke: var(--highlight); stroke-width: 3.5; }
-.net-reset { position: absolute; right: 8px; top: 8px; }
+.net-canvas { border-radius: 10px; overflow: hidden; }
+.net-canvas canvas { display: block; }
+.net-tools { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
+.net-tools .icon-btn { width: 34px; height: 34px; font-size: 18px; line-height: 1; }
+.net-hint { margin: 4px 2px 0; }
+/* force-graph's tooltip */
+.bd-net .float-tooltip-kap { background: var(--surface); color: var(--ink); border: 1px solid var(--ring); box-shadow: var(--shadow); border-radius: 8px; padding: 6px 9px; font: 12.5px/1.4 Inter, system-ui, sans-serif; }
 .bd-records .rec-img .sticker { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
 #bd-me .me-grid .stat .value { font-size: 28px; }
 #bd-me .me-grid .stat .value small { font-size: 0.55em; color: var(--ink-3); font-weight: 600; }

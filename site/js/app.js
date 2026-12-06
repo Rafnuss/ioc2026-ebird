@@ -79,7 +79,9 @@ function common({ D }) {
   <h3>Whole trip, or congress days only</h3>
   <p>By default everything counts the <b>whole trip</b>: from ${dayLabel(e.window_start, false)}, the start of the earliest attendee's trip, to ${dayLabel(m.last_day, false)}. The <b>Congress days only</b> switch (top right) keeps the congress itself: ${dayLabel(e.congress_start, false)} from ${esc(e.congress_start_time)} (the evening opening; earlier lists that day, and lists without a start time, are left out) to ${dayLabel(e.congress_end, false)}. Both cover every attendee checklist in Yucatán, Quintana Roo and Campeche.</p>
   <h3>Data</h3>
-  <p>From the <a href="https://documenter.getpostman.com/view/664302/S1ENwy59" target="_blank" rel="noopener">eBird API 2.0</a> (Cornell Lab of Ornithology): every checklist of the window, its content, and eBird's notable sightings. Data generated ${esc(gen)} (Mérida time). Code: <a href="https://github.com/Rafnuss/ioc2026-ebird" target="_blank" rel="noopener">github.com/Rafnuss/ioc2026-ebird</a>. Built for fun during the congress; not an official IOC or eBird product.</p>`;
+  <p>From the <a href="https://documenter.getpostman.com/view/664302/S1ENwy59" target="_blank" rel="noopener">eBird API 2.0</a> (Cornell Lab of Ornithology): every checklist of the window, its content, and eBird's notable sightings. Data generated ${esc(gen)} (Mérida time). Code: <a href="https://github.com/Rafnuss/ioc2026-ebird" target="_blank" rel="noopener">github.com/Rafnuss/ioc2026-ebird</a>. Built for fun during the congress; not an official IOC or eBird product.</p>
+  <p>Species that eBird marks as sensitive are left out of its public data, so they are missing here and a birder's total can be a species or two below eBird's.</p>
+  <p>Illustrations: <a href="https://github.com/alchaincyf/huashu-bird-sticker" target="_blank" rel="noopener">Bird Album / huashu-bird-sticker</a>, CC BY 4.0. Maps: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, OpenFreeMap.</p>`;
 }
 
 function setupTheme() {

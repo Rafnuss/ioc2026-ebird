@@ -311,8 +311,6 @@ td .sci { color: var(--ink-3); font-style: italic; font-size: 12px; }
 .chart [aria-label="tip"] text { fill: var(--ink); }
 
 /* -------------------------------------------------------------------- footer -- */
-.site-foot { max-width: none; margin: 0 auto; padding: 18px clamp(12px, 1.6vw, 24px) 36px; border-top: 1px solid var(--ring); color: var(--ink-3); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
-.site-foot a { color: var(--ink-2); }
 
 .loading { display: grid; place-items: center; min-height: 60vh; color: var(--ink-2); }
 .boot-help { max-width: 560px; background: var(--surface); border: 1px solid var(--ring); border-radius: 16px; padding: 22px 26px; }
