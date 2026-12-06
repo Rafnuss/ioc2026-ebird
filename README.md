@@ -1,9 +1,9 @@
 # IOC 2026 × eBird
 
 What the attendees of the **29th International Ornithological Congress** (Mérida, Yucatán,
-30 Nov – 5 Dec 2026) saw, from their eBird checklists. One switch on every page chooses
-the scope: **Congress days** (30 Nov – 5 Dec) or **Whole trip** (15 Nov to the end), both
-anywhere in the Yucatán Peninsula.
+30 Nov – 5 Dec 2026) saw, from their eBird checklists, anywhere in the Yucatán Peninsula.
+Everything counts the **whole trip** (15 Nov to the end) by default; a **Congress days only**
+switch keeps the congress itself (30 Nov from the 18:00 opening to 5 Dec).
 
 ![preview](docs/preview.png)
 

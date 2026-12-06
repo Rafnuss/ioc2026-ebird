@@ -93,3 +93,11 @@ export function downloadCsv(name, header, rows) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+// Switch the scope from any page (the switch in the top bar does the rest).
+export function setScope(s) {
+  const box = document.getElementById("congress-only");
+  if (!box || box.checked === (s === "congress")) return;
+  box.checked = s === "congress";
+  box.dispatchEvent(new Event("change"));
+}

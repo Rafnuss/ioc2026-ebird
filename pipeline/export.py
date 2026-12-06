@@ -265,7 +265,8 @@ def export() -> None:
     social = ("Icebreaker", "Banquet", "Round tables", "IOU members meeting", "Workshops", "Poster")
     meta = {
         "event": {k: ev[k] for k in ("name", "short", "city", "congress_start", "congress_end",
-                                     "window_start", "window_end", "timezone")},
+                                     "window_start", "window_end", "timezone") if k in ev}
+                  | {"congress_start_time": ev.get("congress_start_time", "00:00")},
         "venue": venue, "host": host, "host_name": "Mérida", "states": STATES,
         "region_names": {r["code"]: r["name"] for r in rows(con, "SELECT code, name FROM region")},
         "sessions": {d["date"]: [[b["start"], b["end"], b["label"]] for b in d["blocks"]

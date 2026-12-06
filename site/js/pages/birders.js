@@ -2,7 +2,7 @@
 // Everything is computed in the selected scope. Anonymous lists (observer 0) count for
 // checklists and species elsewhere, but are never ranked as a person here.
 import { clNSpecies, clBirds, clLoc, clDate, clTime, clBirdingKm, isProper, counted } from "../store.js";
-import { $, esc, fmt, fmt1, dayLabel, checklistUrl, spLink, observerLink, profileUrl } from "../util.js";
+import { $, esc, fmt, fmt1, dayLabel, checklistUrl, spLink, observerLink, profileUrl, setScope } from "../util.js";
 import { spark } from "../charts.js";
 
 export const title = "Birders";
@@ -166,7 +166,7 @@ export function mount(el) {
     const b = e.target.closest("[data-pick]");
     if (b) choose(Number(b.dataset.pick));
     const s = e.target.closest("[data-scope-to]");
-    if (s) document.querySelector(`#scope button[data-scope="${s.dataset.scopeTo}"]`)?.click();
+    if (s) setScope(s.dataset.scopeTo);
   });
   $("#bd-random", el).addEventListener("click", () => {
     if (!lastCtx) return;

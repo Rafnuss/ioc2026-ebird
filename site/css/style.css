@@ -128,20 +128,24 @@ h3 { font-size: 18px; font-weight: 650; margin: 0; }
   width: 34px; height: 34px; border-radius: 10px; cursor: pointer; display: grid; place-items: center;
 }
 .icon-btn:hover { background: var(--surface-2); }
-/* scope toggle: a segmented control, the same on every page */
-.seg { display: inline-flex; border: 1px solid var(--ring); border-radius: 999px; padding: 2px; background: var(--surface); }
-.seg button { all: unset; cursor: pointer; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
-.seg button:hover { color: var(--ink); }
-.seg button[aria-pressed="true"] { background: var(--blue); color: #fff; }
-.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* scope switch: the whole trip by default, "congress days only" when on */
+.scope-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; user-select: none; }
+.scope-switch:hover { color: var(--ink); }
+.scope-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.scope-switch .track { position: relative; width: 32px; height: 18px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--ring); transition: background 0.15s; flex: none; }
+.scope-switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-3); transition: transform 0.15s, background 0.15s; }
+.scope-switch input:checked + .track { background: var(--blue); border-color: var(--blue); }
+.scope-switch input:checked + .track::after { transform: translateX(14px); background: #fff; }
+.scope-switch input:checked ~ .lbl { color: var(--ink); }
+.scope-switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
 #info-btn { font-family: Georgia, serif; font-style: italic; font-weight: 700; }
-@media (max-width: 1180px) { .topbar-inner { flex-wrap: wrap; gap: 4px 14px; padding-bottom: 6px; } .topbar .spacer { display: none; } .seg { order: 4; } }
+@media (max-width: 1180px) { .topbar-inner { flex-wrap: wrap; gap: 4px 14px; padding-bottom: 6px; } .topbar .spacer { display: none; } }
 @media (max-width: 760px) {
   .topbar { position: static; }   /* three rows on a phone: let them scroll away */
   .topbar nav { order: 3; width: 100%; margin: 0 -10px; }
+  .scope-switch { order: 4; width: 100%; padding: 2px 0 6px; }
   .brand img { height: 32px; }
   .ebird-logo { height: 20px; }
-  .seg { width: 100%; justify-content: stretch; } .seg button { flex: 1; text-align: center; }
 }
 
 /* ------------------------------------------------------------------- pages -- */

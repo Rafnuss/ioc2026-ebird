@@ -102,8 +102,9 @@ count for checklists and species, never as a person.
 ## Site data (`pipeline/export.py`)
 
 One file, `site/data/data.json` (about 200 kB gzipped); every count is computed in the
-browser for the chosen scope (`site/js/store.js`). The two scopes: **congress** (the congress days)
-and **trip** (the whole window); both cover the whole peninsula.
+browser for the chosen scope (`site/js/store.js`). The two scopes: **trip** (the whole window, the
+default) and **congress** ("congress days only": the first day from `congress_start_time`,
+18:00, to the last); both cover the whole peninsula.
 
 | Key | Content |
 |---|---|

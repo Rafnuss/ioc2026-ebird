@@ -33,6 +33,8 @@ export async function load() {
   });
   const m = D.meta;
   D.nCl = D.cl.sub.length;
+  const [hh, mm] = (m.event.congress_start_time || "00:00").split(":").map(Number);
+  D.congressStartMin = hh * 60 + mm;
   D.congressDays = D.days.map((d, i) => (d >= m.event.congress_start && d <= m.event.congress_end ? i : -1)).filter((i) => i >= 0);
   D.spByCode = new Map(D.species.map((s, i) => [s.c, i]));
   D.obsByName = new Map(D.observers.map((o, i) => [o.n, i]));
@@ -67,8 +69,10 @@ export const counted = (s) => !D.species[s].nc; // specialities hidden by eBird 
 
 export function inScope(i, scope) {
   if (scope === "trip") return true;
-  const d = D.days[D.cl.day[i]];
-  return d >= D.meta.event.congress_start && d <= D.meta.event.congress_end;
+  const d = D.days[D.cl.day[i]], e = D.meta.event;
+  if (d < e.congress_start || d > e.congress_end) return false;
+  // the first day counts from the opening only (lists without a start time are left out)
+  return d > e.congress_start || D.cl.t[i] >= D.congressStartMin;
 }
 
 // rarity in bits: how surprising a species is on these dates, from the share of days it was

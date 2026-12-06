@@ -2,7 +2,7 @@
 // that every species name on the page opens, the endemics, the twitches and a phylogeny.
 // The selection lives in the URL: #/species?sp=<code>&rank=<key>&filter=<key>.
 import { D, histRate, rarityBits, clTime, clDate, isRare as rare } from "../store.js";
-import { $, $$, esc, fmt, fmt1, pct, dayLabel, checklistUrl, speciesUrl, stickerImg, stickerCredit, spLink, observerLink } from "../util.js";
+import { $, $$, esc, fmt, fmt1, pct, dayLabel, checklistUrl, speciesUrl, stickerImg, stickerCredit, spLink, observerLink, setScope } from "../util.js";
 import { Plot, theme, base, draw, empty, tipStyle, rankBars, spark } from "../charts.js";
 import { drawTree } from "../tree.js";
 
@@ -196,7 +196,7 @@ function drawCard(s, ctx) {
     <p class="spc-hist">${hist}</p>
     <div class="spc-links"><a href="${speciesUrl(sp.c)}" target="_blank" rel="noopener">eBird species page</a>${sp.page ? ` · <a href="${esc(sp.page)}" target="_blank" rel="noopener">Bird Album</a>` : ""}</div>
     ${sp.img ? `<p class="spc-credit">${stickerCredit(s)}</p>` : ""}`;
-  $("#spc-trip", card)?.addEventListener("click", () => $('#scope button[data-scope="trip"]')?.click());
+  $("#spc-trip", card)?.addEventListener("click", () => setScope("trip"));
   const top = ($(".topbar")?.offsetHeight || 58) + 12;
   card.style.top = `${top}px`;
   card.style.maxHeight = narrow() ? "" : `calc(100vh - ${top + 12}px)`;
