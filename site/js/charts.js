@@ -12,6 +12,14 @@ function theme() {
   };
 }
 
+// Fewer date ticks on narrow charts, so labels never overlap.
+const nTicks = (el) => Math.max(3, Math.min(7, Math.floor((el.clientWidth || 600) / 95)));
+// Every n-th day label on a day-per-band axis when the days don't fit.
+const thinDays = (el, n) => {
+  const step = Math.ceil(n / Math.max(4, Math.floor((el.clientWidth || 600) / 30)));
+  return (lbl, i) => (i % step ? "" : lbl);
+};
+
 function base(el, opts) {
   const t = theme();
   const width = Math.max(260, el.clientWidth || 600);
@@ -72,7 +80,7 @@ export function bump(el, daily, region, congress) {
   const nowRows = rows.filter((r) => r.now != null);
   draw(el, base(el, {
     height: 300,
-    x: { type: "utc", label: null, tickFormat: (d) => dayLabel(d.toISOString(), false), ticks: 7 },
+    x: { type: "utc", label: null, tickFormat: (d) => dayLabel(d.toISOString(), false), ticks: nTicks(el) },
     y: { label: "complete checklists / day", grid: false, domain: [0, ymax], nice: true },
     marks: [
       Plot.rectY([1], { x1: new Date(+cs - day / 2), x2: new Date(+ce + day / 2), y1: 0, y2: ymax, fill: t.congress }),
@@ -101,7 +109,8 @@ export function whoPerDay(el, daily) {
     ROLES.map((role) => ({ date: d.date, label: dayLabel(d.date, false), role, n: (d.checklists || {})[role] || 0, congress: d.congress })));
   draw(el, base(el, {
     height: 310, marginLeft: 40, marginTop: 22, marginBottom: 44,
-    x: { label: null, domain: daily.filter((d) => !d.future).map((d) => dayLabel(d.date, false)), tickRotate: -45, tickSize: 0 },
+    x: { label: null, domain: daily.filter((d) => !d.future).map((d) => dayLabel(d.date, false)), tickRotate: -45, tickSize: 0,
+         tickFormat: thinDays(el, daily.filter((d) => !d.future).length) },
     y: { label: "checklists", grid: false },
     color: roleScale(),
     marks: [
@@ -160,17 +169,17 @@ export function hourly(el, hourly, schedule) {
 
 // ------------------------------------------------------- attendees present ---
 export function present(el, days) {
-  if (allZero(days, "n")) return empty(el, "No probable attendees identified yet.");
+  if (allZero(days, "n")) return empty(el, "No IOC attendees identified yet.");
   const t = theme();
   draw(el, base(el, {
     height: 250, marginLeft: 40, marginTop: 22, marginBottom: 44,
-    x: { label: null, domain: days.map((d) => dayLabel(d.date, false)), tickRotate: -45, tickSize: 0 },
+    x: { label: null, domain: days.map((d) => dayLabel(d.date, false)), tickRotate: -45, tickSize: 0, tickFormat: thinDays(el, days.length) },
     y: { label: "attendees", grid: false },
     marks: [
       Plot.gridY({ stroke: t.grid, strokeOpacity: 1 }),
       Plot.barY(days, { x: (d) => dayLabel(d.date, false), y: "n", fill: (d) => (d.congress ? t.accent : t.base), ry2: 4, insetLeft: 1, insetRight: 1, tip: false }),
       Plot.ruleY([0], { stroke: t.axis }),
-      Plot.tip(days, Plot.pointerX({ x: (d) => dayLabel(d.date, false), y: "n", title: (d) => `${dayLabel(d.date)}\n${fmt(d.n)} probable attendees in the field`, ...tipStyle() })),
+      Plot.tip(days, Plot.pointerX({ x: (d) => dayLabel(d.date, false), y: "n", title: (d) => `${dayLabel(d.date)}\n${fmt(d.n)} IOC attendees in the field`, ...tipStyle() })),
     ],
   }));
 }
@@ -198,7 +207,7 @@ export function accumulation(el, byYear, startIso) {
   const close = lastCur && bestPast && Math.abs(lastCur.n - bestPast.n) / span < 0.08;
   draw(el, base(el, {
     height: 260, marginRight: 70, marginTop: 22,
-    x: { type: "utc", label: null, tickFormat: (d) => dayLabel(d.toISOString(), false), ticks: 6 },
+    x: { type: "utc", label: null, tickFormat: (d) => dayLabel(d.toISOString(), false), ticks: nTicks(el) },
     y: { label: "species (cumulative)", grid: false },
     marks: [
       Plot.gridY({ stroke: t.grid, strokeOpacity: 1 }),

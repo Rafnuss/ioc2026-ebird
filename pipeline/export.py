@@ -71,7 +71,7 @@ def export() -> None:
         SELECT name, role, n_checklists, n_complete, n_events, n_shared, hours, km, n_days,
                first_date, last_date, best_list, n_species, n_specialties, n_near_venue,
                n_merida_congress, n_prior, profile_handle, n_photo, n_audio, n_video, n_media,
-               n_merlin
+               n_merlin, attendee_source
         FROM d_observer ORDER BY n_species DESC, n_checklists DESC, name""")
     obs_idx = {o["name"]: i for i, o in enumerate(observers)}
     # Specialities seen and "Neotropical" species (never recorded in the ABA area
@@ -356,6 +356,9 @@ def export() -> None:
     kpi["specialties_found"] = sum(1 for s in specialties if s["n_checklists"] and not s["not_counted"])
     kpi["specialties_total"] = sum(1 for s in specialties if not s["not_counted"])
     kpi["notable_species"] = sum(1 for s in species if s["rare"])
+    # how each attendee was identified: programme match, hand review, or activity only
+    kpi["attendee_source"] = dict(con.execute(
+        "SELECT attendee_source, COUNT(*) FROM d_observer WHERE role = 'attendee' GROUP BY 1").fetchall())
 
     meta = {
         "event": ev, "venue": venue, "schedule": CONFIG["schedule"], "states": STATES,

@@ -8,8 +8,10 @@ city = "Mérida, Yucatán, México"
 # Official congress days (Scientific Program, 27 Nov 2026 version).
 congress_start = "2026-11-30"
 congress_end = "2026-12-05"
-# Wider window to catch pre- and post-congress birding trips.
-window_start = "2026-11-23"
+# Wider window to catch pre- and post-congress birding trips. The start is the day the
+# earliest IOC attendee (programme match) began a trip that ran into the congress, with
+# no gap of more than 4 days: 15 Nov; 97% had started by 23 Nov. The build log reports it.
+window_start = "2026-11-15"
 window_end = "2026-12-13"
 timezone = "America/Merida"
 logo_species_sci = "Eumomota superciliosa" # Turquoise-browed Motmot, the congress logo

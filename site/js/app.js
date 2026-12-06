@@ -54,7 +54,7 @@ function renderHeader() {
 function renderHero() {
   const k = D.kpi, m = D.meta;
   const span = `${dayLabel(m.event.window_start, false)} – ${dayLabel(m.last_day, false)} 2026`;
-  $("#lede").innerHTML = `<strong>${fmt(k.observers)} birders</strong> shared <strong>${fmt(k.checklists)} eBird checklists</strong> with <strong>${fmt(k.species)} species</strong> in the Yucatán Peninsula around the congress (${span}).${k.observers_attendee ? ` Among them, about <strong>${fmt(k.observers_attendee)} probable IOC attendees</strong>.` : ""}`;
+  $("#lede").innerHTML = `<strong>${fmt(k.observers)} birders</strong> shared <strong>${fmt(k.checklists)} eBird checklists</strong> with <strong>${fmt(k.species)} species</strong> in the Yucatán Peninsula around the congress (${span}).${k.observers_attendee ? ` Among them, <strong>${fmt(k.observers_attendee)} IOC attendees</strong>.` : ""}`;
 
   // IOC effect in Mérida during congress days
   const cs = m.event.congress_start, ce = m.event.congress_end;
@@ -72,7 +72,7 @@ function renderHero() {
 
   const tiles = [
     ["Checklists", fmt(k.checklists), `${fmt(k.complete)} complete`],
-    ["Birders", fmt(k.observers), `${fmt(k.observers_attendee)} probable attendees`],
+    ["Birders", fmt(k.observers), `${fmt(k.observers_attendee)} IOC attendees`],
     ["Species", fmt(k.species), `in ${fmt(k.families)} families`],
     ["Hours in the field", fmt(k.hours), `person-hours: ${fmt1(k.hours / 24)} days non-stop`],
     ["Kilometres walked", fmt(k.km), "person-km on traveling lists at a birding pace (≤ 10 km/h)"],
@@ -232,7 +232,7 @@ function renderEndemics() {
       <a class="nm" href="${speciesUrl(s.species_code)}" target="_blank" rel="noopener" style="color:var(--ink)">${esc(s.com_name)}</a>
       <span class="sci">${esc(s.sci_name)}</span>
       <span class="meta">${s.n_checklists ? `${fmt(s.n_checklists)} checklists · ${fmt(s.n_observers)} birders · ${fmt(s.n_attendees)} attendees${s.not_counted ? " · not counted" : ""}` : s.not_counted ? why[s.not_counted] || `${esc(s.not_counted)}: not counted` : "not reported yet"}</span>
-      <div class="bar" title="${pct(s.n_attendees / nAtt)} of probable attendees"><i style="width:${Math.min(100, (100 * s.n_attendees) / nAtt).toFixed(1)}%"></i></div>
+      <div class="bar" title="${pct(s.n_attendees / nAtt)} of IOC attendees"><i style="width:${Math.min(100, (100 * s.n_attendees) / nAtt).toFixed(1)}%"></i></div>
     </div>`).join("");
 
   const L = D.lifers;
@@ -295,7 +295,7 @@ function personalCard() {
     const got = new Set(o.spec || []);
     const stat = (v, l) => `<div class="stat"><span class="value num">${v}</span><span class="label">${l}</span></div>`;
     $("#me-out").innerHTML = `
-      <div class="me-name">${observerLink(o)} <span class="badge" style="color:var(--role-${o.role});border-color:var(--role-${o.role})">${ROLE_ONE[o.role]}</span></div>
+      <div class="me-name">${observerLink(o)} <span class="badge" style="color:var(--role-${o.role});border-color:var(--role-${o.role})">${o.attendee_source === "programme" ? "On the IOC programme" : o.attendee_source === "activity" ? "Probable IOC attendee" : ROLE_ONE[o.role]}</span></div>
       <p class="sub">${dayLabel(o.first_date, false)} – ${dayLabel(o.last_date, false)} · #${rankOf(o, "n_species")} of ${fmt(pool)} ${ROLE_SHORT[o.role].toLowerCase()} by species</p>
       <div class="me-grid">
         ${stat(fmt(o.n_species), "species")}
@@ -408,6 +408,8 @@ function renderMethods() {
   $("#m-coverage").textContent = theirs
     ? `Summed over states and days, the checklists collected here come from ${fmt(ours)} birder-days, against ${fmt(theirs)} contributor-days in eBird's own statistics (${pct(ours / theirs)}). The gap comes from eBird's cap on the checklist feed and from checklists shared with people who have not yet accepted them.`
     : "";
+  const src = D.kpi.attendee_source || {};
+  $("#m-att").textContent = `now ${fmt(src.programme || 0)} from the programme, ${fmt(src.review || 0)} checked by hand and ${fmt(src.activity || 0)} from activity only`;
   const gen = new Date(D.meta.generated_at).toLocaleString("en-GB", { timeZone: D.meta.event.timezone });
   $("#m-generated").textContent = `Page data generated ${gen} (Mérida time).`;
 }

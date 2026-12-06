@@ -65,3 +65,39 @@ class TestRefreshPolicy(unittest.TestCase):
             age = fetch._max_age(today - dt.timedelta(days=fetch.SETTLE_DAYS + 5))
             self.assertGreater(age, 4 * 86400)
             self.assertLess(age, 6 * 86400)
+
+
+class TestCollectDay(unittest.TestCase):
+    """A capped state is split by municipality, asked for the same date."""
+
+    def test_split_uses_the_same_date(self):
+        import datetime as dt
+        import sqlite3
+        from unittest import mock
+        from pipeline import fetch
+
+        con = sqlite3.connect(":memory:")
+        con.row_factory = sqlite3.Row
+        con.execute("CREATE TABLE region (code TEXT, name TEXT, level TEXT, parent TEXT)")
+        con.executemany("INSERT INTO region VALUES (?, ?, 'subnational2', ?)",
+                        [("MX-YUC-001", "a", "MX-YUC"), ("MX-YUC-002", "b", "MX-YUC")])
+        calls = []
+
+        def entry(i, region):
+            return {"subId": f"S{region}{i}", "locId": f"L{region}", "userDisplayName": "x",
+                    "numSpecies": 1, "obsDt": "2026-11-21 08:00", "isoObsDate": "2026-11-21 08:00",
+                    "loc": {"locId": f"L{region}", "name": "n", "lat": 20, "lng": -89,
+                            "subnational1Code": "MX-YUC", "subnational2Code": region}}
+
+        class Api:
+            def lists(self, region, y, m, d, max_age_s=None):
+                calls.append((region, y, m, d))
+                n = fetch.CAP if region == "MX-YUC" else 3 if region.startswith("MX-YUC-") else 1
+                return [entry(i, region) for i in range(n)]
+
+        with mock.patch.object(fetch, "STATES", ["MX-YUC", "MX-ROO"]):
+            rows, _locs, capped, complete = fetch._collect_day(Api(), con, dt.date(2026, 11, 21), 1, False)
+        self.assertTrue(all((y, m, d) == (2026, 11, 21) for _, y, m, d in calls))
+        self.assertIn("MX-YUC-002", {r for r, *_ in calls})
+        self.assertTrue(complete)
+        self.assertEqual(capped, [])

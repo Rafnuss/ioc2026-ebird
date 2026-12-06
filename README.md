@@ -14,7 +14,7 @@ Yucatán endemics, rarities, leaderboards and records.
 * **When**: daily checklists vs. earlier years, who was out each day, start times vs. the talk schedule, attendees in the field, species accumulation.
 * **Species**: most reported, the logo bird (Turquoise-browed Motmot), eBird-flagged rarities, families, star birds (most photographed and recorded), a searchable list of every species.
 * **Endemics scorecard** for the 19 specialities of the peninsula and Cozumel (17 scored: one is hidden by eBird, one possibly extinct), and a lifer-o-meter (species not on the ABA or European lists).
-* **Birders**: nine leaderboards (species, complete checklists, hours, km, endemics, media "paparazzi", biggest single list, days, shared checklists), each for probable IOC attendees or everyone, and a *Find yourself* card.
+* **Birders**: nine leaderboards (species, complete checklists, hours, km, endemics, media "paparazzi", biggest single list, days, shared checklists), each for IOC attendees or everyone, and a *Find yourself* card.
 * **Records** (biggest list, longest outing, dawn patrol, night owl, biggest party, biggest flock...) and **geeky stats** (Merlin Sound ID use, protocols, party sizes, checklist durations, breeding codes).
 
 ## How it works
@@ -31,12 +31,19 @@ eBird API 2.0 ──► pipeline/fetch.py ──► data/ioc2026.sqlite ──�
 
 ### Who counts as an IOC attendee?
 
-eBird does not know who registered, so the pipeline guesses: a birder is a **regular** if
-they submitted checklists in the peninsula in at least two different months of the year
-before the window; of the others, those who birded in Mérida municipality on at least two
-congress days, or near the venue during the congress, are **probable attendees**, the rest
-**other visitors**. "Anonymous eBirder" is many people under one name and is left out of
-per-person figures.
+eBird does not know who registered. eBird names are matched to the presenters and authors
+of the congress programme and abstract books (`data/reference/ioc_participants.csv`, see
+`pipeline/participants.py`): presenters, and co-authors who are not local birders, are
+**attendees**. Birders not on the programme were checked one by one from their activity and
+the people they shared checklists with (`data/reference/attendee_review.csv`; add a line
+there to fix anyone). Names that turn up later fall back on activity: in Mérida on at least
+two congress days, or near the venue during the congress (**probable attendees**). A birder
+is a **regular** if they submitted checklists in the peninsula in at least two different
+months of the year before the window, and everyone else is an **other visitor**.
+"Anonymous eBirder" is many people under one name and is left out of per-person figures.
+
+The window starts on 15 Nov, the day the earliest attendee began the trip that took them
+to the congress; the build log reports this check (`attendee trips: ...`).
 
 ## Run it locally
 

@@ -11,13 +11,19 @@
 
 from __future__ import annotations
 
+import collections
 import csv
 import datetime as dt
 import logging
 import math
+import re
 
 from .config import CONFIG, CONGRESS_END, CONGRESS_START, REF_DIR, WINDOW_START
 from .db import connect, set_meta
+from .participants import match as match_participants
+
+# Tour companies and guiding accounts: never counted as attendees by the fallback rule.
+ORG = re.compile(r"\b(tours?|birding|birdwatching|excursions?|adventures?|expeditions?|safaris?|travel)\b", re.I)
 
 log = logging.getLogger("build")
 
@@ -65,6 +71,62 @@ def session_overlap_min(obs_date, obs_time, duration_hrs, blocks=None):
     a = _minutes(obs_time)
     b = a + duration_hrs * 60
     return int(sum(max(0, min(b, e) - max(a, s)) for s, e, _ in day))
+
+
+def _participants(con) -> None:
+    """Programme matches (participant_match) and hand-checked decisions (attendee_review)."""
+    con.execute("DROP TABLE IF EXISTS attendee_review")
+    con.execute("CREATE TABLE attendee_review (ebird_name TEXT PRIMARY KEY, decision TEXT, note TEXT)")
+    with open(REF_DIR / "attendee_review.csv", newline="") as f:
+        review = [(r["ebird_name"], r["decision"], r["note"]) for r in csv.DictReader(f)]
+    con.executemany("INSERT OR REPLACE INTO attendee_review VALUES (?, ?, ?)", review)
+    unlisted = {n for n, d, _ in review if d == "not_listed"}
+    with open(REF_DIR / "ioc_participants.csv", newline="") as f:
+        parts = [(r["name"], r["role"]) for r in csv.DictReader(f)]
+    names = [r[0] for r in con.execute("SELECT DISTINCT user_display_name FROM checklist")]
+    hits = match_participants(names, parts)
+    con.execute("DROP TABLE IF EXISTS participant_match")
+    con.execute("CREATE TABLE participant_match (ebird_name TEXT, participant TEXT, p_role TEXT)")
+    con.executemany("INSERT INTO participant_match VALUES (?, ?, ?)",
+                    [(n, p, r) for n, ps in hits.items() if n not in unlisted for p, r in ps])
+    log.info("programme: %d participants, %d eBird names matched, %d reviewed by hand",
+             len(parts), len(hits) - len(unlisted & set(hits)), len(review))
+
+
+def _attendee_trips(con) -> None:
+    """When did attendees start the trip that took them to the congress?
+
+    A trip is a run of days with checklists in the peninsula, gaps of at most 4 days,
+    that reaches the week before the congress. Uses the look-back feed as well as the
+    window, so it tells whether window_start is early enough.
+    """
+    att = {r[0] for r in con.execute(
+        "SELECT name FROM d_observer WHERE role = 'attendee' AND attendee_source = 'programme'")}
+    anchor = CONGRESS_START - dt.timedelta(days=7)
+    days = collections.defaultdict(set)
+    for u, d in con.execute("SELECT user_display_name, obs_date FROM feed WHERE obs_date >= ?",
+                            ((CONGRESS_START - dt.timedelta(days=90)).isoformat(),)):
+        if u in att:
+            days[u].add(dt.date.fromisoformat(d))
+    starts = []
+    for ds in days.values():
+        ds = sorted(ds)
+        start = None
+        for i, d in enumerate(ds):
+            if start is None or (d - ds[i - 1]).days > 4:
+                start = d
+            if d >= anchor:
+                starts.append(start)
+                break
+    if not starts:
+        return
+    covered = sum(1 for d in starts if d >= WINDOW_START) / len(starts)
+    set_meta(con, "earliest_attendee_trip", min(starts).isoformat())
+    set_meta(con, "attendee_trips_in_window", round(covered, 3))
+    log.info("attendee trips: %d, earliest start %s, %.0f%% start on or after window_start %s",
+             len(starts), min(starts), 100 * covered, WINDOW_START)
+    if min(starts) < WINDOW_START:
+        log.warning("some attendees started their trip before window_start: consider %s", min(starts))
 
 
 def build() -> None:
@@ -131,6 +193,8 @@ def build() -> None:
       SELECT COUNT(*) FROM d_checklist x WHERE x.event_key = d_checklist.event_key)""")
 
     # ---- observers ----------------------------------------------------------------
+    _participants(con)
+    con.create_function("is_org", 1, lambda n: int(bool(ORG.search(n or ""))), deterministic=True)
     prior_start = (WINDOW_START - dt.timedelta(days=CONFIG["history"]["lookback_days"])).isoformat()
     # Pre-congress trips start before the window: the last two weeks don't make a regular.
     prior_end = (WINDOW_START - dt.timedelta(days=14)).isoformat()
@@ -180,19 +244,39 @@ def build() -> None:
     t AS (
       SELECT user_display_name AS name, MAX(user_id) AS user_id, MAX(profile_handle) AS profile_handle
       FROM top100 GROUP BY user_display_name
+    ),
+    pm AS (
+      SELECT ebird_name AS name, MAX(p_role = 'presenter') AS presenter
+      FROM participant_match GROUP BY ebird_name
     )
     SELECT w.*, COALESCE(s.n_species, 0) AS n_species, COALESCE(s.n_specialties, 0) AS n_specialties,
            COALESCE(h.n_prior, 0) AS n_prior, h.last_prior,
            t.user_id, t.profile_handle,
-           -- regular: birded the peninsula in at least two different months of the year
-           -- before (a single holiday or an early pre-congress trip is not enough)
-           -- attendee: in Mérida on at least two congress days, or birding near the venue
-           -- during the congress (one Mérida suburb stop on a tour is not enough)
+           -- 1. a hand-checked decision (data/reference/attendee_review.csv)
+           -- 2. presenters in the programme are attendees, locals included
+           -- 3. regular: birded the peninsula in at least two different months of the year
+           --    before (a single holiday or an early pre-congress trip is not enough)
+           -- 4. co-authors in the programme who are not locals are attendees
+           -- 5. fallback for names nobody checked yet: in Mérida on at least two congress
+           --    days, or birding near the venue during the congress
            CASE WHEN w.name = '{ANONYMOUS}' THEN 'unknown'
+                WHEN r.decision = 'attendee' THEN 'attendee'
+                WHEN r.decision = 'local' THEN 'regular'
+                WHEN r.decision = 'visitor' THEN 'visitor'
+                WHEN pm.presenter = 1 THEN 'attendee'
                 WHEN COALESCE(h.n_prior_months, 0) >= 2 THEN 'regular'
-                WHEN w.n_merida_congress_days >= 2 OR w.n_near_venue_congress > 0 THEN 'attendee'
-                ELSE 'visitor' END AS role
+                WHEN pm.name IS NOT NULL THEN 'attendee'
+                WHEN is_org(w.name) = 0 AND (w.n_merida_congress_days >= 2 OR w.n_near_venue_congress > 0)
+                     THEN 'attendee'
+                ELSE 'visitor' END AS role,
+           CASE WHEN r.decision = 'attendee' THEN 'review'
+                WHEN pm.presenter = 1 THEN 'programme'
+                WHEN COALESCE(h.n_prior_months, 0) >= 2 OR r.decision IS NOT NULL THEN NULL
+                WHEN pm.name IS NOT NULL THEN 'programme'
+                WHEN is_org(w.name) = 0 AND (w.n_merida_congress_days >= 2 OR w.n_near_venue_congress > 0)
+                     THEN 'activity' END AS attendee_source
     FROM w LEFT JOIN s USING(name) LEFT JOIN h USING(name) LEFT JOIN t USING(name)
+    LEFT JOIN pm USING(name) LEFT JOIN attendee_review r ON r.ebird_name = w.name
     """)
 
     # ---- species ------------------------------------------------------------------
@@ -265,6 +349,7 @@ def build() -> None:
     has_baseline = con.execute(
         "SELECT COUNT(*) FROM daily_species WHERE substr(date, 1, 4) <> ?",
         (str(WINDOW_START.year),)).fetchone()[0] > 0
+    _attendee_trips(con)
     set_meta(con, "has_history", int(has_history))
     set_meta(con, "has_baseline", int(has_baseline))
     set_meta(con, "lifer_lists_complete", int(not missing))

@@ -219,12 +219,12 @@ def _munis(con, state):
 def _collect_day(api: EBird, con, day: dt.date, in_window: int, deep: bool):
     """All feed entries of one day in the Peninsula, splitting capped requests."""
     age = _max_age(day) if in_window else None
-    y, m, dd = day.year, day.month, day.day
+    y, mo, dd = day.year, day.month, day.day
     out, locs, capped = [], [], []
     missing = []  # requests that returned nothing at all (HTTP 400/404)
 
     def grab(region):
-        res = api.lists(region, y, m, dd, max_age_s=age)
+        res = api.lists(region, y, mo, dd, max_age_s=age)
         if res is None:
             missing.append(region)
         r, l = _feed_rows(res, region, in_window)
@@ -240,10 +240,10 @@ def _collect_day(api: EBird, con, day: dt.date, in_window: int, deep: bool):
     split = [st for st, n in grab_many(STATES) if n >= CAP]
     munis = []
     for st in split:
-        m = _munis(con, st)
-        if not m:
+        sub = _munis(con, st)
+        if not sub:
             log.warning("%s capped on %s but no municipalities known: run 'reference'", st, day)
-        munis += m
+        munis += sub
     capped = [mu for mu, n in grab_many(munis) if n >= CAP]
 
     if deep and capped:

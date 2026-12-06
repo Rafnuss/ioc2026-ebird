@@ -52,15 +52,22 @@ footer of the site reports coverage against eBird's own daily contributor counts
 * **regular**: checklists in the peninsula in at least two different months of the year
   before the window (the last two weeks before the window are ignored, so a pre-congress
   trip or a single earlier holiday does not make someone a regular).
-* **attendee** (probable IOC attendee): not a regular, and checklists in Mérida
-  municipality on at least two congress days, or at least one checklist within
-  `venue.near_km` of the venue during the congress.
+* **attendee**, in this order: a hand-checked decision in `attendee_review.csv`; a presenter
+  in the programme (locals included); a co-author in the programme who is not a regular;
+  otherwise (names nobody checked yet) checklists in Mérida municipality on at least two
+  congress days, or at least one within `venue.near_km` of the venue during the congress.
+  `d_observer.attendee_source` says which: `review`, `programme` or `activity`.
 * **unknown**: "Anonymous eBirder", which is many people under one name. Kept on the
   map (grey), left out of per-person figures and leaderboards.
 * **visitor**: everyone else.
 
 ### Reference files (`data/reference/`)
 
+* `ioc_participants.csv`: the 2,251 presenters and authors of the congress programme and
+  abstract books (name, `presenter` / `author`), built from the official PDFs. Matched to
+  eBird names in `pipeline/participants.py` (table `participant_match`).
+* `attendee_review.csv`: birders checked by hand (`attendee`, `visitor`, `local`, or
+  `not_listed` for a wrong programme match), with the evidence.
 * `yucatan_specialties.csv`: the 19 specialities (12 peninsula endemics, 4 Cozumel endemics, 3 near-endemics) and why any is left out of the score.
 * `lifer_overrides.csv`: species that appear on eBird's US/Canada or European country lists
   only because of escapes or domestic birds (Yucatan Jay in the US, Harris's Hawk in Spain).

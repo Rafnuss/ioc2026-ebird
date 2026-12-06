@@ -2,13 +2,13 @@
 
 export const ROLES = ["attendee", "visitor", "regular"];
 export const ROLE_LABEL = {
-  attendee: "Probable IOC attendees",
+  attendee: "IOC attendees",
   visitor: "Other visitors",
   regular: "Regular local birders",
 };
 export const ROLE_SHORT = { attendee: "Attendees", visitor: "Visitors", regular: "Regulars" };
 // one person (badges, tooltips on a single dot)
-export const ROLE_ONE = { attendee: "Probable IOC attendee", visitor: "Other visitor", regular: "Regular local birder" };
+export const ROLE_ONE = { attendee: "IOC attendee", visitor: "Other visitor", regular: "Regular local birder" };
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
