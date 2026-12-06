@@ -1,0 +1,10 @@
+# raw API cache and the SQLite database are rebuilt by the pipeline
+data/raw/
+data/*.sqlite
+data/*.sqlite-*
+data/ebd/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/

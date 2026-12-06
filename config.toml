@@ -1,0 +1,105 @@
+# Configuration of the IOC 2026 eBird dashboard.
+# Every script in pipeline/ reads this file; change the window or the regions here.
+
+[event]
+name = "29th International Ornithological Congress"
+short = "IOC 2026"
+city = "Mérida, Yucatán, México"
+# Official congress days (Scientific Program, 27 Nov 2026 version).
+congress_start = "2026-11-30"
+congress_end = "2026-12-05"
+# Wider window to catch pre- and post-congress birding trips.
+window_start = "2026-11-23"
+window_end = "2026-12-13"
+timezone = "America/Merida"
+logo_species_sci = "Eumomota superciliosa" # Turquoise-browed Motmot, the congress logo
+
+[venue]
+name = "Centro Internacional de Congresos de Yucatán (CIC)"
+lat = 20.98724
+lng = -89.62141
+# Checklists closer than this to the venue count as "venue-side birding".
+near_km = 1.5
+
+# Session blocks from the abbreviated program; used to flag checklists
+# that started while talks were on ("session skipping").
+[[schedule]]
+date = "2026-11-30"
+blocks = [
+  { start = "13:00", end = "17:00", label = "Workshops" },
+  { start = "18:30", end = "21:00", label = "Icebreaker" },
+]
+[[schedule]]
+date = "2026-12-01"
+blocks = [
+  { start = "08:30", end = "10:00", label = "Presidential plenary" },
+  { start = "10:00", end = "13:30", label = "Symposia" },
+  { start = "13:30", end = "15:00", label = "Plenary" },
+  { start = "15:00", end = "17:00", label = "Oral sessions" },
+  { start = "17:00", end = "19:00", label = "Poster session 1" },
+]
+[[schedule]]
+date = "2026-12-02"
+blocks = [
+  { start = "08:30", end = "10:00", label = "Plenary" },
+  { start = "10:00", end = "13:30", label = "Symposia" },
+  { start = "13:30", end = "15:00", label = "Plenary" },
+  { start = "15:00", end = "17:00", label = "Symposia & oral sessions" },
+  { start = "17:00", end = "19:00", label = "Poster session 2" },
+  { start = "20:00", end = "22:00", label = "Round tables" },
+]
+[[schedule]]
+date = "2026-12-03"
+blocks = [
+  { start = "08:30", end = "10:00", label = "Plenary" },
+  { start = "10:00", end = "13:30", label = "Symposia" },
+  { start = "13:30", end = "15:00", label = "Plenary" },
+  { start = "15:00", end = "16:30", label = "Oral sessions" },
+  { start = "16:30", end = "18:30", label = "IOU members meeting" },
+]
+[[schedule]]
+date = "2026-12-04"
+blocks = [
+  { start = "08:30", end = "10:00", label = "Plenary" },
+  { start = "10:00", end = "13:30", label = "Symposia" },
+  { start = "13:30", end = "15:00", label = "Plenary" },
+  { start = "15:00", end = "17:00", label = "Oral sessions" },
+  { start = "17:00", end = "19:00", label = "Poster session 3" },
+  { start = "20:00", end = "22:00", label = "Round tables" },
+]
+[[schedule]]
+date = "2026-12-05"
+blocks = [
+  { start = "08:30", end = "10:00", label = "Plenary" },
+  { start = "10:00", end = "13:30", label = "Symposia" },
+  { start = "13:30", end = "15:00", label = "Plenary" },
+  { start = "15:00", end = "17:00", label = "Oral sessions" },
+  { start = "17:00", end = "18:00", label = "Congress conclusion" },
+  { start = "19:30", end = "23:00", label = "Banquet" },
+]
+
+[regions]
+# The Yucatán Peninsula: where the congress and most of its field trips happen.
+states = ["MX-YUC", "MX-ROO", "MX-CAM"]
+host_subnational2 = "MX-YUC-054" # Mérida municipality
+
+[baseline]
+# Same calendar window in earlier years, for the "IOC effect".
+years = [2019, 2020, 2021, 2022, 2023, 2024, 2025]
+
+[history]
+# Observers seen in the Peninsula in this many days before the window are "regulars".
+lookback_days = 365
+
+[lifers]
+# eBird region lists used for the "lifer-o-meter": species never recorded there
+# are near-certain lifers for birders from those places.
+aba = ["US", "CA"]
+europe = ["AL","AD","AT","BY","BE","BA","BG","HR","CY","CZ","DK","EE","FO","FI","FR","DE","GI","GR","HU","IS","IE","IT","LV","LI","LT","LU","MT","MD","MC","ME","NL","MK","NO","PL","PT","RO","SM","RS","SK","SI","ES","SE","CH","UA","GB"]
+
+[api]
+base = "https://api.ebird.org/v2"
+# Environment variable holding the eBird API key (never commit the key itself).
+key_env = "EBIRD_API_KEY"
+max_workers = 4
+min_interval_s = 0.12

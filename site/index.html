@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IOC 2026 Mérida · the congress through eBird</title>
+  <meta name="description" content="Every eBird checklist submitted in the Yucatán Peninsula around the 29th International Ornithological Congress (Mérida, 30 Nov – 5 Dec 2026): map, timeline, species, endemics, leaderboards and records.">
+  <meta property="og:title" content="IOC 2026 Mérida · the congress through eBird">
+  <meta property="og:description" content="Checklists, birders, species, endemics and records from eBird around the 29th International Ornithological Congress.">
+  <link rel="icon" href="img/motmot.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Theme before first paint: stored choice, else OS preference, else dark.
+    (function () {
+      var t = localStorage.getItem("theme");
+      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top"><img src="img/motmot.svg" alt=""><span>IOC 2026 · eBird</span></a>
+    <nav aria-label="Sections">
+      <a href="#map-section">Map</a>
+      <a href="#when">When</a>
+      <a href="#species">Species</a>
+      <a href="#endemics">Endemics</a>
+      <a href="#birders">Birders</a>
+      <a href="#records">Records</a>
+      <a href="#geeky">Geeky</a>
+      <a href="#methods">Methods</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="updated" id="updated"><span class="dot"></span><span>loading…</span></div>
+    <button class="icon-btn" id="theme-toggle" title="Switch light/dark theme" aria-label="Switch light/dark theme">◐</button>
+  </header>
+
+  <main id="top">
+    <div id="loading" class="loading">Loading eBird data…</div>
+    <div id="app" hidden>
+
+      <!-- ============================================================ HERO -->
+      <section class="hero" id="hero">
+        <div>
+          <div class="kicker">29th International Ornithological Congress · Mérida, Yucatán</div>
+          <h1>The congress,<br><em>through eBird</em></h1>
+          <p class="lede" id="lede"></p>
+        </div>
+        <div class="effect" id="effect"></div>
+      </section>
+      <div class="kpis" id="kpis"></div>
+
+      <!-- ============================================================= MAP -->
+      <section id="map-section">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Where</div>
+            <h2>Every checklist on the map</h2>
+            <p>One dot per checklist, coloured by who submitted it, sized by the number of species. Press play to watch the congress unfold day by day.</p>
+          </div>
+          <div class="chips" id="role-chips" role="group" aria-label="Filter by birder group"></div>
+        </div>
+        <div class="map-wrap">
+          <div id="map" role="region" aria-label="Map of checklists">
+            <div class="map-controls">
+              <button class="play" id="play" aria-label="Play day by day">▶</button>
+              <span class="day-label" id="day-label">All days</span>
+              <input type="range" id="day-slider" min="0" max="0" value="0" aria-label="Day">
+              <div class="chips" role="group" aria-label="Map style">
+                <button class="chip" id="mode-points" aria-pressed="true">Dots</button>
+                <button class="chip" id="mode-heat" aria-pressed="false">Heat</button>
+              </div>
+            </div>
+          </div>
+          <aside class="map-side">
+            <div class="card">
+              <h3>Busiest locations</h3>
+              <p class="sub">Checklists in the window · click to zoom</p>
+              <ol class="loc-list" id="loc-list"></ol>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============================================================ WHEN -->
+      <section id="when">
+        <div class="section-head">
+          <div>
+            <div class="kicker">When</div>
+            <h2>The IOC bump</h2>
+            <p>Daily checklists reported by eBird for the same calendar days in earlier years, against this year. The shaded days are the congress.</p>
+          </div>
+          <div class="chips" id="effect-region" role="group" aria-label="Region">
+            <button class="chip" data-region="merida" aria-pressed="true">Mérida municipality</button>
+            <button class="chip" data-region="peninsula" aria-pressed="false">Whole peninsula</button>
+          </div>
+        </div>
+        <div class="grid g3">
+          <div class="card span2">
+            <h3>Checklists per day</h3>
+            <p class="sub" id="bump-sub"></p>
+            <div class="legend" id="bump-legend"></div>
+            <div class="chart" id="chart-bump"></div>
+            <p class="foot">Source: eBird region statistics (product/stats). eBird counts checklists slightly differently from the per-submission counts used elsewhere on this page.</p>
+          </div>
+          <div class="card">
+            <h3>Who was out birding</h3>
+            <p class="sub">Checklists submitted per day, by birder group</p>
+            <div class="legend" id="who-legend"></div>
+            <div class="chart" id="chart-who"></div>
+          </div>
+        </div>
+        <div class="grid g3" style="margin-top:16px">
+          <div class="card span2">
+            <h3>Talks vs. birds</h3>
+            <p class="sub">When checklists started on congress days (30 Nov – 5 Dec), share of each group's checklists per hour. Shaded: plenaries, symposia and oral sessions.</p>
+            <div class="legend" id="hour-legend"></div>
+            <div class="chart" id="chart-hour"></div>
+          </div>
+          <div class="card grid" style="align-content:start">
+            <div class="stat"><span class="value accent num" id="skip-n"></span><span class="label" id="skip-label"></span></div>
+            <div class="stat"><span class="value num" id="venue-n"></span><span class="label" id="venue-label"></span></div>
+            <div class="stat"><span class="value num" id="dawn-n"></span><span class="label" id="dawn-label"></span></div>
+          </div>
+        </div>
+        <div class="grid g2" style="margin-top:16px">
+          <div class="card">
+            <h3>Attendees in the field</h3>
+            <p class="sub">Probable IOC attendees active each day (between their first and last checklist)</p>
+            <div class="chart" id="chart-present"></div>
+          </div>
+          <div class="card">
+            <h3>Species accumulation</h3>
+            <p class="sub" id="acc-sub">Species reported in the peninsula since the window opened, this year against earlier years</p>
+            <div class="legend" id="acc-legend"></div>
+            <div class="chart" id="chart-acc"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= SPECIES -->
+      <section id="species">
+        <div class="section-head">
+          <div>
+            <div class="kicker">What</div>
+            <h2>Species of the congress</h2>
+            <p>Species are counted at species level: subspecies groups roll up to their species; spuhs, slashes and hybrids are left out.</p>
+          </div>
+        </div>
+        <div class="grid g4" id="species-tiles"></div>
+        <div class="grid g3" style="margin-top:16px">
+          <div class="card span2">
+            <h3>Most reported species</h3>
+            <p class="sub">Share of complete checklists that report the species (top 25)</p>
+            <div class="chart" id="chart-top"></div>
+          </div>
+          <div class="card" id="logo-card"></div>
+        </div>
+        <div class="grid g2" style="margin-top:16px">
+          <div class="card">
+            <h3>Rarities</h3>
+            <p class="sub">Sightings flagged as notable by eBird's regional filters during the window</p>
+            <ul class="rare-list" id="rare-list"></ul>
+          </div>
+          <div class="card">
+            <h3>Families</h3>
+            <p class="sub">Number of species per family (top 20)</p>
+            <div class="chart" id="chart-fam"></div>
+          </div>
+        </div>
+        <div class="grid g3" style="margin-top:16px">
+          <div class="card span2">
+            <h3>Star birds</h3>
+            <p class="sub">The most photographed and recorded species: photos, sound recordings and videos attached to checklists</p>
+            <div class="legend" id="star-legend"></div>
+            <div class="chart" id="chart-star"></div>
+          </div>
+          <div class="card grid" style="align-content:start" id="media-tiles"></div>
+        </div>
+      </section>
+
+      <!-- ======================================================== ENDEMICS -->
+      <section id="endemics">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Lifers</div>
+            <h2>The endemics scorecard</h2>
+            <p>The specialities of the Yucatán Peninsula and Cozumel, the birds most visitors came for. The bar shows the share of probable attendees who reported each one.</p>
+          </div>
+          <div class="stat" style="text-align:right"><span class="value accent num" id="spec-score"></span><span class="label">specialities found</span></div>
+        </div>
+        <div class="spec-grid" id="spec-grid"></div>
+        <div class="grid g3" style="margin-top:16px" id="lifer-tiles"></div>
+      </section>
+
+      <!-- ========================================================= BIRDERS -->
+      <section id="birders">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Who</div>
+            <h2>Leaderboards</h2>
+            <p>Totals for the whole window. A shared checklist counts for each birder who submitted it. Names link to eBird profiles where eBird provides one.</p>
+          </div>
+          <div class="chips" id="lb-scope" role="group" aria-label="Who to rank">
+            <button class="chip" data-scope="attendee" aria-pressed="true">IOC attendees</button>
+            <button class="chip" data-scope="all" aria-pressed="false">Everyone</button>
+          </div>
+        </div>
+        <div class="grid g3" id="leaderboards"></div>
+        <div class="card me-card" style="margin-top:16px">
+          <div class="lb-head">
+            <div><h3>Find yourself</h3><p class="sub" style="margin:0">Type your eBird display name to see your congress in numbers.</p></div>
+            <input class="search" id="me-search" type="search" list="me-names" placeholder="Your eBird name…" aria-label="Your eBird name" autocomplete="off">
+            <datalist id="me-names"></datalist>
+          </div>
+          <div id="me-out"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= RECORDS -->
+      <section id="records">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Hall of fame</div>
+            <h2>Records of the week</h2>
+            <p>Single checklists that stood out. Click through to see them on eBird.</p>
+          </div>
+        </div>
+        <div class="records" id="records-grid"></div>
+      </section>
+
+      <!-- =========================================================== GEEKY -->
+      <section id="geeky">
+        <div class="section-head">
+          <div>
+            <div class="kicker">For the nerds</div>
+            <h2>How people eBirded</h2>
+          </div>
+        </div>
+        <div class="grid g4" id="geek-tiles" style="margin-bottom:16px"></div>
+        <div class="grid g4">
+          <div class="card"><h3>App or web</h3><p class="sub">Checklists by submission method</p><div class="chart" id="chart-platform"></div></div>
+          <div class="card"><h3>Protocol</h3><p class="sub">Checklists by eBird protocol</p><div class="chart" id="chart-protocol"></div></div>
+          <div class="card"><h3>Party size</h3><p class="sub">Observers on the checklist</p><div class="chart" id="chart-party"></div></div>
+          <div class="card"><h3>Checklist length</h3><p class="sub">Duration, 15-minute bins (incidentals excluded)</p><div class="chart" id="chart-dur"></div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="lb-head">
+            <div><h3>All species</h3><p class="sub" style="margin:0">Click a column to sort. Flags: E endemic/speciality, R flagged rare by eBird, ★ not seen in the window in any baseline year.</p></div>
+            <input class="search" id="sp-search" type="search" placeholder="Filter species or family…" aria-label="Filter species">
+          </div>
+          <div class="table-wrap"><table id="sp-table"></table></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="methods">
+    <div class="wrap">
+      <div class="methods">
+        <h3 style="margin-top:0">Methods</h3>
+        <p><strong>Data.</strong> Everything comes from the <a href="https://documenter.getpostman.com/view/664302/S1ENwy59">eBird API 2.0</a>: the checklist feed of every day in the window for Yucatán, Quintana Roo and Campeche (split by municipality, and by location in Mérida, when eBird's 200-checklists-per-request cap is reached), the full content of each checklist, daily region statistics for this year and the same days in <span id="m-years"></span>, eBird's top-100 lists (for profile links) and eBird's notable-sightings feed.</p>
+        <p><strong>Who is an attendee?</strong> eBird does not know who registered for the congress, so we guess. A birder is a <span class="role-dot" style="background:var(--role-regular)"></span> <em>regular</em> if they submitted checklists in the peninsula in at least two different months of the year before the window (a single earlier holiday or a pre-congress trip does not count). Of the others, those with a checklist in Mérida municipality during the congress are <span class="role-dot" style="background:var(--role-attendee)"></span> <em>probable IOC attendees</em>, the rest are <span class="role-dot" style="background:var(--role-visitor)"></span> <em>other visitors</em>. Local ornithologists who attended are counted as regulars; names that are not unique can be mixed up.</p>
+        <p><strong>Lifer-o-meter.</strong> Species never recorded in eBird in the United States and Canada (ABA area) or in any European country are near-certain lifers for birders from there.</p>
+        <p><strong>Coverage.</strong> <span id="m-coverage"></span></p>
+        <p>Code and data pipeline: <a href="https://github.com/Rafnuss/ioc2026-ebird">github.com/Rafnuss/ioc2026-ebird</a>. Built for fun during the congress; not an official IOC product.</p>
+      </div>
+      <div class="methods">
+        <h3 style="margin-top:0">Credits</h3>
+        <p>Data: <a href="https://ebird.org">eBird</a>, Cornell Lab of Ornithology, and every birder who shared a checklist. eBird data are used under the <a href="https://www.birds.cornell.edu/home/ebird-api-terms-of-use/">eBird API terms of use</a>.</p>
+        <p>Basemap © <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Charts with <a href="https://observablehq.com/plot/">Observable Plot</a>, map with <a href="https://maplibre.org">MapLibre</a>.</p>
+        <p id="m-generated"></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
