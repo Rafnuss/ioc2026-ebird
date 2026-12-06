@@ -169,7 +169,7 @@ def build() -> None:
       SELECT c.user_display_name AS name, COUNT(DISTINCT d.species_code) AS n_species,
              COUNT(DISTINCT CASE WHEN sp.species_code IS NOT NULL THEN d.species_code END) AS n_specialties
       FROM d_checklist c JOIN d_obs d ON d.sub_id = c.sub_id
-      LEFT JOIN specialty sp ON sp.species_code = d.species_code
+      LEFT JOIN specialty sp ON sp.species_code = d.species_code AND sp.not_counted IS NULL
       GROUP BY c.user_display_name
     ),
     h AS (

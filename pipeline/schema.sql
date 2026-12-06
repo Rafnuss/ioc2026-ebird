@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS specialty (
   species_code  TEXT PRIMARY KEY,
   sci_name      TEXT,
   status        TEXT,         -- endemic / near-endemic / cozumel
-  sensitive     INTEGER       -- 1: eBird sensitive species, hidden from the API
+  not_counted   TEXT          -- why it is left out of the score: sensitive (hidden by eBird), possibly extinct
 );
 
 -- ---------------------------------------------------------------- checklists --

@@ -218,14 +218,20 @@ function renderSpecies() {
 function renderEndemics() {
   const nAtt = D.kpi.observers_attendee || 1;
   const sp = D.specialties;
-  $("#spec-score").textContent = `${sp.filter((s) => s.n_checklists).length} / ${D.kpi.specialties_total ?? sp.length}`;
+  const counted = sp.filter((s) => !s.not_counted);
+  $("#spec-score").textContent = `${counted.filter((s) => s.n_checklists).length} / ${counted.length}`;
   const status = { endemic: "Peninsula endemic", "near-endemic": "Near-endemic", cozumel: "Cozumel endemic" };
+  // Shown but left out of the score (see Methods).
+  const why = {
+    sensitive: "hidden by eBird in Mexico (sensitive species): not counted",
+    "possibly extinct": "possibly extinct, no confirmed record since 2004: not counted",
+  };
   $("#spec-grid").innerHTML = sp.map((s) => `
-    <div class="spec ${s.n_checklists ? "" : "miss"}${s.sensitive ? " hidden" : ""}">
+    <div class="spec ${s.n_checklists ? "" : "miss"}${s.not_counted ? " hidden" : ""}">
       <span class="badge ${s.status === "cozumel" ? "cozumel" : s.status === "endemic" ? "endemic" : ""}">${status[s.status] || s.status}</span>
       <a class="nm" href="${speciesUrl(s.species_code)}" target="_blank" rel="noopener" style="color:var(--ink)">${esc(s.com_name)}</a>
       <span class="sci">${esc(s.sci_name)}</span>
-      <span class="meta">${s.n_checklists ? `${fmt(s.n_checklists)} checklists · ${fmt(s.n_observers)} birders · ${fmt(s.n_attendees)} attendees` : s.sensitive ? "hidden by eBird (sensitive species): not counted" : "not reported yet"}</span>
+      <span class="meta">${s.n_checklists ? `${fmt(s.n_checklists)} checklists · ${fmt(s.n_observers)} birders · ${fmt(s.n_attendees)} attendees${s.not_counted ? " · not counted" : ""}` : s.not_counted ? why[s.not_counted] || `${esc(s.not_counted)}: not counted` : "not reported yet"}</span>
       <div class="bar" title="${pct(s.n_attendees / nAtt)} of probable attendees"><i style="width:${Math.min(100, (100 * s.n_attendees) / nAtt).toFixed(1)}%"></i></div>
     </div>`).join("");
 
@@ -301,7 +307,7 @@ function personalCard() {
         ${stat(`${got.size}/${D.kpi.specialties_total ?? D.specialties.length}`, "Yucatán specialities")}
         ${stat(fmt(o.n_neo), "species never recorded in the USA, Canada or Europe")}
       </div>
-      <div class="me-spec">${D.specialties.map((s) => `<span class="${got.has(s.species_code) ? "got" : ""}">${got.has(s.species_code) ? "✓ " : ""}${esc(s.com_name)}</span>`).join("")}</div>`;
+      <div class="me-spec">${D.specialties.filter((s) => !s.not_counted).map((s) => `<span class="${got.has(s.species_code) ? "got" : ""}">${got.has(s.species_code) ? "✓ " : ""}${esc(s.com_name)}</span>`).join("")}</div>`;
   };
   $("#me-search").addEventListener("input", (e) => show(e.target.value));
   $("#me-search").addEventListener("change", (e) => show(e.target.value, true));

@@ -26,7 +26,7 @@ _NEW_COLUMNS = [
     ("observation", "n_photo", "INTEGER"), ("observation", "n_audio", "INTEGER"),
     ("observation", "n_video", "INTEGER"), ("observation", "breeding_code", "TEXT"),
     ("observation", "exotic", "TEXT"),
-    ("specialty", "sensitive", "INTEGER"),
+    ("specialty", "not_counted", "TEXT"),
 ]
 
 

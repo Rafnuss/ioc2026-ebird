@@ -12,7 +12,7 @@ Everything lives in one SQLite file, `data/ioc2026.sqlite` (not committed, rebui
 | `location` | location seen in a checklist feed | `product/lists` (embedded `loc`) |
 | `hotspot` | eBird hotspot in the peninsula | `ref/hotspot/{state}` |
 | `region_species` | species ever recorded in a region (peninsula states, MX, US, CA, every European country) | `product/spplist/{region}` |
-| `specialty` | Yucatán Peninsula / Cozumel speciality (from `data/reference/yucatan_specialties.csv`; `sensitive = 1` for species eBird hides from the API, left out of the score) | matched on the taxonomy |
+| `specialty` | Yucatán Peninsula / Cozumel speciality (from `data/reference/yucatan_specialties.csv`; `not_counted` gives why a species is shown but left out of the score: `sensitive` (hidden by eBird) or `possibly extinct`) | matched on the taxonomy |
 | `feed` | checklist submission listed in the daily feed. `in_window = 1` for the congress window, `0` for the 12-month look-back | `product/lists/{region}/{y}/{m}/{d}` |
 | `checklist` | full checklist of the window, incl. eBird `group_id` of shared checklists and whether Merlin Sound ID ran (`merlin_sound`) | `product/checklist/view/{subId}` |
 | `observation` | taxon on a checklist, incl. photo / audio / video counts, breeding code, exotic category | idem |
@@ -61,7 +61,7 @@ footer of the site reports coverage against eBird's own daily contributor counts
 
 ### Reference files (`data/reference/`)
 
-* `yucatan_specialties.csv`: the 21 specialities, their status and the eBird-sensitive flag.
+* `yucatan_specialties.csv`: the 19 specialities (12 peninsula endemics, 4 Cozumel endemics, 3 near-endemics) and why any is left out of the score.
 * `lifer_overrides.csv`: species that appear on eBird's US/Canada or European country lists
   only because of escapes or domestic birds (Yucatan Jay in the US, Harris's Hawk in Spain).
   They still count as lifers (`not_in_aba`, `not_in_europe`).

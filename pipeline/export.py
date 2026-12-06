@@ -79,7 +79,7 @@ def export() -> None:
     spec_by = {r[0]: r[1].split(",") for r in con.execute("""
         SELECT c.user_display_name, GROUP_CONCAT(DISTINCT d.species_code)
         FROM d_obs d JOIN d_checklist c USING(sub_id)
-        JOIN specialty s ON s.species_code = d.species_code GROUP BY 1""")}
+        JOIN specialty s ON s.species_code = d.species_code AND s.not_counted IS NULL GROUP BY 1""")}
     neo_by = {r[0]: r[1] for r in con.execute("""
         SELECT c.user_display_name, COUNT(DISTINCT d.species_code)
         FROM d_obs d JOIN d_checklist c USING(sub_id)
@@ -202,11 +202,12 @@ def export() -> None:
             s[k] = bool(s[k])
 
     specialties = rows(con, """
-        SELECT sp.species_code, t.com_name, t.sci_name, sp.status, COALESCE(sp.sensitive, 0) AS sensitive,
+        SELECT sp.species_code, t.com_name, t.sci_name, sp.status, sp.not_counted,
                COALESCE(s.n_checklists, 0) AS n_checklists, COALESCE(s.n_observers, 0) AS n_observers,
                COALESCE(s.n_attendees, 0) AS n_attendees, s.first_dt, s.first_observer
         FROM specialty sp JOIN taxonomy t USING(species_code)
-        LEFT JOIN d_species s USING(species_code) ORDER BY t.taxon_order""")
+        LEFT JOIN d_species s USING(species_code)
+        ORDER BY CASE sp.status WHEN 'endemic' THEN 0 WHEN 'cozumel' THEN 1 ELSE 2 END, t.taxon_order""")
 
     families = rows(con, """
         SELECT family_com_name AS family, family_sci_name AS sci, COUNT(*) AS n_species,
@@ -351,9 +352,9 @@ def export() -> None:
     kpi = _kpis(con)
     kpi_congress = _kpis(con, f"c.obs_date BETWEEN '{cs}' AND '{ce}'")
     kpi_attendee = _kpis(con, "c.user_display_name IN (SELECT name FROM d_observer WHERE role='attendee')")
-    kpi["specialties_found"] = sum(1 for s in specialties if s["n_checklists"])
-    # eBird hides sensitive species from the API: they can't be counted, so they don't count
-    kpi["specialties_total"] = sum(1 for s in specialties if not s["sensitive"])
+    # Species eBird hides (sensitive) or that are possibly extinct are shown but not scored.
+    kpi["specialties_found"] = sum(1 for s in specialties if s["n_checklists"] and not s["not_counted"])
+    kpi["specialties_total"] = sum(1 for s in specialties if not s["not_counted"])
     kpi["notable_species"] = sum(1 for s in species if s["rare"])
 
     meta = {

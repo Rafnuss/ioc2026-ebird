@@ -13,7 +13,7 @@ Yucatán endemics, rarities, leaderboards and records.
 * **Map** of every checklist, coloured by birder group, with a day-by-day animation and heat mode.
 * **When**: daily checklists vs. earlier years, who was out each day, start times vs. the talk schedule, attendees in the field, species accumulation.
 * **Species**: most reported, the logo bird (Turquoise-browed Motmot), eBird-flagged rarities, families, star birds (most photographed and recorded), a searchable list of every species.
-* **Endemics scorecard** for the 21 specialities of the peninsula and Cozumel, and a lifer-o-meter (species not on the ABA or European lists).
+* **Endemics scorecard** for the 19 specialities of the peninsula and Cozumel (17 scored: one is hidden by eBird, one possibly extinct), and a lifer-o-meter (species not on the ABA or European lists).
 * **Birders**: nine leaderboards (species, complete checklists, hours, km, endemics, media "paparazzi", biggest single list, days, shared checklists), each for probable IOC attendees or everyone, and a *Find yourself* card.
 * **Records** (biggest list, longest outing, dawn patrol, night owl, biggest party, biggest flock...) and **geeky stats** (Merlin Sound ID use, protocols, party sizes, checklist durations, breeding codes).
 
