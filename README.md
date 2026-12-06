@@ -17,7 +17,7 @@ switch keeps the congress itself (30 Nov from the 18:00 opening to 5 Dec).
   illustration; the 19 endemics and specialities; the most twitched species (rarity in earlier
   years × birders who saw it); a phylogeny of everything seen (clootl). Click any species name
   anywhere to open its card.
-* **Birders**: leaderboards, *Find yourself*, and records.
+* **Birders**: leaderboards, *Find yourself*, records, and a network of who birded with whom.
 * **Data**: geeky statistics, the full species table (CSV), who is counted, credits.
 
 The "i" button explains how the current page is counted.

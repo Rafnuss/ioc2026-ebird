@@ -4,6 +4,7 @@
 import { clNSpecies, clBirds, clLoc, clDate, clTime, clBirdingKm, isProper, counted } from "../store.js";
 import { $, esc, fmt, fmt1, dayLabel, checklistUrl, spLink, observerLink, profileUrl, setScope, stickerImg } from "../util.js";
 import { spark } from "../charts.js";
+import { networkData, drawNetwork, legendHtml } from "../network.js";
 
 export const title = "Birders";
 
@@ -23,7 +24,7 @@ const RANKS = [
 const rankOf = (k) => RANKS.find((r) => r.k === k) || RANKS[0];
 
 let showAll = false;
-let lastCtx = null, lastMe = null;
+let lastCtx = null, lastMe = null, netFocus = null, netOf = null;
 
 function href(params) {
   const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== "")).toString();
@@ -94,6 +95,13 @@ export function mount(el) {
   <div class="block">
     <div class="block-head"><h2>Records</h2></div>
     <div class="records bd-records"></div>
+  </div>
+  <div class="block">
+    <div class="block-head"><h2>Who birded with whom</h2></div>
+    <div class="card bd-netcard">
+      <p class="small muted bd-net-note"></p>
+      <div class="bd-net"></div>
+    </div>
   </div>`;
 
   $(".bd-ranks", el).addEventListener("click", (e) => {
@@ -225,6 +233,7 @@ export function render(ctx) {
     drawBoard(ctx);
     drawRecords(ctx);
   }
+  drawNet(ctx);
   drawMe(ctx);
   // a birder picked while the card is off screen (one column on a phone, or far down the
   // leaderboard): bring the card into view
@@ -454,6 +463,19 @@ function drawRecords(ctx) {
   }).join("");
 }
 
+// ---- network of shared outings ------------------------------------------------------------
+function drawNet(ctx) {
+  const c = prep(ctx);
+  // draw once per scope (and when the page is shown, so the box has its width)
+  if (netOf !== c || ctx.changed === "page" || ctx.changed === "mount") {
+    if (!c.net) c.net = networkData(c.evObs, ctx.V.observers(), ctx.D.observers);
+    $(".bd-net-note").innerHTML = legendHtml(c.net);
+    netFocus = drawNetwork($(".bd-net"), c.net, (i) => lastCtx?.go("birders", clean({ rank: lastCtx.params.get("rank"), me: i })));
+    netOf = c;
+  }
+  netFocus?.(meOf(ctx));
+}
+
 // ---- info ---------------------------------------------------------------------------------
 export function info() {
   return `
@@ -462,6 +484,8 @@ export function info() {
   <p>"Anonymous eBirder" lists (people who hide their name on eBird) are kept for the totals elsewhere, but they are many people under one name, so they never appear on the leaderboard or in the records.</p>
   <h3>Find yourself</h3>
   <p>Type your name as eBird shows it. The card counts only checklists in the selected scope; switch scope to see the whole trip. "Birded most with" counts outings shared with other attendees (an eBird shared list, or the same place, start time and effort). The best list is the complete checklist with the most species. Each box gives the birder's rank for that measure among attendees, and the top value; click a box to rank the leaderboard by it. The Macaulay Library link opens their photos and recordings from Mexico in the months of the scope, best rated first (only for birders whose eBird profile is known).</p>
+  <h3>Who birded with whom</h3>
+  <p>Each circle is an attendee who shared at least one outing with another attendee (an eBird shared checklist, or the same place, start time and effort); its area follows their number of checklists. A line joins two attendees who birded together, thicker for more shared outings. Colours are birding groups, found from the network itself (people who mostly birded with each other); grey circles belong to small groups. Hover a circle to see who they birded with, click it to open their card, drag to move it; scroll or pinch to zoom.</p>
   <h3>Records</h3>
   <p>Most species in one list uses complete stationary, traveling or area checklists. The longest checklist and the longest distance use the same kind of list with at least 20 species, so a list left running all day for one bird does not win; the distance counts traveling lists, on foot or not, at a birding pace (at most 10 km/h). Birds counted adds the numbers on one checklist (species marked "X" add nothing). The early bird is the earliest start from 04:00; the night owl the latest start, where lists started after midnight but before 04:00 count as late. "With N others" means other attendees shared that outing, so they hold the record too; "and N tied" means others reached the same value.</p>`;
 }
