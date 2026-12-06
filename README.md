@@ -34,7 +34,8 @@ eBird API 2.0 ──► pipeline/fetch.py ──► data/ioc2026.sqlite ──�
 * `site/`: plain HTML/CSS/JS modules, no build step ([Observable Plot](https://observablehq.com/plot/),
   [d3](https://d3js.org), [MapLibre](https://maplibre.org), [OpenFreeMap](https://openfreemap.org) tiles).
   Pages are hash routes (`#/dashboard`, `#/species?sp=ocetur1`, `#/birders`, `#/data`).
-* `.github/workflows/update.yml`: refreshes the data once a day and deploys to GitHub Pages (a push redeploys without fetching).
+* `update.sh`: refreshes the data on your machine and pushes it.
+* `.github/workflows/deploy.yml`: publishes `site/` to GitHub Pages on every push that changes it (no eBird requests).
 
 ### Who counts as an IOC attendee?
 
@@ -68,19 +69,22 @@ Steps can be run on their own: `python -m pipeline feed checklists build export`
 API responses are cached in `data/raw/` (git-ignored); recent days are refetched
 every 2 hours.
 
-## Deploy (GitHub Pages)
+## Update and publish
 
-1. Add the repository secret `EBIRD_API_KEY` (Settings → Secrets and variables → Actions).
-2. Settings → Pages → Source: **GitHub Actions** (on a free plan the repository must be public).
-3. Run the *Update data and deploy* workflow once (Actions tab). It then runs once a day
-   (08:17 UTC) until three weeks after the window (late uploads). Each run restores the API
-   cache and the database from the previous one, so only recent days are fetched again; the
-   very first run, or one whose cache GitHub has dropped, downloads everything again
-   (about 30 minutes). Checklists can be fetched for any date, but eBird serves notable
-   sightings for the last 30 days only: they are kept in `data/notable_archive.csv`, which
-   the workflow commits, so the rarity flags survive a lost cache.
+The data is built on your machine and committed; GitHub only serves it.
 
-Until Pages is enabled the workflow stops after its first check, so nothing fails.
+```bash
+./update.sh             # fetch what changed, rebuild, test, commit the data, push
+./update.sh --no-push   # the same without committing, to look at it first
+```
+
+The push triggers the *Deploy* workflow, which publishes `site/` to GitHub Pages in about a
+minute (Settings → Pages → Source: **GitHub Actions**; on a free plan the repository must be
+public). Only recent days are fetched again, thanks to the cache in `data/raw/`; keep that
+folder, or the next run downloads everything again (about 30 minutes). Late uploads keep
+arriving for about three weeks after a day, so run it now and then until then. eBird serves
+notable sightings for the last 30 days only: they are kept in `data/notable_archive.csv`
+(committed), so run the update at least once a month while the window is recent.
 
 ## Data and credits
 
