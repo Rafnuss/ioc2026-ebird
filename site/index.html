@@ -7,10 +7,11 @@
   <meta name="description" content="Every eBird checklist submitted in the Yucatán Peninsula around the 29th International Ornithological Congress (Mérida, 30 Nov – 5 Dec 2026): map, timeline, species, endemics, leaderboards and records.">
   <meta property="og:title" content="IOC 2026 Mérida · the congress through eBird">
   <meta property="og:description" content="Checklists, birders, species, endemics and records from eBird around the 29th International Ornithological Congress.">
-  <link rel="icon" href="img/motmot.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script>
@@ -24,7 +25,8 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#top"><img src="img/motmot.svg" alt=""><span>IOC 2026 · eBird</span></a>
+   <div class="topbar-inner">
+    <a class="brand" href="#top"><img class="on-light" src="img/ioc2026-mark.png" alt=""><img class="on-dark" src="img/ioc2026-mark-dark.png" alt=""><span>IOC 2026 <b>×</b> eBird</span></a>
     <nav aria-label="Sections">
       <a href="#map-section">Map</a>
       <a href="#when">When</a>
@@ -38,6 +40,7 @@
     <div class="spacer"></div>
     <div class="updated" id="updated"><span class="dot"></span><span>loading…</span></div>
     <button class="icon-btn" id="theme-toggle" title="Switch light/dark theme" aria-label="Switch light/dark theme">◐</button>
+   </div>
   </header>
 
   <main id="top">
@@ -47,7 +50,8 @@
       <!-- ============================================================ HERO -->
       <section class="hero" id="hero">
         <div>
-          <div class="kicker">29th International Ornithological Congress · Mérida, Yucatán</div>
+          <img class="hero-logo on-light" src="img/ioc2026-logo.png" alt="29th International Ornithological Congress 2026" width="760" height="417">
+          <img class="hero-logo on-dark" src="img/ioc2026-logo-dark.png" alt="29th International Ornithological Congress 2026" width="760" height="417">
           <h1>The congress,<br><em>through eBird</em></h1>
           <p class="lede" id="lede"></p>
         </div>
@@ -58,11 +62,7 @@
       <!-- ============================================================= MAP -->
       <section id="map-section">
         <div class="section-head">
-          <div>
-            <div class="kicker">Where</div>
-            <h2>Every checklist on the map</h2>
-            <p>One dot per checklist, coloured by who submitted it, sized by the number of species. Press play to watch the congress unfold day by day.</p>
-          </div>
+          <h2>Map</h2>
           <div class="chips" id="role-chips" role="group" aria-label="Filter by birder group"></div>
         </div>
         <div class="map-wrap">
@@ -85,16 +85,13 @@
             </div>
           </aside>
         </div>
+        <p class="caption">One dot per checklist, coloured by birder group and sized by the number of species. Press ▶ to replay the window day by day.</p>
       </section>
 
       <!-- ============================================================ WHEN -->
       <section id="when">
         <div class="section-head">
-          <div>
-            <div class="kicker">When</div>
-            <h2>The IOC bump</h2>
-            <p>Daily complete checklists reported by eBird for the same calendar days in earlier years, against this year. The shaded days are the congress.</p>
-          </div>
+          <h2>When</h2>
           <div class="chips" id="effect-region" role="group" aria-label="Region">
             <button class="chip" data-region="merida" aria-pressed="true">Mérida municipality</button>
             <button class="chip" data-region="peninsula" aria-pressed="false">Whole peninsula</button>
@@ -146,11 +143,7 @@
       <!-- ========================================================= SPECIES -->
       <section id="species">
         <div class="section-head">
-          <div>
-            <div class="kicker">What</div>
-            <h2>Species of the congress</h2>
-            <p>Species are counted at species level: subspecies groups roll up to their species; spuhs, slashes and hybrids are left out.</p>
-          </div>
+          <h2>Species</h2>
         </div>
         <div class="grid g4" id="species-tiles"></div>
         <div class="grid g3" style="margin-top:16px">
@@ -187,25 +180,18 @@
       <!-- ======================================================== ENDEMICS -->
       <section id="endemics">
         <div class="section-head">
-          <div>
-            <div class="kicker">Lifers</div>
-            <h2>The endemics scorecard</h2>
-            <p>The 19 birds found only in the Yucatán Peninsula and on Cozumel (or nearly so), the ones most visitors came for. The bar shows the share of IOC attendees who reported each one.</p>
-          </div>
+          <h2>Endemics</h2>
           <div class="stat" style="text-align:right"><span class="value accent num" id="spec-score"></span><span class="label">specialities found</span></div>
         </div>
         <div class="spec-grid" id="spec-grid"></div>
+        <p class="caption">The 19 birds found only in the Yucatán Peninsula and on Cozumel (or nearly so). Bars: share of IOC attendees who reported each one.</p>
         <div class="grid g3" style="margin-top:16px" id="lifer-tiles"></div>
       </section>
 
       <!-- ========================================================= BIRDERS -->
       <section id="birders">
         <div class="section-head">
-          <div>
-            <div class="kicker">Who</div>
-            <h2>Leaderboards</h2>
-            <p>Totals for the whole window. A shared checklist counts for each birder who submitted it. Names link to eBird profiles where eBird provides one.</p>
-          </div>
+          <h2>Birders</h2>
           <div class="chips" id="lb-scope" role="group" aria-label="Who to rank">
             <button class="chip" data-scope="attendee" aria-pressed="true">IOC attendees</button>
             <button class="chip" data-scope="all" aria-pressed="false">Everyone</button>
@@ -225,11 +211,7 @@
       <!-- ========================================================= RECORDS -->
       <section id="records">
         <div class="section-head">
-          <div>
-            <div class="kicker">Hall of fame</div>
-            <h2>Records of the week</h2>
-            <p>Single checklists that stood out. Click through to see them on eBird.</p>
-          </div>
+          <h2>Records</h2>
         </div>
         <div class="records" id="records-grid"></div>
       </section>
@@ -237,10 +219,7 @@
       <!-- =========================================================== GEEKY -->
       <section id="geeky">
         <div class="section-head">
-          <div>
-            <div class="kicker">For the nerds</div>
-            <h2>How people eBirded</h2>
-          </div>
+          <h2>Geeky</h2>
         </div>
         <div class="grid g4" id="geek-tiles" style="margin-bottom:16px"></div>
         <div class="grid g4">
@@ -263,18 +242,19 @@
   <footer id="methods">
     <div class="wrap">
       <div class="methods">
-        <h3 style="margin-top:0">Methods</h3>
+        <h2>Methods</h2>
         <p><strong>Data.</strong> Everything comes from the <a href="https://documenter.getpostman.com/view/664302/S1ENwy59">eBird API 2.0</a>: the checklist feed of every day in the window for Yucatán, Quintana Roo and Campeche (split by municipality, and by location in Mérida, when eBird's 200-checklists-per-request cap is reached), the full content of each checklist, daily region statistics for this year and the same days in <span id="m-years"></span>, eBird's top-100 lists (for profile links) and eBird's notable-sightings feed.</p>
         <p><strong>Who is an attendee?</strong> eBird does not know who registered for the congress. eBird names are matched to the 2,251 presenters and authors in the congress programme and abstract books (allowing for accents, middle names, double surnames, nicknames and initials). <span class="role-dot" style="background:var(--role-attendee)"></span> <em>IOC attendees</em> are presenters, co-authors who are not locals, and birders checked one by one from their activity and the people they shared checklists with (<code>data/reference/attendee_review.csv</code>, <span id="m-att"></span>). Names that turn up later fall back on activity: in Mérida on at least two congress days, or birding within 1.5 km of the venue during the congress (shown as <em>probable</em>). A birder is a <span class="role-dot" style="background:var(--role-regular)"></span> <em>regular</em> if they submitted checklists in the peninsula in at least two different months of the year before the window (presenters excepted); everyone else is an <span class="role-dot" style="background:var(--role-visitor)"></span> <em>other visitor</em>, including the partners and friends who joined a pre-congress trip. Names that are not unique can be mixed up. "Anonymous eBirder" lists (grey dots) are many people under one name and are left out of every per-person figure; tour-company accounts are left out of the leaderboards.</p>
-        <p><strong>Counting.</strong> Species are counted at species level; a count of 0 (looked for, not found) and escaped or domestic birds don't count. Hours and kilometres add up each birder's effort (person-hours); kilometres only count traveling checklists at a birding pace (10 km/h at most), so driving lists don't win. Birds counted are summed once per outing, not once per copy of a shared checklist. Records only consider complete stationary, traveling or area checklists.</p>
+        <p><strong>Counting.</strong> Species are counted at species level (subspecies groups roll up to their species; spuhs, slashes and hybrids are left out); a count of 0 (looked for, not found) and escaped or domestic birds don't count. Hours and kilometres add up each birder's effort (person-hours); kilometres only count traveling checklists at a birding pace (10 km/h at most), so driving lists don't win. Birds counted are summed once per outing, not once per copy of a shared checklist. Leaderboards total the whole window, and a shared checklist counts for each birder who submitted it; names link to eBird profiles where eBird provides one. Records only consider complete stationary, traveling or area checklists.</p>
         <p><strong>Lifer-o-meter.</strong> Species never recorded in eBird in the United States and Canada (ABA area) or in any European country are near-certain lifers for birders from there. eBird's country lists include escapes (a Yucatan Jay in the US, Harris's Hawks in Spain): those are ignored (<code>data/reference/lifer_overrides.csv</code>).</p>
         <p><strong>Specialities.</strong> Twelve peninsula endemics (Mexican Yucatán, Belize and northern Guatemala; tiny outposts on Honduras' Bay Islands ignored), four Cozumel endemics and three near-endemics with a second population elsewhere: Black-throated Bobwhite (Honduras and Nicaragua), Mexican Sheartail (Veracruz) and Yucatan Vireo (Grand Cayman, Bay Islands). Checked against eBird's species lists of the neighbouring states and countries. Two are shown but left out of the score: Yellow-lored Amazon, which eBird hides in Mexico as a sensitive species, and Cozumel Thrasher, possibly extinct, with no confirmed record since 2004.</p>
         <p><strong>Coverage.</strong> <span id="m-coverage"></span></p>
         <p>Code and data pipeline: <a href="https://github.com/Rafnuss/ioc2026-ebird">github.com/Rafnuss/ioc2026-ebird</a>. Built for fun during the congress; not an official IOC product.</p>
       </div>
       <div class="methods">
-        <h3 style="margin-top:0">Credits</h3>
+        <h2>Credits</h2>
         <p>Data: <a href="https://ebird.org">eBird</a>, Cornell Lab of Ornithology, and every birder who shared a checklist. eBird data are used under the <a href="https://www.birds.cornell.edu/home/ebird-api-terms-of-use/">eBird API terms of use</a>.</p>
+        <p>Congress logo and colours from <a href="https://iocongress2026.com">iocongress2026.com</a> (International Ornithologists' Union and CIPAMEX).</p>
         <p>Basemap © <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Charts with <a href="https://observablehq.com/plot/">Observable Plot</a>, map with <a href="https://maplibre.org">MapLibre</a>.</p>
         <p id="m-generated"></p>
       </div>

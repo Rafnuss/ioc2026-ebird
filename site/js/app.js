@@ -36,7 +36,7 @@ async function main() {
   $("#app").hidden = false;
   // One failing section (e.g. no WebGL for the map) must not blank the page.
   for (const f of [renderHeader, renderHero, renderMap, renderWhen, renderSpecies, renderEndemics,
-    renderLeaderboards, renderRecords, renderGeeky, renderMethods, setupTheme]) {
+    renderLeaderboards, renderRecords, renderGeeky, renderMethods, setupTheme, setupNav]) {
     try { f(); } catch (e) { console.error(`${f.name} failed`, e); }
   }
   let t;
@@ -167,7 +167,7 @@ function renderSpecies() {
   const L = D.logo || {};
   $("#logo-card").innerHTML = `
     <div class="logo-card">
-      <img src="img/motmot.svg" alt="Stylised Turquoise-browed Motmot, the congress logo">
+      <img src="img/motmot.png" alt="Turquoise-browed Motmot, from the congress logo">
       <div>
         <div class="kicker">The logo bird</div>
         <h3><a href="${speciesUrl(L.species_code)}" target="_blank" rel="noopener">${esc(L.com_name || "Turquoise-browed Motmot")}</a></h3>
@@ -412,6 +412,23 @@ function renderMethods() {
   $("#m-att").textContent = `now ${fmt(src.programme || 0)} from the programme, ${fmt(src.review || 0)} checked by hand and ${fmt(src.activity || 0)} from activity only`;
   const gen = new Date(D.meta.generated_at).toLocaleString("en-GB", { timeZone: D.meta.event.timezone });
   $("#m-generated").textContent = `Page data generated ${gen} (Mérida time).`;
+}
+
+// ------------------------------------------------------------- nav tabs -----
+// The tab of the section in view is marked, so the top bar follows the page.
+function setupNav() {
+  const links = new Map([...document.querySelectorAll(".topbar nav a")].map((a) => [a.getAttribute("href").slice(1), a]));
+  const targets = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean);
+  const mark = (id) => links.forEach((a, k) => (k === id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+  const update = () => {
+    const y = window.scrollY + 120;
+    let cur = null;
+    for (const t of targets) if (t.offsetTop <= y) cur = t.id;
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) cur = targets[targets.length - 1]?.id;
+    mark(cur);
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  update();
 }
 
 // ------------------------------------------------------------------ theme ----

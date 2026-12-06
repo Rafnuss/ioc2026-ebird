@@ -42,7 +42,7 @@ export function createMap({ checklists, observers, days, venue, hotspots }) {
   // Venue marker (HTML, survives style changes)
   const vEl = document.createElement("div");
   vEl.className = "venue-marker";
-  vEl.innerHTML = `<img src="img/motmot.svg" alt="">`;
+  vEl.innerHTML = `<img src="img/ioc2026-mark.png" alt="">`;
   vEl.title = venue.name;
   new maplibregl.Marker({ element: vEl }).setLngLat([venue.lng, venue.lat])
     .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML(`<div class="pop"><h4>${esc(venue.name)}</h4><div class="row">Congress venue · the ring is ${venue.near_km} km</div></div>`))
