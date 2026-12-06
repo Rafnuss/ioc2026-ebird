@@ -2,8 +2,8 @@
 
 What the attendees of the **29th International Ornithological Congress** (Mérida, Yucatán,
 30 Nov – 5 Dec 2026) saw, from their eBird checklists. One switch on every page chooses
-the scope: **Congress · Mérida** (congress days in the municipality of Mérida) or
-**Whole trip · Peninsula** (15 Nov to the end, anywhere in the Yucatán Peninsula).
+the scope: **Congress days** (30 Nov – 5 Dec) or **Whole trip** (15 Nov to the end), both
+anywhere in the Yucatán Peninsula.
 
 ![preview](docs/preview.png)
 
@@ -88,7 +88,7 @@ Thanks to every birder who shared a checklist.
 * Bird illustrations: [Bird Album / huashu-bird-sticker](https://github.com/alchaincyf/huashu-bird-sticker), CC BY 4.0 (AI-drawn).
 * Phylogeny: [clootl](https://github.com/eliotmiller/clootl), AvesData synthesis tree v1.7 and
   eBird/Clements taxonomy 2025 (McTavish et al. 2025).
-* Mérida municipality outline and base map data: © OpenStreetMap contributors (ODbL); tiles by OpenFreeMap.
+* Base map data: © OpenStreetMap contributors (ODbL); tiles by OpenFreeMap.
 * The eBird logo is a trademark of the Cornell Lab of Ornithology; the IOC 2026 logo belongs to
   the congress organisers. Not an official IOC or eBird product.
 

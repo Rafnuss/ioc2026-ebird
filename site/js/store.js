@@ -14,8 +14,8 @@
 export let D = null;
 
 export const SCOPES = {
-  congress: { label: "Congress in Mérida", short: "Congress" },
-  trip: { label: "Whole trip, peninsula", short: "Whole trip" },
+  congress: { label: "Congress days", short: "Congress" },
+  trip: { label: "Whole trip", short: "Whole trip" },
 };
 export const METRICS = {
   checklists: { label: "Checklists", unit: "checklists" },
@@ -33,7 +33,6 @@ export async function load() {
   });
   const m = D.meta;
   D.nCl = D.cl.sub.length;
-  D.hostCounty = D.counties.indexOf(m.host);
   D.congressDays = D.days.map((d, i) => (d >= m.event.congress_start && d <= m.event.congress_end ? i : -1)).filter((i) => i >= 0);
   D.spByCode = new Map(D.species.map((s, i) => [s.c, i]));
   D.obsByName = new Map(D.observers.map((o, i) => [o.n, i]));
@@ -61,7 +60,6 @@ export const clHours = (i) => (D.cl.dur[i] > 0 ? D.cl.dur[i] / 60 : 0);
 export const protoOf = (i) => D.protocols[D.cl.proto[i]];
 // distance at a birding pace only: traveling protocol, at most 10 km/h (no driving lists)
 export const clBirdingKm = (i) => (protoOf(i) === "P22" && D.cl.km[i] > 0 && D.cl.dur[i] > 0 && D.cl.km[i] <= (10 * D.cl.dur[i]) / 60 ? D.cl.km[i] : 0);
-export const isMerida = (i) => D.locs[D.cl.loc[i]][4] === D.hostCounty;
 export const isNotable = (i, s) => D.notableSet.has(i * 10000 + s);
 // complete stationary/traveling/area checklist: what records and reporting rates use
 export const isProper = (i) => D.cl.comp[i] === 1 && ["P21", "P22", "P23"].includes(protoOf(i));
@@ -70,14 +68,14 @@ export const counted = (s) => !D.species[s].nc; // specialities hidden by eBird 
 export function inScope(i, scope) {
   if (scope === "trip") return true;
   const d = D.days[D.cl.day[i]];
-  return d >= D.meta.event.congress_start && d <= D.meta.event.congress_end && isMerida(i);
+  return d >= D.meta.event.congress_start && d <= D.meta.event.congress_end;
 }
 
 // rarity in bits: how surprising a species is on these dates, from the share of days it was
-// reported in earlier years (Yucatán state for the congress, the whole peninsula for the trip)
+// reported in earlier years anywhere in the peninsula (both scopes cover the whole peninsula)
 export function histRate(s, scope) {
   const sp = D.species[s];
-  return scope === "congress" ? sp.hy : sp.hp;
+  return sp.hp;
 }
 export function rarityBits(s, scope) {
   const r = histRate(s, scope);

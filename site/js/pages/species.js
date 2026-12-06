@@ -38,7 +38,7 @@ let C = null, root = null, tree = null, lastKey = "";
 const narrow = () => window.matchMedia("(max-width: 999px)").matches;
 const nDays = (scope) => (scope === "congress" ? D.meta.base_days["MX-YUC"] : D.meta.base_days.peninsula) || 1;
 const years = () => { const y = D.meta.base_years || []; return y.length ? `${y[0]}–${y[y.length - 1]}` : "earlier years"; };
-const regionOf = (scope) => (scope === "congress" ? "Yucatán state" : "the peninsula");
+const regionOf = () => "the peninsula";
 
 function hav(a1, o1, a2, o2) {
   const r = Math.PI / 180, dA = (a2 - a1) * r, dO = (o2 - o1) * r;
@@ -434,7 +434,7 @@ export function info({ scope }) {
   Filters: <b>Specialities</b> (endemics and near-endemics of the Yucatán Peninsula and Cozumel); <b>eBird rarities</b> (in eBird's notable feed during the trip window and reported on fewer than 1 in 5 of these dates in earlier years: eBird also flags high counts and unusual places for common birds);
   <b>Lifers for N. America</b> / <b>Europe</b>, species absent from the ABA-area list or from the European lists, so new for most birders from there. Click any bar, tile, dot, tree tip or species name to open its card.</p>
   <h3>Rarity and twitches</h3>
-  <p>The historical reporting rate is the share of dates in the same calendar window of ${(m.base_years || []).length ? `${m.base_years[0]}–${m.base_years[m.base_years.length - 1]}` : "earlier years"} on which anyone reported the species on eBird in ${scope === "congress" ? "Yucatán state (for the congress scope)" : "the whole peninsula (for the whole-trip scope)"}.
+  <p>The historical reporting rate is the share of dates in the same calendar window of ${(m.base_years || []).length ? `${m.base_years[0]}–${m.base_years[m.base_years.length - 1]}` : "earlier years"} on which anyone reported the species on eBird anywhere in the Yucatán Peninsula.
   <b>Rarity</b> is how surprising a species is in bits: log<sub>2</sub>(1 / rate). A species reported every day scores 0 bits, one reported on 1 day in 8 scores 3 bits; never-reported species are floored at half a day (${fmt1(Math.log2(2 * (nDays(scope))))} bits) so they don't score infinity.
   <b>Twitch score</b> = birders × bits: high when many attendees went to see something unusual. The twitch chart plots each species' historical rate (log scale, rare on the left) against the number of birders; dot size is the number of checklists. <b>Twitchers</b> on the card are birders who reported the species later within ${TWITCH_KM} km of its first report in this scope, not on the finder's own outing.</p>
   <h3>Endemics</h3>

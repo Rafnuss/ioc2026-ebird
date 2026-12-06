@@ -1,5 +1,5 @@
 // Entry point: loads the data, routes between pages (#/dashboard, #/species, #/birders,
-// #/data), keeps the scope toggle (congress in Mérida / whole trip) and the info dialog.
+// #/data), keeps the scope toggle (congress days / whole trip) and the info dialog.
 import { D, load, view, SCOPES } from "./store.js";
 import { $, $$, esc, fmt, dayLabel } from "./util.js";
 import * as dashboard from "./pages/dashboard.js";
@@ -75,7 +75,7 @@ function common({ D }) {
   <h3>Whose data?</h3>
   <p>Only IOC attendees. eBird does not know who registered for the congress, so eBird display names are matched to the ${fmt(a.participants)} presenters and authors in the congress programme and abstract books (allowing for accents, middle names, double surnames, nicknames and initials): <b>${fmt(a.programme)}</b> attendees. <b>${fmt(a.review)}</b> more were checked one by one from their activity and the people they shared checklists with${a.activity ? `, and ${fmt(a.activity)} come from activity alone (in Mérida on two congress days, or birding by the venue)` : ""}. Partners and friends who only joined a trip are left out. "Anonymous eBirder" lists (people who hide their name) are kept when they are a shared copy of an attendee's outing or were made by the venue during the congress (${fmt(a.anonymous_lists)} lists); they count for checklists and species, never for a person.</p>
   <h3>The two scopes</h3>
-  <p><b>${SCOPES.congress.label}</b>: the congress days (${dayLabel(e.congress_start, false)} – ${dayLabel(e.congress_end, false)}) in the municipality of Mérida (eBird county ${esc(m.host)}, outlined on the map). <b>${SCOPES.trip.label}</b>: every attendee checklist in Yucatán, Quintana Roo and Campeche from ${dayLabel(e.window_start, false)}, the start of the earliest attendee's trip, to ${dayLabel(m.last_day, false)}.</p>
+  <p><b>${SCOPES.congress.label}</b>: the congress days only (${dayLabel(e.congress_start, false)} – ${dayLabel(e.congress_end, false)}). <b>${SCOPES.trip.label}</b>: from ${dayLabel(e.window_start, false)}, the start of the earliest attendee's trip, to ${dayLabel(m.last_day, false)}. Both cover every attendee checklist in Yucatán, Quintana Roo and Campeche.</p>
   <h3>Data</h3>
   <p>From the <a href="https://documenter.getpostman.com/view/664302/S1ENwy59" target="_blank" rel="noopener">eBird API 2.0</a> (Cornell Lab of Ornithology): every checklist of the window, its content, and eBird's notable sightings. Data generated ${esc(gen)} (Mérida time). Code: <a href="https://github.com/Rafnuss/ioc2026-ebird" target="_blank" rel="noopener">github.com/Rafnuss/ioc2026-ebird</a>. Built for fun during the congress; not an official IOC or eBird product.</p>`;
 }
@@ -98,7 +98,7 @@ async function main() {
   }
   $("#loading").hidden = true;
   const e = D.meta.event;
-  $('#scope button[data-scope="congress"]').title = `Congress days (${dayLabel(e.congress_start, false)} – ${dayLabel(e.congress_end, false)}) in the municipality of Mérida`;
+  $('#scope button[data-scope="congress"]').title = `Congress days only (${dayLabel(e.congress_start, false)} – ${dayLabel(e.congress_end, false)}), anywhere in the Yucatán Peninsula`;
   $('#scope button[data-scope="trip"]').title = `The whole trip, ${dayLabel(e.window_start, false)} – ${dayLabel(D.meta.last_day, false)}, anywhere in the Yucatán Peninsula`;
   // sticky offsets follow the real top-bar height (it wraps on narrow screens, and scrolls
   // away on phones)

@@ -304,7 +304,6 @@ function drawData(ctx) {
     <p class="small">Checklists fetched ${esc(when(D.meta.fetched_at))}, page data built ${esc(when(D.meta.generated_at))} (Mérida time). Everything on this site is computed in your browser from one file: <a href="data/data.json" download>data.json</a>${size}.</p>
     <ul class="small dt-credits">
       <li>Checklists: <a href="https://documenter.getpostman.com/view/664302/S1ENwy59" target="_blank" rel="noopener">eBird API 2.0</a>, Cornell Lab of Ornithology.</li>
-      <li>Mérida municipality outline: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).</li>
       <li>Bird illustrations: <a href="https://birdalbum.com" target="_blank" rel="noopener">Bird Album</a> / <a href="https://github.com/alchaincyf/huashu-bird-sticker" target="_blank" rel="noopener">huashu-bird-sticker</a>, CC BY 4.0 (AI-drawn).</li>
       <li>Phylogeny: <a href="https://github.com/eliotmiller/clootl" target="_blank" rel="noopener">clootl</a>, AvesData synthesis tree v1.7 on the eBird/Clements 2025 taxonomy (McTavish et al. 2025).</li>
       <li>The eBird logo is a trademark of the Cornell Lab of Ornithology; the IOC 2026 logo belongs to the congress organisers.</li>

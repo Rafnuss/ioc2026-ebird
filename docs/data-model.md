@@ -81,8 +81,6 @@ checklist, `2` for an "Anonymous eBirder" checklist that belongs to an attendee 
 during the congress, and `0` otherwise. Only `attendee_list > 0` is exported; anonymous lists
 count for checklists and species, never as a person.
 
-* `merida_municipality.geojson`: outline of Mérida municipality (eBird county `MX-YUC-054`),
-  OSM relation 5961522 simplified to 327 points (© OpenStreetMap contributors, ODbL).
 * `bird_stickers.csv`: eBird code → illustration file and page in
   [huashu-bird-sticker](https://github.com/alchaincyf/huashu-bird-sticker) (CC BY 4.0, AI-drawn),
   written by `python -m pipeline stickers` (not part of `all`).
@@ -96,16 +94,16 @@ count for checklists and species, never as a person.
 * Kilometres: traveling checklists at a birding pace only (`effort_distance_km <= 10 * duration_hrs`).
 * Birds counted: once per outing (`event_key`), not once per copy of a shared checklist.
 * Historical reporting rate: share of the baseline dates (same calendar window, 2019–2025) on
-  which eBird reported the species, in Yucatán state (`hy`, congress scope) or anywhere in the
-  peninsula (`hp`, whole-trip scope). Rarity in bits = log2(1 / rate), with the rate floored
+  which eBird reported the species anywhere in the peninsula (`hp`, used by both scopes; `hy`,
+  Yucatán state only, is exported but not used). Rarity in bits = log2(1 / rate), with the rate floored
   at half a day. Twitch score = birders × bits.
 * Records and reporting rates only use complete stationary/traveling/area checklists.
 
 ## Site data (`pipeline/export.py`)
 
 One file, `site/data/data.json` (about 200 kB gzipped); every count is computed in the
-browser for the chosen scope (`site/js/store.js`). The two scopes: **congress** (congress days,
-in Mérida municipality) and **trip** (the whole window, the whole peninsula).
+browser for the chosen scope (`site/js/store.js`). The two scopes: **congress** (the congress days)
+and **trip** (the whole window); both cover the whole peninsula.
 
 | Key | Content |
 |---|---|
@@ -120,4 +118,3 @@ in Mérida municipality) and **trip** (the whole window, the whole peninsula).
 | `notable` | `[checklist index, species index]` flagged by eBird |
 | `species` | `{c, en, sci, fam, famSci, ord, hp, hy, st (speciality status), nc (not scored), aba / eu (lifer for North America / Europe), nb (eBird notable in the window), val (in eBird's 2026 records), img, page (illustration)}` |
 | `tree` | Newick string of eBird codes |
-| `host_shape` | GeoJSON geometry of Mérida municipality |

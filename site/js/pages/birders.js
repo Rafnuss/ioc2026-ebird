@@ -292,7 +292,7 @@ function drawMe(ctx) {
   if (!x) {
     const other = ctx.scope === "congress" ? "trip" : "congress";
     el.innerHTML = `${head}<p class="muted small bd-hint">No checklists in this scope.</p>
-      <button class="chip" type="button" data-scope-to="${other}">Show ${other === "trip" ? "the whole trip" : "the congress in Mérida"}</button>`;
+      <button class="chip" type="button" data-scope-to="${other}">Show ${other === "trip" ? "the whole trip" : "the congress days"}</button>`;
     return;
   }
   const c = prep(ctx);

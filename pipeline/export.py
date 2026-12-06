@@ -1,5 +1,5 @@
 """Export site/data/data.json: the IOC attendees' checklists, compact enough for the
-browser to filter and count everything itself (congress in Mérida, or the whole trip).
+browser to filter and count everything itself (congress days, or the whole trip).
 
 Only attendee data leaves the database: every checklist of an IOC attendee, plus the
 "Anonymous eBirder" lists that belong to the congress (see build.py, attendee_list).
@@ -281,14 +281,9 @@ def export() -> None:
         "has_baseline": pen_days > 0,
         "lifer_lists_complete": one(con, "SELECT value FROM meta WHERE key='lifer_lists_complete'") == "1",
     }
-    # outline of the host municipality for the map (OSM, simplified; see data/reference)
-    host_shape = None
-    shape_path = REF_DIR / "merida_municipality.geojson"
-    if shape_path.exists():
-        host_shape = json.loads(shape_path.read_text())["features"][0]["geometry"]
     out = {"meta": meta, "days": days, "observers": observers, "locs": locs, "counties": counties,
            "protocols": protos, "methods": methods, "cl": cl, "obs": obs, "media": media,
-           "notable": notable, "species": species, "tree": tree, "host_shape": host_shape}
+           "notable": notable, "species": species, "tree": tree}
     path = SITE_DATA / "data.json"
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     for old in ("dashboard.json", "checklists.json"):

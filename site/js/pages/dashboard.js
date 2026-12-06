@@ -74,7 +74,7 @@ export function mount(el, ctx) {
     map.focus(l, D.locs[l][2], D.locs[l][1]);
   });
 
-  map = createMap($("#dash-map"), { shape: D.host_shape, venue: D.meta.venue, popup: (l) => popup(l) });
+  map = createMap($("#dash-map"), { venue: D.meta.venue, popup: (l) => popup(l) });
 }
 
 function play() {
@@ -141,7 +141,7 @@ function locRows(ctx, m, day) {
 function legend(m) {
   $("#dash-legend").innerHTML = `
     <span><i class="dot"></i>${esc(METRICS[m].label)} per location</span>
-    <span><i class="shape"></i>${esc(D.meta.host_name || "Mérida")} municipality</span>`;
+    <span><i class="venue"></i>Congress venue</span>`;
 }
 
 function topLocs(rows, m) {
@@ -229,7 +229,7 @@ export function info(ctx) {
   <h3>What the tiles count</h3>
   <p>Click a tile to choose what the map, the days chart and the top locations show. <b>Checklists</b>: every attendee checklist (complete or not). <b>Species</b>: distinct species (eBird species level; subspecies and "spuhs" fold into their species or are left out). <b>Birders</b>: attendees with at least one checklist; anonymous lists never count as a person. <b>Hours</b>: the duration entered on each checklist, summed over people (person-hours). <b>Birds counted</b>: the individuals counted, once per outing, so a flock on a checklist shared by five people counts once. <b>Kilometres</b>: distance on traveling checklists at a birding pace (at most 10 km/h, so drives are left out), once per outing like the birds.</p>
   <h3>Map</h3>
-  <p>One bubble per eBird location (hotspot or personal location), its area proportional to the chosen count there. The dashed outline is the municipality of Mérida (© OpenStreetMap contributors, ODbL): the congress scope only keeps checklists inside it. The IOC logo marks the venue, ${esc(v.name)}. Click a bubble for its best checklists; click a name in Top locations to fly there.</p>
+  <p>One bubble per eBird location (hotspot or personal location), its area proportional to the chosen count there. The IOC logo marks the venue, ${esc(v.name)}. Click a bubble for its best checklists; click a name in Top locations to fly there.</p>
   <h3>Days</h3>
   <p>The chosen count per day (a species counts once per day, a birder once per day). Click a bar (or pick a day in the list at the top) to show only that day on the map, the tiles and the time of day; click it again, or "All days", to go back. ▶ plays the days one after another.</p>
   <h3>Time of day</h3>

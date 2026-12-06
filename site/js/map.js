@@ -1,5 +1,5 @@
-// MapLibre map for the dashboard: one bubble per location sized by the chosen metric,
-// the Mérida municipality outline (the congress scope) and the venue.
+// MapLibre map for the dashboard: one bubble per location sized by the chosen metric, and
+// the venue.
 import { cssVar, esc } from "./util.js";
 
 const STYLE = { dark: "https://tiles.openfreemap.org/styles/dark", light: "https://tiles.openfreemap.org/styles/positron" };
@@ -12,15 +12,14 @@ function bounds(coords) {
   return [a, b];
 }
 
-// el: container; shape: GeoJSON geometry of the host municipality; venue: {name, lat, lng, near_km};
+// el: container; venue: {name, lat, lng, near_km};
 // popup(locIndex) -> HTML; onPick(locIndex) when a bubble is clicked.
-export function createMap(el, { shape, venue, popup }) {
+export function createMap(el, { venue, popup }) {
   let rows = [], data = { type: "FeatureCollection", features: [] };
   let pop = null, selL = null, applied = theme(), lastFit = null;
-  const hostBounds = shape ? bounds(shape.coordinates[0]) : PENINSULA;
 
   const map = new maplibregl.Map({
-    container: el, style: STYLE[theme()], bounds: hostBounds,
+    container: el, style: STYLE[theme()], bounds: PENINSULA,
     fitBoundsOptions: { padding: 24 }, attributionControl: { compact: true }, cooperativeGestures: true,
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
@@ -48,13 +47,8 @@ export function createMap(el, { shape, venue, popup }) {
     .addTo(map);
 
   function addLayers() {
-    const surface = cssVar("--surface"), series = cssVar("--series"), gold = cssVar("--gold"), hi = cssVar("--highlight");
-    if (shape && !map.getSource("host")) map.addSource("host", { type: "geojson", data: { type: "Feature", geometry: shape, properties: {} } });
+    const surface = cssVar("--surface"), series = cssVar("--series"), hi = cssVar("--highlight");
     if (!map.getSource("locs")) map.addSource("locs", { type: "geojson", data });
-    if (shape) {
-      map.addLayer({ id: "host-fill", type: "fill", source: "host", paint: { "fill-color": gold, "fill-opacity": 0.06 } });
-      map.addLayer({ id: "host-line", type: "line", source: "host", paint: { "line-color": gold, "line-width": 1.6, "line-dasharray": [3, 2], "line-opacity": 0.9 } });
-    }
     map.addLayer({
       id: "locs", type: "circle", source: "locs",
       // small bubbles on top of big ones, the open place on top of all
@@ -123,7 +117,7 @@ export function createMap(el, { shape, venue, popup }) {
     },
     fit(scope, rows) {
       lastFit = () => {
-        if (scope === "congress" || !rows.length) map.fitBounds(hostBounds, { padding: 24, duration: 600 });
+        if (!rows.length) map.fitBounds(PENINSULA, { padding: 24, duration: 600 });
         else map.fitBounds(bounds(rows.map((r) => [r.lng, r.lat])), { padding: 30, duration: 600, maxZoom: 11 });
       };
       lastFit();
