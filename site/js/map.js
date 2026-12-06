@@ -47,16 +47,17 @@ export function createMap(el, { venue, popup }) {
     .addTo(map);
 
   function addLayers() {
-    const surface = cssVar("--surface"), series = cssVar("--series"), hi = cssVar("--highlight");
+    const surface = cssVar("--surface"), hi = cssVar("--highlight");
+    const ramp = ["interpolate", ["linear"], ["get", "t"], 0, cssVar("--ramp-lo"), 0.5, cssVar("--ramp-mid"), 1, cssVar("--ramp-hi")];
     if (!map.getSource("locs")) map.addSource("locs", { type: "geojson", data });
     map.addLayer({
       id: "locs", type: "circle", source: "locs",
       // small bubbles on top of big ones, the open place on top of all
       layout: { "circle-sort-key": ["case", ["boolean", ["get", "sel"], false], 1e9, ["-", 0, ["get", "v"]]] },
       paint: {
-        "circle-color": ["case", ["boolean", ["get", "sel"], false], hi, series],
+        "circle-color": ["case", ["boolean", ["get", "sel"], false], hi, ramp],
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, ["*", 0.55, ["get", "r"]], 10, ["get", "r"], 14, ["*", 1.7, ["get", "r"]]],
-        "circle-opacity": ["case", ["boolean", ["get", "sel"], false], 0.95, 0.78],
+        "circle-opacity": ["case", ["boolean", ["get", "sel"], false], 0.95, 0.85],
         "circle-stroke-color": ["case", ["boolean", ["get", "sel"], false], cssVar("--ink"), surface],
         "circle-stroke-width": ["case", ["boolean", ["get", "sel"], false], 2, 1.2],
       },
@@ -78,7 +79,8 @@ export function createMap(el, { venue, popup }) {
       type: "FeatureCollection",
       features: rows.filter((r) => r.v > 0).map((r) => ({
         type: "Feature", geometry: { type: "Point", coordinates: [r.lng, r.lat] },
-        properties: { l: r.l, v: r.v, r: 2.5 + 20 * Math.sqrt(r.v / max), sel: r.l === selL },
+        // t: 0..1 on a square-root scale, for the colour; r: radius
+        properties: { l: r.l, v: r.v, t: Math.sqrt(r.v / max), r: 2.5 + 20 * Math.sqrt(r.v / max), sel: r.l === selL },
       })),
     };
     map.getSource("locs")?.setData(data);

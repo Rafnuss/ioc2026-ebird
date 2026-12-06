@@ -33,6 +33,8 @@
   --base-band: rgba(140, 152, 170, 0.22);
   --congress-band: rgba(46, 196, 214, 0.08);
   --session-band: rgba(231, 102, 36, 0.20);
+  /* map colour scale (few → many): dark teal → teal → gold, lightness rising */
+  --ramp-lo: #0d5562; --ramp-mid: #13a3b6; --ramp-hi: #f0c45a;
   --good: #53c556;
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 8px 30px rgba(0, 0, 0, 0.35);
   --ebird-ink: #f3f0e8;
@@ -68,6 +70,8 @@
   --base-band: rgba(120, 126, 130, 0.16);
   --congress-band: rgba(10, 143, 163, 0.07);
   --session-band: rgba(224, 96, 31, 0.14);
+  /* map colour scale (few → many): pale teal → teal → deep blue, lightness falling */
+  --ramp-lo: #a9dbe1; --ramp-mid: #0a8fa3; --ramp-hi: #18306e;
   --good: #006c10;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(30, 25, 10, 0.06);
   --ebird-ink: #2e261f;          /* eBird logo colours */
@@ -105,9 +109,9 @@ h3 { font-size: 18px; font-weight: 650; margin: 0; }
 /* motmot stripe: turquoise brow, ochre back, rufous belly */
 .topbar::before { content: ""; display: block; height: 3px; background: linear-gradient(90deg, #40a8c0 0 33%, #bfa56a 33% 66%, #a0441f 66%); }
 .topbar-inner {
-  max-width: 1320px; margin: 0 auto;
+  max-width: none; margin: 0 auto;
   display: flex; align-items: center; gap: 22px;
-  padding: 8px clamp(14px, 3vw, 32px);
+  padding: 8px clamp(12px, 1.6vw, 24px);
 }
 .brand { display: flex; align-items: center; gap: 8px; color: var(--ink); white-space: nowrap; }
 .brand:hover { text-decoration: none; }
@@ -174,7 +178,7 @@ dialog#info::backdrop { background: rgba(5, 10, 20, 0.55); backdrop-filter: blur
 .info-body code { background: var(--surface-2); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
 
 /* -------------------------------------------------------------------- layout -- */
-main { max-width: 1320px; margin: 0 auto; padding: 0 clamp(14px, 3vw, 32px) 64px; }
+main { max-width: none; margin: 0 auto; padding: 0 clamp(12px, 1.6vw, 24px) 40px; }
 /* a block inside a page: one title, a hairline running to its controls */
 .block { margin-top: 36px; }
 .block-head { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -217,6 +221,7 @@ main { max-width: 1320px; margin: 0 auto; padding: 0 clamp(14px, 3vw, 32px) 64px
 .maplibregl-popup-close-button { color: var(--ink-2); font-size: 18px; }
 .pop h4 { margin: 0 0 4px; font-size: 14px; }
 .pop .row { color: var(--ink-2); }
+.pop .pop-eb { display: inline-block; margin: 0 0 4px; font-size: 12.5px; font-weight: 600; }
 .venue-marker { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid var(--gold); display: grid; place-items: center; box-shadow: 0 1px 6px rgba(0,0,0,.45); cursor: pointer; }
 .venue-marker img { height: 17px; width: auto; }
 /* location popups: compact, and scroll instead of running off the map */
@@ -306,7 +311,7 @@ td .sci { color: var(--ink-3); font-style: italic; font-size: 12px; }
 .chart [aria-label="tip"] text { fill: var(--ink); }
 
 /* -------------------------------------------------------------------- footer -- */
-.site-foot { max-width: 1320px; margin: 0 auto; padding: 18px clamp(14px, 3vw, 32px) 36px; border-top: 1px solid var(--ring); color: var(--ink-3); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.site-foot { max-width: none; margin: 0 auto; padding: 18px clamp(12px, 1.6vw, 24px) 36px; border-top: 1px solid var(--ring); color: var(--ink-3); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .site-foot a { color: var(--ink-2); }
 
 .loading { display: grid; place-items: center; min-height: 60vh; color: var(--ink-2); }

@@ -67,7 +67,6 @@ function prep(ctx) {
 // ---- mount / render --------------------------------------------------------------------
 export function mount(el) {
   el.innerHTML = `
-  <div class="page-head"><h1>Birders</h1></div>
   <div class="bd-top">
     <div class="card bd-board">
       <div class="bd-card-head"><h3>Leaderboard</h3></div>
@@ -270,18 +269,8 @@ function drawMe(ctx) {
   const q = $("#bd-q");
   if (me == null) {
     if (document.activeElement !== q) q.value = "";
-    // something to click instead of an empty panel: the top of the current ranking, and
-    // the presenters who went birding
-    const r = rankOf(ctx.params.get("rank"));
     const { people } = prep(ctx);
-    const top = people.filter((x) => r.v(x) > 0).sort((a, b) => r.v(b) - r.v(a) || b.nsp - a.nsp).slice(0, 6);
-    const shown = new Set(top.map((x) => x.i));
-    const pres = people.filter((x) => D.observers[x.i].p && !shown.has(x.i)).sort((a, b) => b.nsp - a.nsp).slice(0, 6);
-    const chips = (xs, val) => xs.map((x) => `<button class="chip" type="button" data-pick="${x.i}">${esc(D.observers[x.i].n)} <span class="muted">${val(x)}</span></button>`).join("");
-    el.innerHTML = `<p class="muted small bd-hint">Type a few letters of your name as it appears on eBird (accents optional), or click any name.</p>
-      <div class="bd-lbl">Top for ${esc(r.unit)}</div><div class="chips bd-quick">${chips(top, (x) => r.f(r.v(x)))}</div>
-      ${pres.length ? `<div class="bd-lbl">More presenters</div><div class="chips bd-quick">${chips(pres, (x) => `${fmt(x.nsp)} sp.`)}</div>` : ""}
-      <p class="muted small bd-hint">${fmt(people.length)} attendees have checklists in this scope.</p>`;
+    el.innerHTML = `<p class="muted small bd-hint">Type a few letters of your name as it appears on eBird (accents optional), or click any name on the page. ${fmt(people.length)} attendees have checklists in this scope.</p>`;
     return;
   }
   const ob = D.observers[me];

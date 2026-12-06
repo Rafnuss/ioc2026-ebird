@@ -113,7 +113,7 @@ default) and **congress** ("congress days only": the first day from `congress_st
 | `meta` | event, venue, host county, sessions per day (talk blocks), baseline years and days, attendee counts by source, timestamps |
 | `days` | ISO dates of the window |
 | `observers` | `[{n: name, h: eBird profile id, s: programme/review/activity/anonymous, p: presenter}]`, index 0 = Anonymous eBirder |
-| `locs` | `[name, lat, lng, hotspot, county index, km to venue]` |
+| `locs` | `[name, lat, lng, hotspot, county index, km to venue, hotspot id or null]` |
 | `counties`, `protocols`, `methods` | lookups |
 | `cl` | checklists, columnar: `sub, obs, day, t` (start, min), `dur` (min), `km, proto, comp, loc, ev` (outing), `party` (1 when not given), `meth, noct, merlin, sess` (min overlapping talks); `-1` = unknown time, duration |
 | `obs` | observations, columnar with offsets per checklist: `off, sp, n` (`-1` = X) |

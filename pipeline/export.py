@@ -126,7 +126,8 @@ def export() -> None:
         if c["loc_id"] not in loc_idx:
             loc_idx[c["loc_id"]] = len(locs)
             locs.append([c["loc_name"], round(c["lat"], 5), round(c["lng"], 5), c["is_hotspot"] or 0,
-                         county_idx[c["subnational2"]], r2(c["dist_venue_km"])])
+                         county_idx[c["subnational2"]], r2(c["dist_venue_km"]),
+                         c["loc_id"] if c["is_hotspot"] else None])   # hotspots have a public page
         proto = c["protocol_id"] or "?"
         if proto not in protos:
             protos.append(proto)

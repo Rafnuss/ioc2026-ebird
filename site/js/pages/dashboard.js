@@ -1,6 +1,7 @@
 // Dashboard: map and days on one screen. The tiles choose what is counted (checklists,
 // species, birders, hours, birds, km) for the map, the days chart and the top locations;
-// clicking a day shows only that day. State in the URL: #/dashboard?m=<metric>&d=<date>.
+// clicking a bar in the days chart shows only that day. State in the URL:
+// #/dashboard?m=<metric>&d=<date>.
 import { D, METRICS, clNSpecies, clTime } from "../store.js";
 import { $, $$, esc, fmt, dayLabel, checklistUrl, observerLink } from "../util.js";
 import { Plot, theme, base, draw, empty, tipStyle, thinLabels } from "../charts.js";
@@ -8,7 +9,7 @@ import { createMap } from "../map.js";
 
 export const title = "Dashboard";
 
-let map = null, cur = null, timer = null, fitted = null;
+let map = null, cur = null, fitted = null;
 
 const NOTE = {
   checklists: (V) => `${fmt(V.kpi.complete)} complete`,
@@ -36,14 +37,6 @@ const inCongress = (iso) => iso >= D.meta.event.congress_start && iso <= D.meta.
 export function mount(el, ctx) {
   cur = ctx;
   el.innerHTML = `
-  <div class="page-head dash-head">
-    <h1>Dashboard</h1>
-    <div class="ctrl day-ctrl">
-      <select class="day-sel" id="dash-day" aria-label="Day shown"></select>
-      <button class="chip" id="dash-all" hidden>All days</button>
-      <button class="play" id="dash-play" aria-label="Play day by day" title="Play day by day">▶</button>
-    </div>
-  </div>
   <div class="dash">
     <div class="kpis" id="dash-kpis" role="group" aria-label="What to count"></div>
     <div class="card map-card">
@@ -54,7 +47,10 @@ export function mount(el, ctx) {
       <h3>Top locations</h3>
       <ol class="loc-list" id="dash-locs"></ol>
     </div>
-    <div class="card when"><h3 id="dash-when-title"></h3><div class="chart fill" id="dash-when"></div></div>
+    <div class="card when">
+      <div class="card-head"><h3 id="dash-when-title"></h3><button class="chip day-chip" id="dash-all" type="button" hidden></button></div>
+      <div class="chart fill" id="dash-when"></div>
+    </div>
     <div class="card tod"><h3>Time of day</h3><div class="chart fill" id="dash-tod"></div></div>
   </div>`;
 
@@ -64,10 +60,9 @@ export function mount(el, ctx) {
     const b = e.target.closest(".kpi");
     if (b) set({ m: b.dataset.m });
   });
-  $("#dash-all").addEventListener("click", () => { stop(); set({ day: null }); });
-  $("#dash-day").addEventListener("change", (e) => { stop(); set({ day: e.target.value === "" ? null : Number(e.target.value) }); });
-  $("#dash-play").addEventListener("click", () => (timer ? stop() : play()));
+  $("#dash-all").addEventListener("click", () => set({ day: null }));
   $("#dash-locs").addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;   // the eBird link opens on its own
     const b = e.target.closest("button[data-l]");
     if (!b) return;
     const l = Number(b.dataset.l);
@@ -77,47 +72,22 @@ export function mount(el, ctx) {
   map = createMap($("#dash-map"), { venue: D.meta.venue, popup: (l) => popup(l) });
 }
 
-function play() {
-  const days = cur.V.days;
-  const { day } = state(cur);
-  let k = day == null ? -1 : days.indexOf(day);
-  if (k >= days.length - 1) k = -1;
-  $("#dash-play").textContent = "❚❚";
-  $("#dash-play").setAttribute("aria-label", "Pause");
-  const step = () => {
-    // left the page while playing: stop instead of pulling the reader back
-    if (!/^(#\/?(dashboard)?)?([?]|$)/.test(location.hash)) { stop(); return; }
-    k++;
-    if (k >= cur.V.days.length) { stop(); set({ day: null }); return; }
-    set({ day: cur.V.days[k] });
-  };
-  step();
-  timer = setInterval(step, 1300);
-}
-function stop() {
-  clearInterval(timer);
-  timer = null;
-  const b = $("#dash-play");
-  if (b) { b.textContent = "▶"; b.setAttribute("aria-label", "Play day by day"); }
-}
-
 export function render(ctx) {
   cur = ctx;
   const { m, day } = state(ctx);
-  if (ctx.changed === "page") stop();
   map.syncTheme();
   if (["mount", "page", "resize"].includes(ctx.changed)) map.resize();
 
-  $("#dash-day").innerHTML = `<option value="">${ctx.scope === "congress" ? "All congress days" : "All days"}</option>` +
-    ctx.V.days.map((d) => `<option value="${d}"${d === day ? " selected" : ""}>${dayLabel(D.days[d])}</option>`).join("");
-  $("#dash-all").hidden = day == null;
+  const all = $("#dash-all");
+  all.hidden = day == null;
+  if (day != null) { all.textContent = `${dayLabel(D.days[day])} ✕`; all.title = "Back to all days"; }
 
   kpis(ctx, m, day);
   const rows = locRows(ctx, m, day);
   map.update(rows);
   // fit the map to the scope, also when the scope was changed on another page
   if (fitted !== ctx.scope) { map.fit(ctx.scope, locRows(ctx, "checklists", null)); fitted = ctx.scope; }
-  legend(m);
+  legend(m, rows);
   topLocs(rows, m);
   when(ctx, m, day);
   tod(ctx, day);
@@ -138,19 +108,30 @@ function locRows(ctx, m, day) {
   return [...ctx.V.byLoc(m, day)].map(([l, v]) => ({ l, v, lat: D.locs[l][1], lng: D.locs[l][2] }));
 }
 
-function legend(m) {
+// size and colour both follow the count (square-root scale, like the bubbles)
+function legend(m, rows) {
+  const max = Math.max(0, ...rows.map((r) => r.v));
   $("#dash-legend").innerHTML = `
-    <span><i class="dot"></i>${esc(METRICS[m].label)} per location</span>
+    <span class="lg-title">${esc(METRICS[m].label)} per location</span>
+    <span class="ramp"><i></i></span>
+    <span class="ramp-lbl"><span>1</span><span>${fmt(max)}</span></span>
     <span><i class="venue"></i>Congress venue</span>`;
 }
 
 function topLocs(rows, m) {
   const top = [...rows].sort((a, b) => b.v - a.v).slice(0, 15);
   const max = top[0]?.v || 1;
-  $("#dash-locs").innerHTML = top.length ? top.map((r, k) => `<li><button type="button" data-l="${r.l}" title="${esc(D.locs[r.l][0])}">
+  $("#dash-locs").innerHTML = top.length ? top.map((r, k) => `<li><button type="button" data-l="${r.l}" title="Show ${esc(D.locs[r.l][0])} on the map">
       <span class="rk">${k + 1}</span><span class="nm">${esc(D.locs[r.l][0])}</span><span class="ct">${fmt(r.v)}</span>
-      <span class="bar"><i style="width:${(100 * r.v) / max}%"></i></span></button></li>`).join("")
+      <span class="bar"><i style="width:${(100 * r.v) / max}%"></i></span></button>${locLink(r.l, "loc-eb")}</li>`).join("")
     : `<li class="muted small empty">Nothing on this day.</li>`;
+}
+
+// eBird page of a hotspot (personal locations have none)
+const hotspotUrl = (l) => (D.locs[l][6] ? `https://ebird.org/hotspot/${D.locs[l][6]}` : null);
+function locLink(l, cls, text = "↗") {
+  const u = hotspotUrl(l);
+  return u ? `<a class="${cls}" href="${u}" target="_blank" rel="noopener" title="This hotspot on eBird">${text}</a>` : "";
 }
 
 // popup for one location, in the current scope and day
@@ -163,7 +144,7 @@ function popup(l) {
     if (D.cl.obs[i] !== 0) who.add(D.cl.obs[i]);
   }
   const top = [...idx].sort((a, b) => clNSpecies(b) - clNSpecies(a)).slice(0, 6);
-  return `<div class="pop"><h4>${esc(D.locs[l][0])}</h4>
+  return `<div class="pop"><h4>${esc(D.locs[l][0])}</h4>${locLink(l, "pop-eb", "Open on eBird ↗")}
     <div class="row">${fmt(idx.length)} checklists · ${fmt(sp.size)} species · ${fmt(who.size)} birders${day == null ? "" : ` · ${dayLabel(D.days[day], false)}`}</div>
     ${top.map((i) => `<div class="row"><a href="${checklistUrl(D.cl.sub[i])}" target="_blank" rel="noopener">${dayLabel(D.days[D.cl.day[i]], false)}${clTime(i) ? " " + clTime(i) : ""}</a> · ${observerLink(D.cl.obs[i])} · <b>${clNSpecies(i)}</b> spp</div>`).join("")}
     ${idx.length > top.length ? `<div class="row">+${fmt(idx.length - top.length)} more</div>` : ""}</div>`;
@@ -181,7 +162,7 @@ function when(ctx, m, day) {
   const band = ctx.scope === "trip" ? rows.filter((r) => inCongress(r.iso)) : [];
   draw(el, base(el, {
     height: boxH(el, 170), marginLeft: 44, marginTop: band.length ? 18 : 8, marginBottom: 26,
-    x: { label: null, domain: rows.map((r) => r.label), tickSize: 0, tickFormat: thinLabels(el, rows.length, 46), padding: rows.length < 10 ? 0.45 : 0.18 },
+    x: { label: null, domain: rows.map((r) => r.label), tickSize: 0, tickFormat: thinLabels(el, rows.length, 58), padding: rows.length < 10 ? 0.45 : 0.18 },
     y: { label: null, grid: false, domain: [0, ymax], ticks: 4, tickFormat: (v) => fmt(v) },
     marks: [
       band.length ? Plot.barY(band, { x: "label", y: ymax, fill: t.congress, insetLeft: -3, insetRight: -3 }) : null,
@@ -189,9 +170,9 @@ function when(ctx, m, day) {
       Plot.gridY({ stroke: t.grid, strokeOpacity: 1, ticks: 4 }),
       Plot.barY(rows, { x: "label", y: "v", fill: (r) => (r.d === day ? t.hi : t.accent), ry2: 4 }),
       Plot.ruleY([0], { stroke: t.axis }),
-      Plot.tip(rows, Plot.pointerX({ x: "label", y: "v", title: (r) => `${dayLabel(r.iso)}\n${fmt(r.v)} ${METRICS[m].unit}\n${r.d === day ? "click: all days" : "click: show this day"}`, ...tipStyle() })),
+      Plot.tip(rows, Plot.pointerX({ x: "label", y: "v", title: (r) => `${dayLabel(r.iso)}\n${fmt(r.v)} ${METRICS[m].unit}\n${r.d === day ? "click: back to all days" : "click: show only this day"}`, ...tipStyle() })),
     ].filter(Boolean),
-  }), (r) => { stop(); set({ day: r.d === day ? null : r.d }); });
+  }), (r) => set({ day: r.d === day ? null : r.d }));
 }
 
 // checklists started per hour, with the programme's talk blocks shaded
@@ -208,12 +189,19 @@ function tod(ctx, day) {
   const blocks = iso ? D.meta.sessions[iso] || [] : typical;
   const talks = blocks.length ? [{ a: Math.min(...blocks.map((b) => toH(b[0]))), b: Math.max(...blocks.map((b) => toH(b[1]))) }] : [];
   const ymax = Math.max(...h) * 1.18;
+  // daylight behind the bars: sun elevation at the venue, on the chosen day or the
+  // middle day of the scope
+  const sunDay = iso || D.days[V.days[Math.floor(V.days.length / 2)]];
+  const light = daylight(sunDay, D.meta.venue.lat, D.meta.venue.lng);
+  const sunTimes = light.filter((d, k) => k && (d.e > 0) !== (light[k - 1].e > 0)).map((d) => d.h);
   draw(el, base(el, {
     height: boxH(el, 170), marginLeft: 34, marginTop: 18, marginBottom: 26, marginRight: 8,
     x: { label: null, domain: [0, 24], ticks: [0, 6, 12, 18, 24], tickFormat: (v) => `${v}h` },
     y: { label: null, grid: false, domain: [0, ymax], ticks: 3 },
     marks: [
-      talks.length ? Plot.rectY(talks, { x1: "a", x2: "b", y1: 0, y2: ymax, fill: t.session }) : null,
+      Plot.rectY(light, { x1: "h", x2: (d) => d.h + STEP, y1: 0, y2: ymax, fill: t.gold, fillOpacity: (d) => 0.5 * Math.max(0, d.e) ** 0.5 }),
+      Plot.ruleX(sunTimes, { stroke: t.gold, strokeOpacity: 0.5, strokeDasharray: "2,3" }),
+      talks.length ? Plot.rectY(talks, { x1: "a", x2: "b", y1: ymax * 0.965, y2: ymax, fill: t.hi, fillOpacity: 0.85 }) : null,
       talks.length ? Plot.text(talks, { x: (d) => (d.a + d.b) / 2, y: ymax, text: () => "TALKS", dy: -8, fill: t.ink3, fontSize: 10.5, fontWeight: 700 }) : null,
       Plot.gridY({ stroke: t.grid, strokeOpacity: 1, ticks: 3 }),
       Plot.rectY(rows, { x1: "k", x2: (d) => d.k + 1, y: "n", fill: t.accent, insetLeft: 1, insetRight: 1, ry2: 3 }),
@@ -223,15 +211,34 @@ function tod(ctx, day) {
   }));
 }
 
+// sine of the sun's elevation every STEP hours of a day (clock time in Mérida, UTC-6):
+// declination and equation of time from the day of the year, good to a few minutes
+const STEP = 0.25;
+function daylight(iso, lat, lng) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  const n = Math.round((d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5);
+  const rad = Math.PI / 180;
+  const decl = -23.44 * Math.cos((360 / 365) * (n + 10) * rad);
+  const B = (360 / 365) * (n - 81) * rad;
+  const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);   // minutes
+  const out = [];
+  for (let h = 0; h < 24; h += STEP) {
+    const solar = h + STEP / 2 + (4 * (lng - -90) + eot) / 60;                    // UTC-6 meridian: 90° W
+    const H = (solar - 12) * 15 * rad;
+    out.push({ h, e: Math.sin(lat * rad) * Math.sin(decl * rad) + Math.cos(lat * rad) * Math.cos(decl * rad) * Math.cos(H) });
+  }
+  return out;
+}
+
 export function info(ctx) {
   const v = D.meta.venue;
   return `
   <h3>What the tiles count</h3>
   <p>Click a tile to choose what the map, the days chart and the top locations show. <b>Checklists</b>: every attendee checklist (complete or not). <b>Species</b>: distinct species (eBird species level; subspecies and "spuhs" fold into their species or are left out). <b>Birders</b>: attendees with at least one checklist; anonymous lists never count as a person. <b>Hours</b>: the duration entered on each checklist, summed over people (person-hours). <b>Birds counted</b>: the individuals counted, once per outing, so a flock on a checklist shared by five people counts once. <b>Kilometres</b>: distance on traveling checklists at a birding pace (at most 10 km/h, so drives are left out), once per outing like the birds.</p>
   <h3>Map</h3>
-  <p>One bubble per eBird location (hotspot or personal location), its area proportional to the chosen count there. The IOC logo marks the venue, ${esc(v.name)}. Click a bubble for its best checklists; click a name in Top locations to fly there.</p>
+  <p>One bubble per eBird location (hotspot or personal location); its area and its colour follow the chosen count there (square-root scale, from dark teal to gold). The IOC logo marks the venue, ${esc(v.name)}. Click a bubble for its best checklists; click a name in Top locations to fly there. Hotspots have a ↗ link to their eBird page.</p>
   <h3>Days</h3>
-  <p>The chosen count per day (a species counts once per day, a birder once per day). Click a bar (or pick a day in the list at the top) to show only that day on the map, the tiles and the time of day; click it again, or "All days", to go back. ▶ plays the days one after another.</p>
+  <p>The chosen count per day (a species counts once per day, a birder once per day). Click a bar to show only that day on the map, the tiles, the top locations and the time of day; click it again, or the day's ✕ button, to go back to all days.</p>
   <h3>Time of day</h3>
-  <p>When checklists were started, by hour (Mérida time). The shaded block is the talks, from the first plenary to the last session of the day in the congress programme.</p>`;
+  <p>When checklists were started, by hour (Mérida time). The orange bar along the top marks the talks, from the first plenary to the last session of the day in the congress programme. The golden background is daylight: the height of the sun at the venue (on the chosen day, or the middle day), with dotted lines at sunrise and sunset.</p>`;
 }

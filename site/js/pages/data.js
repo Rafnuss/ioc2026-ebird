@@ -17,7 +17,6 @@ let lastCtx = null;
 
 export function mount(el, ctx) {
   el.innerHTML = `
-  <div class="page-head"><h1>Data</h1></div>
   <div class="block dt-first">
     <div class="block-head"><h2>Checklists</h2></div>
     <div class="dt-tiles"></div>

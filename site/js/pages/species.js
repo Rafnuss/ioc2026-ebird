@@ -1,8 +1,10 @@
-// Species page: a ranking you can re-rank and filter (main figure), a sticky species card
-// that every species name on the page opens, the endemics, the twitches and a phylogeny.
+// Species page, two halves that scroll apart: on the left a ranking you can re-rank and
+// filter, the endemics, the twitches and a phylogeny; on the right the selected species'
+// card and its map. Every species name on the page opens it.
 // The selection lives in the URL: #/species?sp=<code>&rank=<key>&filter=<key>.
-import { D, histRate, rarityBits, clTime, clDate, isRare as rare } from "../store.js";
+import { D, histRate, clTime, clDate, isRare as rare } from "../store.js";
 import { $, $$, esc, fmt, fmt1, pct, dayLabel, checklistUrl, speciesUrl, stickerImg, stickerCredit, spLink, observerLink, setScope } from "../util.js";
+import { createMap } from "../map.js";
 import { Plot, theme, base, draw, empty, tipStyle, rankBars, spark } from "../charts.js";
 import { drawTree } from "../tree.js";
 
@@ -27,24 +29,17 @@ const FILTERS = {
   eu: { label: "Lifers for Europe", ok: (s) => !!D.species[s].eu },
 };
 const STATUS = { endemic: ["Endemic", "endemic"], "near-endemic": ["Near-endemic", "endemic"], cozumel: ["Cozumel endemic", "cozumel"] };
-const TOP = 30, TWITCH_LABELS = 12, TWITCH_KM = 3;
+const TOP = 30, TWITCH_LABELS = 12;
 
 // eBird rarity, in the current scope (shared rule in store.js)
 const isRare = (s, x) => rare(s, x, C?.scope);
 
-const st = { rank: "checklists", filter: "all", q: "", showAll: false, sel: null, explicit: false, scrollCard: false, moreOpen: false };
-let C = null, root = null, tree = null, lastKey = "";
+const st = { rank: "checklists", filter: "all", q: "", showAll: false, sel: null, explicit: false, scrollCard: false };
+let C = null, root = null, tree = null, lastKey = "", spMap = null, mapSp = null, mapScope = null;
 
 const narrow = () => window.matchMedia("(max-width: 999px)").matches;
 const nDays = (scope) => (scope === "congress" ? D.meta.base_days["MX-YUC"] : D.meta.base_days.peninsula) || 1;
 const years = () => { const y = D.meta.base_years || []; return y.length ? `${y[0]}–${y[y.length - 1]}` : "earlier years"; };
-const regionOf = () => "the peninsula";
-
-function hav(a1, o1, a2, o2) {
-  const r = Math.PI / 180, dA = (a2 - a1) * r, dO = (o2 - o1) * r;
-  const h = Math.sin(dA / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin(dO / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(h));
-}
 
 // ---- selection -----------------------------------------------------------------------
 function params(extra = {}) {
@@ -103,25 +98,20 @@ function drawControls() {
 
 // ---- species card ----------------------------------------------------------------------
 function cardData(s, V) {
-  const perDay = new Map(), perLoc = new Map(), twitchers = new Map();
+  const perDay = new Map(), perLoc = new Map();   // loc -> [checklist, count]
   const x = V.species()[s];
-  if (!x) return { x, perDay, perLoc, twitchers };
-  const f = x.first, L0 = D.locs[D.cl.loc[f]], ev0 = D.cl.ev[f], o0 = D.cl.obs[f];
-  let after = false;
+  if (!x) return { x, perDay, perLoc };
   for (const i of V.idx) {
-    if (i === f) after = true;
-    let has = false;
-    for (let k = D.obs.off[i]; k < D.obs.off[i + 1]; k++) if (D.obs.sp[k] === s) { has = true; break; }
-    if (!has) continue;
-    perDay.set(D.cl.day[i], (perDay.get(D.cl.day[i]) || 0) + 1);
-    perLoc.set(D.cl.loc[i], (perLoc.get(D.cl.loc[i]) || 0) + 1);
-    if (!after || i === f || D.cl.ev[i] === ev0) continue;
-    const o = D.cl.obs[i];
-    if (o === 0 || o === o0 || twitchers.has(o)) continue;
-    const L = D.locs[D.cl.loc[i]];
-    if (hav(L0[1], L0[2], L[1], L[2]) <= TWITCH_KM) twitchers.set(o, i);
+    for (let k = D.obs.off[i]; k < D.obs.off[i + 1]; k++) {
+      if (D.obs.sp[k] !== s) continue;
+      perDay.set(D.cl.day[i], (perDay.get(D.cl.day[i]) || 0) + 1);
+      const l = D.cl.loc[i];
+      if (!perLoc.has(l)) perLoc.set(l, []);
+      perLoc.get(l).push([i, D.obs.n[k]]);
+      break;
+    }
   }
-  return { x, perDay, perLoc, twitchers };
+  return { x, perDay, perLoc };
 }
 
 function badges(s, x) {
@@ -137,23 +127,16 @@ function badges(s, x) {
 function drawCard(s, ctx) {
   const { V, scope } = ctx;
   const sp = D.species[s];
-  const { x, perDay, perLoc, twitchers } = cardData(s, V);
-  const r = histRate(s, scope), bits = rarityBits(s, scope);
-  const hist = r == null ? `No baseline for ${regionOf(scope)}.`
-    : `Reported on <b>${rateFmt(r)}</b> of these dates in ${years()} in ${regionOf(scope)}${bits != null ? ` · <b>${fmt1(bits)}</b> bits of rarity` : ""}.`;
+  const { x, perDay, perLoc } = cardData(s, V);
   let body;
   if (!x) {
     body = `<p class="spc-none">Not reported by attendees in this scope.${scope === "congress" ? ` <button class="chip" id="spc-trip">Show the whole trip</button>` : ""}</p>`;
   } else {
     const stat = (v, l) => `<div class="spc-stat"><div class="v">${v}</div><div class="l">${l}</div></div>`;
-    const f = x.first;
-    const loc = D.locs[D.cl.loc[f]];
     const days = V.days.map((d) => ({
       key: d, n: perDay.get(d) || 0, on: D.congressDays.includes(d),
       title: `${dayLabel(D.days[d])}: ${fmt(perDay.get(d) || 0)} checklists`,
     }));
-    const locs = [...perLoc].sort((a, b) => b[1] - a[1]).slice(0, 5);
-    const tw = [...twitchers.keys()];
     const media = [[x.ph, "photo"], [x.au, "audio"], [x.vi, "video"]].filter(([n]) => n)
       .map(([n, w]) => `${fmt(n)} ${w}${n > 1 && w === "photo" ? "s" : ""}`).join(" · ");
     body = `
@@ -166,40 +149,51 @@ function drawCard(s, ctx) {
         ${stat(fmt(x.locs.size), x.locs.size === 1 ? "location" : "locations")}
       </div>
       ${media ? `<p class="spc-media">${media}</p>` : ""}
-      <details class="spc-more"${narrow() && !st.moreOpen ? "" : " open"}><summary>First report, days, places, twitchers</summary>
-      <div class="spc-sec"><h4>First report</h4>
-        <p>${dayLabel(clDate(f))}${clTime(f) ? ` · ${clTime(f)}` : ""} · ${observerLink(D.cl.obs[f])}<br>
-        <span class="muted">${esc(loc[0])}</span> · <a href="${checklistUrl(D.cl.sub[f])}" target="_blank" rel="noopener">checklist</a></p></div>
-      <div class="spc-sec"><h4>Per day</h4><div class="chart spc-spark" id="spc-spark"></div></div>
-      <div class="spc-sec"><h4>Top locations</h4><ol class="spc-locs">${locs.map(([l, n]) =>
-        `<li><span class="nm" title="${esc(D.locs[l][0])}">${esc(D.locs[l][0])}</span><span class="ct">${fmt(n)}</span></li>`).join("")}</ol></div>
-      <div class="spc-sec"><h4>Twitchers <span class="muted small" title="Birders who reported it later within ${TWITCH_KM} km of the first report, not on the finder's outing">within ${TWITCH_KM} km, later</span></h4>
-        <p>${tw.length ? `<b>${fmt(tw.length)}</b>: ${tw.slice(0, 8).map(observerLink).join(", ")}${tw.length > 8 ? ` and ${fmt(tw.length - 8)} more` : ""}` : `<span class="muted">None.</span>`}</p></div>
-      </details>`;
-    // the daily chart needs a width: draw it now if visible, else when the details open
-    queueMicrotask(() => {
-      const el = $("#spc-spark", root), det = $(".spc-more", root);
-      if (!el || !det) return;
-      det.addEventListener("toggle", () => { if (narrow()) st.moreOpen = det.open; });
-      if (det.open) spark(el, days, { height: 56 });
-      else det.addEventListener("toggle", () => spark(el, days, { height: 56 }), { once: true });
-    });
+      <div class="spc-sec"><h4>Checklists per day</h4><div class="chart spc-spark" id="spc-spark"></div></div>`;
+    queueMicrotask(() => { const el = $("#spc-spark", root); if (el) spark(el, days, { height: 52 }); });
   }
   const card = $("#sp-card", root);
   card.innerHTML = `
-    ${sp.img ? `<div class="spc-img">${stickerImg(s, "sticker spc-sticker")}</div>` : ""}
-    <h2 class="spc-en">${esc(sp.en)}</h2>
-    <div class="spc-sci">${esc(sp.sci)}</div>
-    <div class="spc-fam">${esc(sp.fam)} · ${esc(sp.ord)}</div>
-    <div class="spc-badges">${badges(s, x)}</div>
+    <div class="spc-top">
+      ${sp.img ? `<div class="spc-img">${stickerImg(s, "sticker spc-sticker")}</div>` : ""}
+      <div class="spc-names">
+        <h2 class="spc-en">${esc(sp.en)}</h2>
+        <div class="spc-sci">${esc(sp.sci)}</div>
+        <div class="spc-badges">${badges(s, x)}</div>
+        <div class="spc-links"><a href="${speciesUrl(sp.c)}" target="_blank" rel="noopener">eBird species page ↗</a></div>
+      </div>
+    </div>
     ${body}
-    <p class="spc-hist">${hist}</p>
-    <div class="spc-links"><a href="${speciesUrl(sp.c)}" target="_blank" rel="noopener">eBird species page</a>${sp.page ? ` · <a href="${esc(sp.page)}" target="_blank" rel="noopener">Bird Album</a>` : ""}</div>
     ${sp.img ? `<p class="spc-credit">${stickerCredit(s)}</p>` : ""}`;
   $("#spc-trip", card)?.addEventListener("click", () => setScope("trip"));
-  const top = ($(".topbar")?.offsetHeight || 58) + 12;
-  card.style.top = `${top}px`;
-  card.style.maxHeight = narrow() ? "" : `calc(100vh - ${top + 12}px)`;
+  drawSpMap(s, perLoc, scope);
+}
+
+// ---- species map: where attendees reported it ------------------------------------------------
+function drawSpMap(s, perLoc, scope) {
+  const el = $("#sp-map", root);
+  if (!spMap) {
+    spMap = createMap(el, { venue: D.meta.venue, popup: (l) => spPopup(l) });
+    spMap.perLoc = perLoc;
+  }
+  spMap.perLoc = perLoc;
+  spMap.syncTheme();
+  const rows = [...perLoc].map(([l, list]) => ({ l, v: list.length, lat: D.locs[l][1], lng: D.locs[l][2] }));
+  spMap.update(rows);
+  const max = Math.max(0, ...rows.map((r) => r.v));
+  $("#sp-map-legend", root).innerHTML = rows.length
+    ? `<span class="lg-title">Checklists with ${esc(D.species[s].en)}</span><span class="ramp"><i></i></span><span class="ramp-lbl"><span>1</span><span>${fmt(max)}</span></span>`
+    : `<span class="lg-title">Not reported in this scope</span>`;
+  if (s !== mapSp || scope !== mapScope) { spMap.resize(); spMap.fit("trip", rows); mapSp = s; mapScope = scope; }
+}
+function spPopup(l) {
+  const list = (spMap.perLoc.get(l) || []).slice().sort((a, b) => D.cl.day[a[0]] - D.cl.day[b[0]] || D.cl.t[a[0]] - D.cl.t[b[0]]);
+  const u = D.locs[l][6] ? `https://ebird.org/hotspot/${D.locs[l][6]}` : null;
+  const top = list.slice(0, 6);
+  return `<div class="pop"><h4>${esc(D.locs[l][0])}</h4>${u ? `<a class="pop-eb" href="${u}" target="_blank" rel="noopener">Open on eBird ↗</a>` : ""}
+    <div class="row">${fmt(list.length)} checklist${list.length > 1 ? "s" : ""}</div>
+    ${top.map(([i, n]) => `<div class="row"><a href="${checklistUrl(D.cl.sub[i])}" target="_blank" rel="noopener">${dayLabel(clDate(i), false)}${clTime(i) ? " " + clTime(i) : ""}</a> · ${observerLink(D.cl.obs[i])}${n > 0 ? ` · <b>${fmt(n)}</b>` : n < 0 ? " · X" : ""}</div>`).join("")}
+    ${list.length > top.length ? `<div class="row">+${fmt(list.length - top.length)} more</div>` : ""}</div>`;
 }
 
 // on phones the card sits above everything: bring it into view after a selection
@@ -325,7 +319,6 @@ export function mount(el, ctx) {
   root = el;
   C = ctx;
   el.innerHTML = `
-    <div class="page-head"><h1>Species</h1></div>
     <div class="sp-layout">
       <div class="sp-main">
         <div class="card sp-rank">
@@ -361,7 +354,13 @@ export function mount(el, ctx) {
           </div>
         </section>
       </div>
-      <aside class="card sp-card" id="sp-card" aria-live="polite"></aside>
+      <aside class="sp-side">
+        <div class="card sp-card" id="sp-card" aria-live="polite"></div>
+        <div class="card sp-map-card">
+          <div class="map" id="sp-map" aria-label="Map of the checklists reporting this species"></div>
+          <div class="map-legend" id="sp-map-legend"></div>
+        </div>
+      </aside>
     </div>`;
 
   $("#sp-rankby", el).addEventListener("click", (e) => {
@@ -436,7 +435,9 @@ export function info({ scope }) {
   <h3>Rarity and twitches</h3>
   <p>The historical reporting rate is the share of dates in the same calendar window of ${(m.base_years || []).length ? `${m.base_years[0]}–${m.base_years[m.base_years.length - 1]}` : "earlier years"} on which anyone reported the species on eBird anywhere in the Yucatán Peninsula.
   <b>Rarity</b> is how surprising a species is in bits: log<sub>2</sub>(1 / rate). A species reported every day scores 0 bits, one reported on 1 day in 8 scores 3 bits; never-reported species are floored at half a day (${fmt1(Math.log2(2 * (nDays(scope))))} bits) so they don't score infinity.
-  <b>Twitch score</b> = birders × bits: high when many attendees went to see something unusual. The twitch chart plots each species' historical rate (log scale, rare on the left) against the number of birders; dot size is the number of checklists. <b>Twitchers</b> on the card are birders who reported the species later within ${TWITCH_KM} km of its first report in this scope, not on the finder's own outing.</p>
+  <b>Twitch score</b> = birders × bits: high when many attendees went to see something unusual. The twitch chart plots each species' historical rate (log scale, rare on the left) against the number of birders; dot size is the number of checklists.</p>
+  <h3>Species card and map</h3>
+  <p>The card sums up the selected species in the scope; the map shows every location where an attendee reported it, the bubble size and colour following the number of checklists there. Click a bubble for those checklists (with the count, or X when only presence was noted).</p>
   <h3>Endemics</h3>
   <p>The ${D.specialties.length} specialities of the Yucatán Peninsula and Cozumel. Species eBird hides as sensitive, or that may be extinct, are shown but not scored.</p>
   <h3>Phylogeny</h3>
