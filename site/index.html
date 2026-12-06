@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IOC 2026 Mérida · the congress through eBird</title>
-  <meta name="description" content="Every eBird checklist submitted in the Yucatán Peninsula around the 29th International Ornithological Congress (Mérida, 30 Nov – 5 Dec 2026): map, timeline, species, endemics, leaderboards and records.">
-  <meta property="og:title" content="IOC 2026 Mérida · the congress through eBird">
-  <meta property="og:description" content="Checklists, birders, species, endemics and records from eBird around the 29th International Ornithological Congress.">
+  <title>IOC 2026 × eBird</title>
+  <meta name="description" content="The IOC attendees' eBird checklists around the 29th International Ornithological Congress (Mérida, 30 Nov – 5 Dec 2026): map, days, species, endemics, twitches, leaderboards and records.">
+  <meta property="og:title" content="IOC 2026 × eBird">
+  <meta property="og:description" content="What the attendees of the 29th International Ornithological Congress saw, on eBird.">
   <link rel="icon" href="img/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,10 +14,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/species.css">
+  <link rel="stylesheet" href="css/birders.css">
   <script>
     // Theme before first paint: stored choice, else OS preference, else dark.
     (function () {
-      var t = localStorage.getItem("theme");
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) { /* storage blocked */ }
       if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", t);
     })();
@@ -26,240 +30,46 @@
 <body>
   <header class="topbar">
    <div class="topbar-inner">
-    <a class="brand" href="#top"><img class="on-light" src="img/ioc2026-mark.png" alt=""><img class="on-dark" src="img/ioc2026-mark-dark.png" alt=""><span>IOC 2026 <b>×</b> eBird</span></a>
-    <nav aria-label="Sections">
-      <a href="#map-section">Map</a>
-      <a href="#when">When</a>
-      <a href="#species">Species</a>
-      <a href="#endemics">Endemics</a>
-      <a href="#birders">Birders</a>
-      <a href="#records">Records</a>
-      <a href="#geeky">Geeky</a>
-      <a href="#methods">Methods</a>
+    <a class="brand" href="#/dashboard" aria-label="IOC 2026 × eBird, home">
+      <img class="on-light" src="img/ioc2026-mark.png" alt="IOC 2026">
+      <img class="on-dark" src="img/ioc2026-mark-dark.png" alt="IOC 2026">
+      <span class="x" aria-hidden="true">×</span>
+      <svg class="ebird-logo" viewBox="0 0 139 48" role="img" aria-label="eBird" xmlns="http://www.w3.org/2000/svg"><path d="M7.49767 34.8739C7.74809 37.1247 8.62158 38.8746 10.1211 40.1237C11.6206 41.3728 13.4332 41.9989 15.5588 41.9989C17.4339 41.9989 19.005 41.6143 20.275 40.8422C21.545 40.073 22.66 39.1042 23.6199 37.9355L28.995 41.9989C27.245 44.1662 25.2864 45.7075 23.1191 46.6227C20.9517 47.5409 18.6801 47.997 16.3071 47.997C14.0593 47.997 11.9337 47.6214 9.9333 46.8731C7.93292 46.1219 6.20384 45.0606 4.74604 43.6862C3.28824 42.3119 2.13154 40.6544 1.27893 38.7166C0.426309 36.7788 0 34.6234 0 32.2474C0 29.8714 0.426309 27.716 1.27893 25.7783C2.13154 23.8405 3.28824 22.186 4.74604 20.8116C6.20384 19.4373 7.93292 18.373 9.9333 17.6247C11.9337 16.8735 14.0593 16.4979 16.3071 16.4979C18.3909 16.4979 20.2959 16.8645 22.025 17.592C23.7541 18.3223 25.2327 19.3747 26.4639 20.749C27.6922 22.1234 28.6521 23.8226 29.3378 25.8409C30.0265 27.8651 30.3693 30.1845 30.3693 32.8109V34.8739H7.49767ZM22.8716 29.2514C22.8299 27.0423 22.1412 25.3043 20.8086 24.0313C19.4761 22.7613 17.6218 22.1263 15.2458 22.1263C12.995 22.1263 11.2152 22.7732 9.90348 24.0641C8.59176 25.355 7.78983 27.087 7.49767 29.2514H22.8716Z" class="e"/><path d="M35.5566 3.00204H52.8057C54.4722 3.00204 56.1178 3.1988 57.7425 3.5953C59.3673 3.9918 60.8161 4.63573 62.0861 5.53307C63.3561 6.42742 64.3876 7.5871 65.1776 9.00018C65.9706 10.4162 66.3671 12.1245 66.3671 14.1248C66.3671 16.626 65.6576 18.686 64.2415 20.3108C62.8254 21.9355 60.9711 23.1042 58.6786 23.8107V23.9359C60.0529 24.1028 61.3348 24.4874 62.5214 25.0926C63.7108 25.6948 64.7185 26.4669 65.5532 27.403C66.3879 28.3421 67.0408 29.4243 67.5208 30.6525C67.9978 31.8837 68.2393 33.2044 68.2393 34.6205C68.2393 37.0382 67.7593 39.0475 66.8023 40.6514C65.8454 42.2553 64.5843 43.5491 63.0222 44.5269C61.4601 45.5047 59.6654 46.2053 57.6471 46.6197C55.6259 47.0401 53.5748 47.2458 51.491 47.2458H35.5536V3.00204H35.5566ZM43.4328 21.0024H50.6205C53.2439 21.0024 55.2145 20.4926 56.5262 19.4701C57.8379 18.4505 58.4938 17.106 58.4938 15.4395C58.4938 13.5256 57.817 12.0976 56.4636 11.1586C55.1101 10.2225 52.9309 9.75442 49.9318 9.75442H43.4328V21.0054V21.0024ZM43.4328 40.5023H50.6831C51.6818 40.5023 52.755 40.4397 53.9028 40.3145C55.0475 40.1893 56.0999 39.8971 57.0569 39.441C58.0138 38.9849 58.8068 38.3261 59.4329 37.4705C60.0589 36.6178 60.3719 35.4611 60.3719 34.0033C60.3719 31.6691 59.6087 30.0443 58.0913 29.1291C56.5679 28.2109 54.2068 27.7548 50.9961 27.7548H43.4328V40.5053V40.5023Z" fill="currentColor"/><path d="M71.9299 7.06241C71.9299 5.85504 72.3771 4.80268 73.2715 3.90832C74.1658 3.01397 75.3046 2.56381 76.679 2.56381C78.0533 2.56381 79.21 2.99012 80.1461 3.84572C81.0822 4.70132 81.5532 5.77454 81.5532 7.06241C81.5532 8.35029 81.0851 9.42947 80.1461 10.2821C79.21 11.1347 78.0503 11.561 76.679 11.561C75.3076 11.561 74.1658 11.1138 73.2715 10.2195C72.3771 9.32215 71.9299 8.26979 71.9299 7.06241ZM72.9912 17.2491H80.4919V47.2487H72.9912V17.2491Z" fill="currentColor"/><path d="M86.2426 17.2491H93.7433V21.9981H93.8685C94.7032 20.2482 95.8897 18.8977 97.431 17.9378C98.9723 16.9808 100.743 16.5008 102.743 16.5008C103.2 16.5008 103.65 16.5426 104.088 16.626C104.523 16.7095 104.97 16.8138 105.429 16.9391V24.1893C104.806 24.0223 104.189 23.8852 103.587 23.7809C102.982 23.6765 102.389 23.6229 101.807 23.6229C100.057 23.6229 98.6503 23.9478 97.589 24.5917C96.5247 25.2387 95.7138 25.978 95.1504 26.8097C94.5869 27.6445 94.2143 28.4792 94.0235 29.311C93.8357 30.1457 93.7433 30.7688 93.7433 31.1861V47.2487H86.2426V17.2491Z" fill="currentColor"/><path d="M131.115 42.7501H130.99C129.905 44.5836 128.45 45.9162 126.617 46.7509C124.783 47.5856 122.804 48 120.681 48C118.347 48 116.275 47.5946 114.462 46.7807C112.65 45.9668 111.097 44.8549 109.806 43.4358C108.515 42.0198 107.534 40.3533 106.869 38.4364C106.202 36.5195 105.871 34.4565 105.871 32.2474C105.871 30.0384 106.225 27.9784 106.932 26.0615C107.641 24.1446 108.628 22.4781 109.901 21.062C111.171 19.646 112.704 18.531 114.495 17.7172C116.287 16.9063 118.246 16.4979 120.371 16.4979C121.787 16.4979 123.036 16.6439 124.121 16.9331C125.204 17.2253 126.164 17.6009 126.995 18.06C127.83 18.5191 128.537 19.008 129.121 19.5267C129.702 20.0484 130.182 20.5582 130.558 21.0591H130.746V0H138.246V47.2487H131.121V42.7472L131.115 42.7501ZM113.368 32.2504C113.368 33.419 113.565 34.5429 113.962 35.6251C114.358 36.7073 114.939 37.6672 115.712 38.499C116.481 39.3337 117.408 39.9985 118.493 40.4993C119.575 40.9972 120.806 41.2476 122.181 41.2476C123.555 41.2476 124.783 40.9972 125.868 40.4993C126.951 39.9985 127.878 39.3307 128.65 38.499C129.422 37.6672 130.003 36.7073 130.4 35.6251C130.796 34.54 130.993 33.4161 130.993 32.2504C130.993 31.0848 130.796 29.9609 130.4 28.8757C130.003 27.7936 129.422 26.8336 128.65 26.0019C127.878 25.1671 126.954 24.5023 125.868 24.0015C124.783 23.5007 123.555 23.2502 122.181 23.2502C120.806 23.2502 119.578 23.5007 118.493 24.0015C117.408 24.5023 116.481 25.1701 115.712 26.0019C114.939 26.8366 114.358 27.7936 113.962 28.8757C113.565 29.9609 113.368 31.0848 113.368 32.2504Z" fill="currentColor"/></svg>
+    </a>
+    <nav aria-label="Pages">
+      <a href="#/dashboard" data-page="dashboard">Dashboard</a>
+      <a href="#/species" data-page="species">Species</a>
+      <a href="#/birders" data-page="birders">Birders</a>
+      <a href="#/data" data-page="data">Data</a>
     </nav>
     <div class="spacer"></div>
-    <div class="updated" id="updated"><span class="dot"></span><span>loading…</span></div>
+    <div class="seg" id="scope" role="group" aria-label="What to count">
+      <button data-scope="congress" aria-pressed="true" title="Congress days (30 Nov – 5 Dec) in the municipality of Mérida">Congress · Mérida</button>
+      <button data-scope="trip" aria-pressed="false" title="The whole trip, 15 Nov – 5 Dec, anywhere in the Yucatán Peninsula">Whole trip · Peninsula</button>
+    </div>
+    <button class="icon-btn" id="info-btn" title="About this page: what is shown and how it is counted" aria-label="About this page">i</button>
     <button class="icon-btn" id="theme-toggle" title="Switch light/dark theme" aria-label="Switch light/dark theme">◐</button>
    </div>
   </header>
 
-  <main id="top">
+  <main>
     <div id="loading" class="loading">Loading eBird data…</div>
-    <div id="app" hidden>
-
-      <!-- ============================================================ HERO -->
-      <section class="hero" id="hero">
-        <div>
-          <img class="hero-logo on-light" src="img/ioc2026-logo.png" alt="29th International Ornithological Congress 2026" width="760" height="417">
-          <img class="hero-logo on-dark" src="img/ioc2026-logo-dark.png" alt="29th International Ornithological Congress 2026" width="760" height="417">
-          <h1>The congress,<br><em>through eBird</em></h1>
-          <p class="lede" id="lede"></p>
-        </div>
-        <div class="effect" id="effect"></div>
-      </section>
-      <div class="kpis" id="kpis"></div>
-
-      <!-- ============================================================= MAP -->
-      <section id="map-section">
-        <div class="section-head">
-          <h2>Map</h2>
-          <div class="chips" id="role-chips" role="group" aria-label="Filter by birder group"></div>
-        </div>
-        <div class="map-wrap">
-          <div id="map" role="region" aria-label="Map of checklists">
-            <div class="map-controls">
-              <button class="play" id="play" aria-label="Play day by day">▶</button>
-              <span class="day-label" id="day-label">All days</span>
-              <input type="range" id="day-slider" min="0" max="0" value="0" aria-label="Day">
-              <div class="chips" role="group" aria-label="Map style">
-                <button class="chip" id="mode-points" aria-pressed="true">Dots</button>
-                <button class="chip" id="mode-heat" aria-pressed="false">Heat</button>
-              </div>
-            </div>
-          </div>
-          <aside class="map-side">
-            <div class="card">
-              <h3>Busiest locations</h3>
-              <p class="sub">Checklists in the window · click to zoom</p>
-              <ol class="loc-list" id="loc-list"></ol>
-            </div>
-          </aside>
-        </div>
-        <p class="caption">One dot per checklist, coloured by birder group and sized by the number of species. Press ▶ to replay the window day by day.</p>
-      </section>
-
-      <!-- ============================================================ WHEN -->
-      <section id="when">
-        <div class="section-head">
-          <h2>When</h2>
-          <div class="chips" id="effect-region" role="group" aria-label="Region">
-            <button class="chip" data-region="merida" aria-pressed="true">Mérida municipality</button>
-            <button class="chip" data-region="peninsula" aria-pressed="false">Whole peninsula</button>
-          </div>
-        </div>
-        <div class="grid g3">
-          <div class="card span2">
-            <h3>Checklists per day</h3>
-            <p class="sub" id="bump-sub"></p>
-            <div class="legend" id="bump-legend"></div>
-            <div class="chart" id="chart-bump"></div>
-            <p class="foot">Source: eBird region statistics (product/stats), which count complete checklists only, so the numbers are lower than the per-submission counts used elsewhere on this page.</p>
-          </div>
-          <div class="card">
-            <h3>Who was out birding</h3>
-            <p class="sub">Checklists submitted per day, by birder group</p>
-            <div class="legend" id="who-legend"></div>
-            <div class="chart" id="chart-who"></div>
-          </div>
-        </div>
-        <div class="grid g3" style="margin-top:16px">
-          <div class="card span2">
-            <h3>Talks vs. birds</h3>
-            <p class="sub">When checklists started on congress days (30 Nov – 5 Dec), share of each group's checklists per hour. Shaded: plenaries, symposia and oral sessions.</p>
-            <div class="legend" id="hour-legend"></div>
-            <div class="chart" id="chart-hour"></div>
-          </div>
-          <div class="card grid" style="align-content:start">
-            <div class="stat"><span class="value accent num" id="skip-n"></span><span class="label" id="skip-label"></span></div>
-            <div class="stat"><span class="value num" id="venue-n"></span><span class="label" id="venue-label"></span></div>
-            <div class="stat"><span class="value num" id="dawn-n"></span><span class="label" id="dawn-label"></span></div>
-          </div>
-        </div>
-        <div class="grid g2" style="margin-top:16px">
-          <div class="card">
-            <h3>Attendees in the field</h3>
-            <p class="sub">IOC attendees active each day (between their first and last checklist)</p>
-            <div class="chart" id="chart-present"></div>
-          </div>
-          <div class="card">
-            <h3>Species accumulation</h3>
-            <p class="sub" id="acc-sub">Species reported in the peninsula since the window opened, this year against earlier years</p>
-            <div class="legend" id="acc-legend"></div>
-            <div class="chart" id="chart-acc"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================================================= SPECIES -->
-      <section id="species">
-        <div class="section-head">
-          <h2>Species</h2>
-        </div>
-        <div class="grid g4" id="species-tiles"></div>
-        <div class="grid g3" style="margin-top:16px">
-          <div class="card span2">
-            <h3>Most reported species</h3>
-            <p class="sub">Share of complete checklists that report the species (top 25)</p>
-            <div class="chart" id="chart-top"></div>
-          </div>
-          <div class="card" id="logo-card"></div>
-        </div>
-        <div class="grid g2" style="margin-top:16px">
-          <div class="card">
-            <h3>Rarities</h3>
-            <p class="sub">Sightings flagged as notable by eBird's regional filters during the window</p>
-            <ul class="rare-list" id="rare-list"></ul>
-          </div>
-          <div class="card">
-            <h3>Families</h3>
-            <p class="sub">Number of species per family (top 20)</p>
-            <div class="chart" id="chart-fam"></div>
-          </div>
-        </div>
-        <div class="grid g3" style="margin-top:16px">
-          <div class="card span2">
-            <h3>Star birds</h3>
-            <p class="sub">The most photographed and recorded species: photos, sound recordings and videos attached to checklists</p>
-            <div class="legend" id="star-legend"></div>
-            <div class="chart" id="chart-star"></div>
-          </div>
-          <div class="card grid" style="align-content:start" id="media-tiles"></div>
-        </div>
-      </section>
-
-      <!-- ======================================================== ENDEMICS -->
-      <section id="endemics">
-        <div class="section-head">
-          <h2>Endemics</h2>
-          <div class="stat" style="text-align:right"><span class="value accent num" id="spec-score"></span><span class="label">specialities found</span></div>
-        </div>
-        <div class="spec-grid" id="spec-grid"></div>
-        <p class="caption">The 19 birds found only in the Yucatán Peninsula and on Cozumel (or nearly so). Bars: share of IOC attendees who reported each one.</p>
-        <div class="grid g3" style="margin-top:16px" id="lifer-tiles"></div>
-      </section>
-
-      <!-- ========================================================= BIRDERS -->
-      <section id="birders">
-        <div class="section-head">
-          <h2>Birders</h2>
-          <div class="chips" id="lb-scope" role="group" aria-label="Who to rank">
-            <button class="chip" data-scope="attendee" aria-pressed="true">IOC attendees</button>
-            <button class="chip" data-scope="all" aria-pressed="false">Everyone</button>
-          </div>
-        </div>
-        <div class="grid g3" id="leaderboards"></div>
-        <div class="card me-card" style="margin-top:16px">
-          <div class="lb-head">
-            <div><h3>Find yourself</h3><p class="sub" style="margin:0">Type your eBird display name to see your congress in numbers.</p></div>
-            <input class="search" id="me-search" type="search" list="me-names" placeholder="Your eBird name…" aria-label="Your eBird name" autocomplete="off">
-            <datalist id="me-names"></datalist>
-          </div>
-          <div id="me-out"></div>
-        </div>
-      </section>
-
-      <!-- ========================================================= RECORDS -->
-      <section id="records">
-        <div class="section-head">
-          <h2>Records</h2>
-        </div>
-        <div class="records" id="records-grid"></div>
-      </section>
-
-      <!-- =========================================================== GEEKY -->
-      <section id="geeky">
-        <div class="section-head">
-          <h2>Geeky</h2>
-        </div>
-        <div class="grid g4" id="geek-tiles" style="margin-bottom:16px"></div>
-        <div class="grid g4">
-          <div class="card"><h3>App or web</h3><p class="sub">Checklists by submission method</p><div class="chart" id="chart-platform"></div></div>
-          <div class="card"><h3>Protocol</h3><p class="sub">Checklists by eBird protocol</p><div class="chart" id="chart-protocol"></div></div>
-          <div class="card"><h3>Party size</h3><p class="sub">Observers on the checklist</p><div class="chart" id="chart-party"></div></div>
-          <div class="card"><h3>Checklist length</h3><p class="sub">Duration, 15-minute bins (incidentals excluded)</p><div class="chart" id="chart-dur"></div></div>
-        </div>
-        <div class="card" style="margin-top:16px">
-          <div class="lb-head">
-            <div><h3>All species</h3><p class="sub" style="margin:0">Click a column to sort. Flags: E endemic/speciality, R rarity (flagged by eBird and unusual on these dates), ★ new for the season (not reported on these dates in any earlier year), ? same but not yet validated by eBird reviewers.</p></div>
-            <input class="search" id="sp-search" type="search" placeholder="Filter species or family…" aria-label="Filter species">
-          </div>
-          <div class="table-wrap"><table id="sp-table"></table></div>
-        </div>
-      </section>
-    </div>
+    <section class="page" id="page-dashboard" hidden></section>
+    <section class="page" id="page-species" hidden></section>
+    <section class="page" id="page-birders" hidden></section>
+    <section class="page" id="page-data" hidden></section>
   </main>
-
-  <footer id="methods">
-    <div class="wrap">
-      <div class="methods">
-        <h2>Methods</h2>
-        <p><strong>Data.</strong> Everything comes from the <a href="https://documenter.getpostman.com/view/664302/S1ENwy59">eBird API 2.0</a>: the checklist feed of every day in the window for Yucatán, Quintana Roo and Campeche (split by municipality, and by location in Mérida, when eBird's 200-checklists-per-request cap is reached), the full content of each checklist, daily region statistics for this year and the same days in <span id="m-years"></span>, eBird's top-100 lists (for profile links) and eBird's notable-sightings feed.</p>
-        <p><strong>Who is an attendee?</strong> eBird does not know who registered for the congress. eBird names are matched to the 2,251 presenters and authors in the congress programme and abstract books (allowing for accents, middle names, double surnames, nicknames and initials). <span class="role-dot" style="background:var(--role-attendee)"></span> <em>IOC attendees</em> are presenters, co-authors who are not locals, and birders checked one by one from their activity and the people they shared checklists with (<code>data/reference/attendee_review.csv</code>, <span id="m-att"></span>). Names that turn up later fall back on activity: in Mérida on at least two congress days, or birding within 1.5 km of the venue during the congress (shown as <em>probable</em>). A birder is a <span class="role-dot" style="background:var(--role-regular)"></span> <em>regular</em> if they submitted checklists in the peninsula in at least two different months of the year before the window (presenters excepted); everyone else is an <span class="role-dot" style="background:var(--role-visitor)"></span> <em>other visitor</em>, including the partners and friends who joined a pre-congress trip. Names that are not unique can be mixed up. "Anonymous eBirder" lists (grey dots) are many people under one name and are left out of every per-person figure; tour-company accounts are left out of the leaderboards.</p>
-        <p><strong>Counting.</strong> Species are counted at species level (subspecies groups roll up to their species; spuhs, slashes and hybrids are left out); a count of 0 (looked for, not found) and escaped or domestic birds don't count. Hours and kilometres add up each birder's effort (person-hours); kilometres only count traveling checklists at a birding pace (10 km/h at most), so driving lists don't win. Birds counted are summed once per outing, not once per copy of a shared checklist. Leaderboards total the whole window, and a shared checklist counts for each birder who submitted it; names link to eBird profiles where eBird provides one. Records only consider complete stationary, traveling or area checklists.</p>
-        <p><strong>Lifer-o-meter.</strong> Species never recorded in eBird in the United States and Canada (ABA area) or in any European country are near-certain lifers for birders from there. eBird's country lists include escapes (a Yucatan Jay in the US, Harris's Hawks in Spain): those are ignored (<code>data/reference/lifer_overrides.csv</code>).</p>
-        <p><strong>Specialities.</strong> Twelve peninsula endemics (Mexican Yucatán, Belize and northern Guatemala; tiny outposts on Honduras' Bay Islands ignored), four Cozumel endemics and three near-endemics with a second population elsewhere: Black-throated Bobwhite (Honduras and Nicaragua), Mexican Sheartail (Veracruz) and Yucatan Vireo (Grand Cayman, Bay Islands). Checked against eBird's species lists of the neighbouring states and countries. Two are shown but left out of the score: Yellow-lored Amazon, which eBird hides in Mexico as a sensitive species, and Cozumel Thrasher, possibly extinct, with no confirmed record since 2004.</p>
-        <p><strong>Coverage.</strong> <span id="m-coverage"></span></p>
-        <p>Code and data pipeline: <a href="https://github.com/Rafnuss/ioc2026-ebird">github.com/Rafnuss/ioc2026-ebird</a>. Built for fun during the congress; not an official IOC product.</p>
-      </div>
-      <div class="methods">
-        <h2>Credits</h2>
-        <p>Data: <a href="https://ebird.org">eBird</a>, Cornell Lab of Ornithology, and every birder who shared a checklist. eBird data are used under the <a href="https://www.birds.cornell.edu/home/ebird-api-terms-of-use/">eBird API terms of use</a>.</p>
-        <p>Congress logo and colours from <a href="https://iocongress2026.com">iocongress2026.com</a> (International Ornithologists' Union and CIPAMEX).</p>
-        <p>Basemap © <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Charts with <a href="https://observablehq.com/plot/">Observable Plot</a>, map with <a href="https://maplibre.org">MapLibre</a>.</p>
-        <p id="m-generated"></p>
-      </div>
-    </div>
+  <footer class="site-foot">
+    <span>Data: <a href="https://ebird.org" target="_blank" rel="noopener">eBird</a>, Cornell Lab of Ornithology</span>
+    <span>Illustrations: <a href="https://github.com/alchaincyf/huashu-bird-sticker" target="_blank" rel="noopener">Bird Album / huashu-bird-sticker</a>, CC BY 4.0</span>
+    <span>Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, OpenFreeMap</span>
+    <span>Not an official IOC or eBird product · <a href="https://github.com/Rafnuss/ioc2026-ebird" target="_blank" rel="noopener">code</a></span>
   </footer>
+
+  <dialog id="info" aria-labelledby="info-title">
+    <div class="info-head"><h2 id="info-title">About</h2><button class="icon-btn" id="info-close" aria-label="Close">✕</button></div>
+    <div id="info-body" class="info-body"></div>
+  </dialog>
 
   <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
   <script type="module" src="js/app.js"></script>

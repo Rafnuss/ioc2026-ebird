@@ -1,0 +1,114 @@
+/* Species page: ranking + sticky card, endemics, twitches, phylogeny. */
+
+.sp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+.sp-main { min-width: 0; }
+.sp-card { position: sticky; top: 72px; overflow: auto; overscroll-behavior: contain; padding: 16px 18px 14px; }
+@media (max-width: 999px) {
+  .sp-layout { grid-template-columns: minmax(0, 1fr); }
+  .sp-card { position: static; order: -1; max-height: none; }
+}
+.spc-more > summary { margin-top: 12px; font-size: 13px; color: var(--accent); }
+@media (min-width: 1000px) { .spc-more > summary { display: none; } }
+
+/* ranking controls */
+.sp-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.sp-controls .ctrl > .lbl { min-width: 62px; }
+.sp-find { gap: 12px; }
+.sp-find .search { max-width: 280px; }
+.sp-more { margin: 6px 0 2px; }
+#sp-rank-chart { min-height: 160px; }
+
+/* species card */
+.spc-img { background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)); border-radius: 14px; display: grid; place-items: center; padding: 10px; margin-bottom: 12px; }
+.spc-sticker { height: 180px; width: 100%; }
+.spc-img .sticker.none { height: 120px; width: 100%; background: transparent; }
+.spc-en { font-family: var(--display); font-size: 30px; line-height: 1.02; font-weight: 700; margin: 0; }
+.spc-sci { font-style: italic; color: var(--ink-2); margin-top: 2px; }
+.spc-fam { color: var(--ink-3); font-size: 12.5px; }
+.spc-badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 10px; }
+.spc-badges:empty { display: none; }
+.badge.rare { color: var(--rufous); border-color: color-mix(in srgb, var(--rufous) 50%, transparent); }
+.badge.lifer { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
+.spc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.spc-stat { background: var(--surface-2); border-radius: 10px; padding: 7px 9px 6px; }
+.spc-stat .v { font-family: var(--display); font-size: 24px; font-weight: 700; line-height: 1.05; }
+.spc-stat .l { color: var(--ink-2); font-size: 11.5px; }
+.spc-media { color: var(--ink-2); font-size: 12.5px; margin: 6px 0 0; }
+.spc-sec { margin-top: 12px; }
+.spc-sec h4 { margin: 0 0 3px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); font-weight: 700; }
+.spc-sec h4 .muted { text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 4px; }
+.spc-sec p { margin: 0; font-size: 13.5px; }
+.spc-spark { min-height: 56px; }
+.spc-locs { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.spc-locs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--grid); }
+.spc-locs .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spc-locs .ct { color: var(--ink-2); }
+.spc-none { color: var(--ink-2); margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.spc-hist { color: var(--ink-2); font-size: 13px; margin: 12px 0 6px; }
+.spc-hist b { color: var(--ink); }
+.spc-links { font-size: 13.5px; }
+.spc-credit { color: var(--ink-3); font-size: 11.5px; margin: 8px 0 0; }
+.spc-credit a { color: var(--ink-2); }
+@media (max-width: 999px) {
+  /* compact card: sticker as a thumbnail beside the names */
+  .spc-img { float: left; width: 104px; height: 104px; padding: 6px; margin: 0 12px 6px 0; }
+  .spc-sticker { height: 92px; }
+  .spc-img .sticker.none { height: 92px; }
+  .spc-en { font-size: 25px; }
+  .spc-badges { clear: both; padding-top: 4px; }
+  .spc-stats { clear: both; }
+}
+
+/* endemics */
+.end-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.end-tile {
+  all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+  background: var(--surface); border: 1px solid var(--ring); border-radius: 14px; padding: 10px 10px 9px; box-shadow: var(--shadow); min-width: 0;
+}
+.end-tile:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.end-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.end-tile[aria-pressed="true"] { border-color: var(--highlight); box-shadow: 0 0 0 1px var(--highlight), var(--shadow); }
+.end-tile.miss { background: transparent; border-style: dashed; box-shadow: none; }
+.end-tile.miss .end-sticker { opacity: 0.35; filter: grayscale(1); }
+.end-tile.miss .nm, .end-tile.miss .meta { color: var(--ink-3); }
+.end-sticker { height: 78px; width: 100%; margin-bottom: 4px; }
+.end-tile .sticker.none { height: 78px; }
+.end-tile .nm { font-weight: 650; font-size: 13.5px; line-height: 1.25; }
+.end-tile .badge { font-size: 9.5px; }
+.end-tile .meta { color: var(--ink-2); font-size: 12px; }
+@media (max-width: 520px) { .end-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .end-sticker, .end-tile .sticker.none { height: 64px; } }
+
+/* twitches */
+.tw-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
+@media (max-width: 1240px) { .tw-wrap { grid-template-columns: minmax(0, 1fr); } }
+.tw-list { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+.tw-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 0 8px; padding: 6px 2px; border-bottom: 1px solid var(--grid); }
+.tw-list li.sel { background: color-mix(in srgb, var(--highlight) 10%, transparent); }
+.tw-list .rk { color: var(--ink-3); font-size: 12px; text-align: right; grid-row: span 2; padding-top: 1px; }
+.tw-list li:nth-child(-n+3) .rk { color: var(--gold); font-weight: 700; }
+.tw-list .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.tw-list .v { font-weight: 700; text-align: right; }
+.tw-list .d { grid-column: 2 / -1; color: var(--ink-2); font-size: 12px; }
+
+/* phylogeny */
+.tree-card { display: flex; flex-direction: column; align-items: center; }
+.tree-wrap { position: relative; width: 100%; display: flex; justify-content: center; }
+.phylo { display: block; max-width: 100%; height: auto; font-family: Inter, system-ui, sans-serif; }
+.phylo .links path { fill: none; stroke: var(--ink-3); stroke-opacity: 0.45; stroke-width: 0.8; }
+.phylo .links path.hl { stroke: var(--highlight); stroke-opacity: 1; stroke-width: 2; }
+.phylo .tip { cursor: pointer; }
+.phylo .tip .dot { fill: var(--base); opacity: 0.55; }
+.phylo .tip.on .dot { fill: var(--series); opacity: 1; }
+.phylo .tip .hit { fill: transparent; }
+.phylo .tip:hover .dot { fill: var(--ink); opacity: 1; }
+.phylo .tip.sel .dot { fill: var(--highlight); opacity: 1; r: 5; stroke: var(--surface); stroke-width: 1.5; }
+.phylo .oarc { fill: none; stroke: var(--ink-3); stroke-opacity: 0.55; stroke-width: 3; }
+.phylo .oarc.alt { stroke: var(--gold); stroke-opacity: 0.6; }
+.phylo .olabel { fill: var(--ink-2); font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; }
+.phylo .sel-label text { fill: var(--ink); font-size: 12px; font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.tree-tip {
+  position: absolute; pointer-events: none; z-index: 3; white-space: nowrap;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--ring); border-radius: 8px;
+  padding: 4px 8px; font-size: 12.5px; box-shadow: var(--shadow);
+}
+.tree-card .caption { align-self: stretch; }

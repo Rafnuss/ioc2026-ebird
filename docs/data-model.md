@@ -73,21 +73,51 @@ footer of the site reports coverage against eBird's own daily contributor counts
   only because of escapes or domestic birds (Yucatan Jay in the US, Harris's Hawk in Spain).
   They still count as lifers (`not_in_aba`, `not_in_europe`).
 
+### Attendee data set
+
+The site shows attendees only. `d_checklist.attendee_list` is `1` for an attendee's own
+checklist, `2` for an "Anonymous eBirder" checklist that belongs to an attendee outing
+(same `event_key` as an attendee checklist) or was made within `venue.near_km` of the venue
+during the congress, and `0` otherwise. Only `attendee_list > 0` is exported; anonymous lists
+count for checklists and species, never as a person.
+
+* `merida_municipality.geojson`: outline of Mérida municipality (eBird county `MX-YUC-054`),
+  OSM relation 5961522 simplified to 327 points (© OpenStreetMap contributors, ODbL).
+* `bird_stickers.csv`: eBird code → illustration file and page in
+  [huashu-bird-sticker](https://github.com/alchaincyf/huashu-bird-sticker) (CC BY 4.0, AI-drawn),
+  written by `python -m pipeline stickers` (not part of `all`).
+* `peninsula_tree.nwk`: phylogeny of the species seen, from the R package clootl
+  (AvesData synthesis tree v1.7, eBird/Clements taxonomy 2025; McTavish et al. 2025), made by
+  `pipeline/peninsula_tree.R`. Rerun it when new species appear; species missing from the
+  tree are simply not drawn.
+
 ### Counting rules
 
 * Kilometres: traveling checklists at a birding pace only (`effort_distance_km <= 10 * duration_hrs`).
 * Birds counted: once per outing (`event_key`), not once per copy of a shared checklist.
-* Rarity (`rare` in the export): flagged notable by eBird **and** reported on fewer than 20 % of
-  the same days in earlier years.
-* New for the season: not reported on these dates in any baseline year, and already in eBird's
-  validated 2026 records; otherwise "pending review".
-* Breeding codes leave out `FO` (flyover).
-* Records only use complete stationary/traveling/area checklists; see `export.py`.
+* Historical reporting rate: share of the baseline dates (same calendar window, 2019–2025) on
+  which eBird reported the species, in Yucatán state (`hy`, congress scope) or anywhere in the
+  peninsula (`hp`, whole-trip scope). Rarity in bits = log2(1 / rate), with the rate floored
+  at half a day. Twitch score = birders × bits.
+* Records and reporting rates only use complete stationary/traveling/area checklists.
 
 ## Site data (`pipeline/export.py`)
 
-* `site/data/dashboard.json`: KPIs, daily series with baselines, hourly profile,
-  species, specialities, families, accumulation curves, hotspots, rarities, records,
-  observers (leaderboards).
-* `site/data/checklists.json`: one row per checklist for the map (columnar: `fields`,
-  `rows`, and a `locs` lookup of location names).
+One file, `site/data/data.json` (about 200 kB gzipped); every count is computed in the
+browser for the chosen scope (`site/js/store.js`). The two scopes: **congress** (congress days,
+in Mérida municipality) and **trip** (the whole window, the whole peninsula).
+
+| Key | Content |
+|---|---|
+| `meta` | event, venue, host county, sessions per day (talk blocks), baseline years and days, attendee counts by source, timestamps |
+| `days` | ISO dates of the window |
+| `observers` | `[{n: name, h: eBird profile id, s: programme/review/activity/anonymous, p: presenter}]`, index 0 = Anonymous eBirder |
+| `locs` | `[name, lat, lng, hotspot, county index, km to venue]` |
+| `counties`, `protocols`, `methods` | lookups |
+| `cl` | checklists, columnar: `sub, obs, day, t` (start, min), `dur` (min), `km, proto, comp, loc, ev` (outing), `party` (1 when not given), `meth, noct, merlin, sess` (min overlapping talks); `-1` = unknown time, duration |
+| `obs` | observations, columnar with offsets per checklist: `off, sp, n` (`-1` = X) |
+| `media` | `[observation index, photos, audio, video]` |
+| `notable` | `[checklist index, species index]` flagged by eBird |
+| `species` | `{c, en, sci, fam, famSci, ord, hp, hy, st (speciality status), nc (not scored), aba / eu (lifer for North America / Europe), nb (eBird notable in the window), val (in eBird's 2026 records), img, page (illustration)}` |
+| `tree` | Newick string of eBird codes |
+| `host_shape` | GeoJSON geometry of Mérida municipality |

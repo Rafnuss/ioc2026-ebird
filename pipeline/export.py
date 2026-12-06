@@ -1,19 +1,27 @@
-"""Export the JSON files read by the static site (site/data/)."""
+"""Export site/data/data.json: the IOC attendees' checklists, compact enough for the
+browser to filter and count everything itself (congress in Mérida, or the whole trip).
+
+Only attendee data leaves the database: every checklist of an IOC attendee, plus the
+"Anonymous eBirder" lists that belong to the congress (see build.py, attendee_list).
+Arrays are columnar and indexed (observers, locations, species) to keep the file small.
+"""
 
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import json
 import logging
-from collections import defaultdict
+import re
 
-from .config import (CONFIG, CONGRESS_END, CONGRESS_START, SITE_DATA, STATES, WINDOW_END,
-                     WINDOW_START, daterange, today_local)
-from .build import ANONYMOUS, BIRDING_KM
+from .build import ANONYMOUS
+from .config import (CONFIG, CONGRESS_END, CONGRESS_START, REF_DIR, SITE_DATA, STATES,
+                     WINDOW_END, WINDOW_START, daterange, today_local)
 from .db import connect
 
 log = logging.getLogger("export")
-ROLES = ["attendee", "visitor", "regular"]
+# species split after the clootl 2025 taxonomy: eBird code -> tree tip
+TREE_ALIAS = {"willet2": "willet1", "willet3": "willet1"}
 
 
 def rows(con, sql, params=()):
@@ -22,39 +30,61 @@ def rows(con, sql, params=()):
 
 def one(con, sql, params=()):
     r = con.execute(sql, params).fetchone()
-    return None if r is None else (r[0] if len(r) == 1 else dict(r))
+    return None if r is None else r[0]
 
 
-def r1(x, n=1):
-    return None if x is None else round(x, n)
+def r2(x):
+    return None if x is None else round(x, 2)
 
 
-def _kpis(con, where="1=1"):
-    k = dict(con.execute(f"""
-        SELECT COUNT(*) AS checklists, COALESCE(SUM(all_obs_reported), 0) AS complete,
-               COUNT(DISTINCT event_key) AS events,
-               COUNT(DISTINCT CASE WHEN user_display_name <> '{ANONYMOUS}' THEN user_display_name END) AS observers,
-               COALESCE(ROUND(SUM(COALESCE(duration_hrs,0)),1), 0) AS hours,
-               COALESCE(ROUND(SUM({BIRDING_KM}),1), 0) AS km,
-               COUNT(DISTINCT loc_id) AS locations,
-               COALESCE(SUM(nocturnal), 0) AS nocturnal, COALESCE(SUM(n_photo), 0) AS photos,
-               COALESCE(SUM(n_audio), 0) AS audio, COALESCE(SUM(n_video), 0) AS video,
-               COALESCE(SUM(merlin_sound), 0) AS merlin,
-               COALESCE(SUM(CASE WHEN n_photo + n_audio + n_video > 0 THEN 1 ELSE 0 END), 0) AS media_checklists
-        FROM d_checklist c WHERE {where}""").fetchone())
-    # Birds once per outing: a flock on a shared checklist is not counted once per observer.
-    k["birds"] = one(con, f"""SELECT COALESCE(SUM(mx), 0) FROM (SELECT MAX(n_birds) AS mx
-        FROM d_checklist c WHERE {where} GROUP BY event_key)""")
-    k["species"] = one(con, f"""SELECT COUNT(DISTINCT d.species_code) FROM d_obs d
-        JOIN d_checklist c USING(sub_id) WHERE {where}""")
-    k["families"] = one(con, f"""SELECT COUNT(DISTINCT t.family_sci_name) FROM d_obs d
-        JOIN d_checklist c USING(sub_id) JOIN taxonomy t ON t.species_code = d.species_code
-        WHERE {where}""")
-    for role in ROLES:
-        k[f"observers_{role}"] = one(con, f"""SELECT COUNT(DISTINCT c.user_display_name)
-            FROM d_checklist c JOIN d_observer o ON o.name = c.user_display_name
-            WHERE o.role = ? AND {where}""", (role,))
-    return k
+def _minutes(hhmm):
+    if not hhmm:
+        return -1
+    h, m = hhmm.split(":")[:2]
+    return int(h) * 60 + int(m)
+
+
+# ---- Newick: parse, prune to the species seen, write back -----------------------------
+def _parse_newick(s: str):
+    """Node = [name, length, children]."""
+    pos = 0
+
+    def node():
+        nonlocal pos
+        children = []
+        if s[pos] == "(":
+            pos += 1
+            while True:
+                children.append(node())
+                if s[pos] == ",":
+                    pos += 1
+                    continue
+                pos += 1  # ')'
+                break
+        m = re.compile(r"([^:,();]*)(?::([0-9.eE+-]+))?").match(s, pos)
+        pos = m.end()
+        return [m.group(1), float(m.group(2)) if m.group(2) else 0.0, children]
+
+    return node()
+
+
+def _prune(n, keep):
+    name, length, children = n
+    if not children:
+        return n if name in keep else None
+    kids = [k for k in (_prune(c, keep) for c in children) if k]
+    if not kids:
+        return None
+    if len(kids) == 1:  # collapse a node left with one child
+        k = kids[0]
+        return [k[0], round(k[1] + length, 3), k[2]]
+    return [name, length, kids]
+
+
+def _newick(n):
+    name, length, children = n
+    inner = "(" + ",".join(_newick(c) for c in children) + ")" if children else name
+    return f"{inner}:{length:g}"
 
 
 def export() -> None:
@@ -62,346 +92,207 @@ def export() -> None:
     SITE_DATA.mkdir(parents=True, exist_ok=True)
     ev, venue = CONFIG["event"], CONFIG["venue"]
     host = CONFIG["regions"]["host_subnational2"]
-    cs, ce = CONGRESS_START.isoformat(), CONGRESS_END.isoformat()
     today = today_local()
     last_day = min(WINDOW_END, today)
+    days = [d.isoformat() for d in daterange(WINDOW_START, last_day)]
+    day_idx = {d: i for i, d in enumerate(days)}
 
-    # ---- observers (index used by checklists.json) ---------------------------------
-    observers = rows(con, """
-        SELECT name, role, n_checklists, n_complete, n_events, n_shared, hours, km, n_days,
-               first_date, last_date, best_list, n_species, n_specialties, n_near_venue,
-               n_merida_congress, n_prior, profile_handle, n_photo, n_audio, n_video, n_media,
-               n_merlin, attendee_source
-        FROM d_observer ORDER BY n_species DESC, n_checklists DESC, name""")
-    obs_idx = {o["name"]: i for i, o in enumerate(observers)}
-    # Specialities seen and "Neotropical" species (never recorded in the ABA area
-    # nor in Europe) per observer, for the personal card.
-    spec_by = {r[0]: r[1].split(",") for r in con.execute("""
-        SELECT c.user_display_name, GROUP_CONCAT(DISTINCT d.species_code)
-        FROM d_obs d JOIN d_checklist c USING(sub_id)
-        JOIN specialty s ON s.species_code = d.species_code AND s.not_counted IS NULL GROUP BY 1""")}
-    neo_by = {r[0]: r[1] for r in con.execute("""
-        SELECT c.user_display_name, COUNT(DISTINCT d.species_code)
-        FROM d_obs d JOIN d_checklist c USING(sub_id)
-        JOIN d_species s ON s.species_code = d.species_code
-        WHERE s.not_in_aba AND s.not_in_europe GROUP BY 1""")}
-    for o in observers:
-        o["spec"] = spec_by.get(o["name"], [])
-        o["n_neo"] = neo_by.get(o["name"], 0)
+    # ---- observers: index 0 is the anonymous lists linked to the congress ------------
+    presenters = {r[0] for r in con.execute(
+        "SELECT ebird_name FROM participant_match WHERE p_role = 'presenter'")}
+    observers = [{"n": ANONYMOUS, "s": "anonymous"}]
+    for o in rows(con, """SELECT name, profile_handle, attendee_source FROM d_observer
+                          WHERE role = 'attendee' ORDER BY n_species DESC, name"""):
+        observers.append({"n": o["name"], "h": o["profile_handle"], "s": o["attendee_source"],
+                          "p": int(o["name"] in presenters)})
+    oidx = {o["n"]: i for i, o in enumerate(observers)}
 
-    # ---- checklists (columnar, for the map) ------------------------------------------
-    cl = rows(con, """
-        SELECT c.sub_id, c.lat, c.lng, c.obs_date, c.obs_time, c.n_spp, c.duration_hrs,
-               c.effort_distance_km, c.protocol_id, c.all_obs_reported, c.user_display_name,
-               c.loc_name, c.loc_id, c.is_hotspot, c.subnational1, c.dist_venue_km,
-               c.num_observers, c.nocturnal, c.session_min
-        FROM d_checklist c WHERE c.lat IS NOT NULL ORDER BY c.obs_dt""")
-    loc_names, loc_idx = [], {}
-    for c in cl:
+    # ---- checklists ------------------------------------------------------------------
+    cls = rows(con, """
+        SELECT sub_id, user_display_name, obs_date, obs_time, duration_hrs, effort_distance_km,
+               protocol_id, all_obs_reported, loc_id, loc_name, lat, lng, is_hotspot, subnational2,
+               dist_venue_km, num_observers, submission_method, nocturnal, merlin_sound,
+               session_min, event_key
+        FROM d_checklist WHERE attendee_list > 0 AND lat IS NOT NULL AND obs_date <= ?
+        ORDER BY obs_date, obs_time IS NULL, obs_time, sub_id""", (last_day.isoformat(),))
+    locs, loc_idx, counties, county_idx = [], {}, [], {}
+    events, protos, methods = {}, [], []
+    cl = {k: [] for k in ("sub", "obs", "day", "t", "dur", "km", "proto", "comp", "loc", "ev",
+                          "party", "meth", "noct", "merlin", "sess")}
+    for c in cls:
+        if c["subnational2"] not in county_idx:
+            county_idx[c["subnational2"]] = len(counties)
+            counties.append(c["subnational2"])
         if c["loc_id"] not in loc_idx:
-            loc_idx[c["loc_id"]] = len(loc_names)
-            loc_names.append(c["loc_name"])
-    checklists = {
-        "fields": ["sub", "lat", "lng", "date", "time", "spp", "hrs", "km", "proto",
-                   "complete", "obs", "loc", "hotspot", "state", "venue_km", "party",
-                   "noct", "session_min"],
-        "locs": loc_names,
-        "rows": [[c["sub_id"], round(c["lat"], 5), round(c["lng"], 5), c["obs_date"],
-                  c["obs_time"], c["n_spp"], r1(c["duration_hrs"], 2),
-                  r1(c["effort_distance_km"], 2), c["protocol_id"], c["all_obs_reported"],
-                  obs_idx.get(c["user_display_name"]), loc_idx[c["loc_id"]], c["is_hotspot"],
-                  c["subnational1"], r1(c["dist_venue_km"], 2), c["num_observers"],
-                  c["nocturnal"], c["session_min"]] for c in cl],
-    }
+            loc_idx[c["loc_id"]] = len(locs)
+            locs.append([c["loc_name"], round(c["lat"], 5), round(c["lng"], 5), c["is_hotspot"] or 0,
+                         county_idx[c["subnational2"]], r2(c["dist_venue_km"])])
+        proto = c["protocol_id"] or "?"
+        if proto not in protos:
+            protos.append(proto)
+        meth = (c["submission_method"] or "unknown").lower()
+        if meth not in methods:
+            methods.append(meth)
+        cl["sub"].append(c["sub_id"])
+        cl["obs"].append(oidx[c["user_display_name"]])
+        cl["day"].append(day_idx[c["obs_date"]])
+        cl["t"].append(_minutes(c["obs_time"]))
+        cl["dur"].append(-1 if c["duration_hrs"] is None else round(c["duration_hrs"] * 60))
+        cl["km"].append(r2(c["effort_distance_km"]) or 0)
+        cl["proto"].append(protos.index(proto))
+        cl["comp"].append(c["all_obs_reported"] or 0)
+        cl["loc"].append(loc_idx[c["loc_id"]])
+        cl["ev"].append(events.setdefault(c["event_key"], len(events)))
+        cl["party"].append(c["num_observers"] or 1)
+        cl["meth"].append(methods.index(meth))
+        cl["noct"].append(c["nocturnal"] or 0)
+        cl["merlin"].append(c["merlin_sound"] or 0)
+        cl["sess"].append(c["session_min"] or 0)
+    sub_idx = {s: i for i, s in enumerate(cl["sub"])}
 
-    # ---- daily series + baseline -----------------------------------------------------
-    stats = defaultdict(dict)  # (region, date) -> row
-    for r in rows(con, "SELECT * FROM daily_stats"):
-        stats[r["region"]][r["date"]] = r
-    years = CONFIG["baseline"]["years"]
-    daily = []
-    for day in daterange(WINDOW_START, WINDOW_END):
-        iso = day.isoformat()
-        rec = {"date": iso, "congress": cs <= iso <= ce, "future": day > today,
-               "partial": day == today}
-        ours = rows(con, """SELECT o.role, COUNT(*) n, COUNT(DISTINCT c.user_display_name) u
-                            FROM d_checklist c JOIN d_observer o ON o.name = c.user_display_name
-                            WHERE c.obs_date = ? GROUP BY o.role""", (iso,))
-        rec["checklists"] = {r["role"]: r["n"] for r in ours}
-        rec["observers"] = {r["role"]: r["u"] for r in ours}
-        rec["species"] = one(con, """SELECT COUNT(DISTINCT species_code) FROM d_obs
-                                     JOIN d_checklist USING(sub_id) WHERE obs_date = ?""", (iso,))
-        for reg_key, regs in (("peninsula", STATES), ("merida", [host])):
-            cur = [stats[r].get(iso) for r in regs]
-            rec[f"ebird_{reg_key}"] = (None if day > today or not all(cur) else
-                                       {"checklists": sum(x["num_checklists"] for x in cur),
-                                        "contributors": sum(x["num_contributors"] for x in cur)})
-            base = []
-            for y in years:
-                try:
-                    bd = day.replace(year=y).isoformat()
-                except ValueError:
-                    continue
-                b = [stats[r].get(bd) for r in regs]
-                if all(b):
-                    base.append({"year": y, "checklists": sum(x["num_checklists"] for x in b),
-                                 "contributors": sum(x["num_contributors"] for x in b)})
-            rec[f"baseline_{reg_key}"] = base
-        daily.append(rec)
+    # ---- observations: species per checklist ----------------------------------------
+    spec = rows(con, """SELECT sp.species_code, sp.status, sp.not_counted FROM specialty sp""")
+    obs_rows = con.execute("""
+        SELECT d.sub_id, d.species_code, d.how_many, d.n_photo, d.n_audio, d.n_video
+        FROM d_obs d JOIN d_checklist c USING(sub_id) WHERE c.attendee_list > 0""").fetchall()
+    codes = sorted({r[1] for r in obs_rows} | {s["species_code"] for s in spec})
+    tax = {r["species_code"]: r for r in rows(con, f"""
+        SELECT species_code, com_name, sci_name, family_com_name, family_sci_name, order_name,
+               taxon_order FROM taxonomy WHERE species_code IN ({",".join("?" * len(codes))})""", codes)}
+    codes.sort(key=lambda c: tax[c]["taxon_order"])
+    sp_idx = {c: i for i, c in enumerate(codes)}
+    per_cl = [[] for _ in cl["sub"]]
+    for sub, code, n, ph, au, vi in obs_rows:
+        if sub in sub_idx:
+            per_cl[sub_idx[sub]].append((sp_idx[code], -1 if n is None else n, ph or 0, au or 0, vi or 0))
+    obs = {"off": [0], "sp": [], "n": []}
+    media = []
+    for lst in per_cl:
+        for s, n, ph, au, vi in sorted(lst):
+            if ph or au or vi:
+                media.append([len(obs["sp"]), ph, au, vi])
+            obs["sp"].append(s)
+            obs["n"].append(n)
+        obs["off"].append(len(obs["sp"]))
 
-    # Peninsula species per year (same calendar span as this year's data so far)
-    span_end = last_day
-    has_base = one(con, f"""SELECT COUNT(*) FROM daily_species
-                            WHERE substr(date,1,4) <> '{WINDOW_START.year}'""") > 0
-    by_year = {}
-    for y in (years + [WINDOW_START.year]) if has_base else []:
-        a = WINDOW_START.replace(year=y).isoformat()
-        b = span_end.replace(year=y).isoformat()
-        cum, seen = [], set()
-        for day in daterange(WINDOW_START.replace(year=y), span_end.replace(year=y)):
-            seen |= {r[0] for r in con.execute(
-                "SELECT species_code FROM daily_species WHERE date = ?", (day.isoformat(),))}
-            cum.append(len(seen))
-        by_year[y] = {"total": len(seen), "cumulative": cum,
-                      "checklists": sum(stats[r].get(d.isoformat(), {}).get("num_checklists", 0)
-                                        for r in STATES
-                                        for d in daterange(dt.date.fromisoformat(a),
-                                                           dt.date.fromisoformat(b)))}
-
-    # ---- hourly profile on congress days ---------------------------------------------
-    hourly = rows(con, f"""
-        SELECT CAST(substr(c.obs_time,1,2) AS INTEGER) AS hour, o.role, COUNT(*) AS n
-        FROM d_checklist c JOIN d_observer o ON o.name = c.user_display_name
-        WHERE c.obs_time IS NOT NULL AND c.obs_date BETWEEN '{cs}' AND '{ce}'
-        GROUP BY 1, 2 ORDER BY 1""")
-
-    # ---- species -----------------------------------------------------------------------
-    n_complete = one(con, "SELECT SUM(all_obs_reported) FROM d_checklist") or 1
-    base_days = one(con, f"""SELECT COUNT(DISTINCT date) FROM daily_species
-                             WHERE substr(date,1,4) <> '{WINDOW_START.year}'""") or 1
+    # ---- species table -------------------------------------------------------------
+    year = str(WINDOW_START.year)
+    base_days = {st: one(con, "SELECT COUNT(DISTINCT date) FROM daily_species WHERE region = ? AND substr(date,1,4) <> ?", (st, year)) or 0
+                 for st in STATES}
+    pen_days = one(con, "SELECT COUNT(DISTINCT date) FROM daily_species WHERE substr(date,1,4) <> ?", (year,)) or 0
+    sp_days = {}
+    for code, st, n in con.execute("""SELECT species_code, region, COUNT(DISTINCT date) FROM daily_species
+                                      WHERE substr(date,1,4) <> ? GROUP BY 1, 2""", (year,)):
+        sp_days[(code, st)] = n
+    sp_pen = dict(con.execute("""SELECT species_code, COUNT(DISTINCT date) FROM daily_species
+                                 WHERE substr(date,1,4) <> ? GROUP BY 1""", (year,)).fetchall())
     validated = {r[0] for r in con.execute(
-        "SELECT DISTINCT species_code FROM daily_species WHERE substr(date,1,4) = ?",
-        (str(WINDOW_START.year),))}
-    species = rows(con, f"""
-        SELECT s.*, (SELECT COUNT(DISTINCT date) FROM daily_species b
-                      WHERE b.species_code = s.species_code
-                        AND substr(b.date,1,4) <> '{WINDOW_START.year}') * 1.0 / {base_days}
-                     AS base_freq
-        FROM d_species s ORDER BY s.taxon_order""")
-    for s in species:
-        s["freq"] = round(s["n_complete"] / n_complete, 4)
-        s["base_freq"] = round(s["base_freq"], 3) if has_base else None
-        # "Rare" = flagged by eBird AND unusual on these dates: one notable subspecies
-        # record must not make Great-tailed Grackle a rarity.
-        s["rare"] = bool(s["is_notable"]) and (s["base_freq"] is None or s["base_freq"] < 0.2)
-        # Not seen on these dates in earlier years. Earlier years are validated records only,
-        # so a 2026 record that is not yet in eBird's validated data is "pending review".
-        s["season"] = (None if not has_base or s["base_freq"] > 0 else
-                       "new" if s["species_code"] in validated else "pending")
-        for k in ("not_in_aba", "not_in_europe", "is_notable"):
-            s[k] = bool(s[k])
+        "SELECT DISTINCT species_code FROM daily_species WHERE substr(date,1,4) = ?", (year,))}
+    lif = CONFIG["lifers"]
+    in_area = {}
+    for area, regs in (("aba", lif["aba"]), ("europe", lif["europe"])):
+        ok = {r[0] for r in con.execute(
+            f"SELECT DISTINCT species_code FROM region_species WHERE region IN ({','.join('?' * len(regs))})", regs)}
+        ok -= {r[0] for r in con.execute("SELECT species_code FROM lifer_override WHERE area = ?", (area,))}
+        in_area[area] = ok
+    notable_sp = {r[0] for r in con.execute(f"""
+        SELECT DISTINCT COALESCE(CASE WHEN t.category = 'species' THEN t.species_code END, t.report_as)
+        FROM notable n JOIN taxonomy t ON t.species_code = n.species_code
+        WHERE substr(n.obs_dt,1,10) BETWEEN '{ev['window_start']}' AND '{ev['window_end']}'""")}
+    # notable flags on attendee checklists: [checklist, species]
+    notable = sorted({(sub_idx[r[0]], sp_idx[r[1]]) for r in con.execute("""
+        SELECT n.sub_id, COALESCE(CASE WHEN t.category = 'species' THEN t.species_code END, t.report_as)
+        FROM notable n JOIN taxonomy t ON t.species_code = n.species_code""")
+        if r[0] in sub_idx and r[1] in sp_idx})
+    stickers = {}
+    with open(REF_DIR / "bird_stickers.csv", newline="") as f:
+        for r in csv.DictReader(f):
+            stickers[r["species_code"]] = (r["file"], r["page"])
+    specd = {s["species_code"]: s for s in spec}
+    species = []
+    for c in codes:
+        t = tax[c]
+        hy = sp_days.get((c, "MX-YUC"), 0) / base_days["MX-YUC"] if base_days.get("MX-YUC") else None
+        hp = sp_pen.get(c, 0) / pen_days if pen_days else None
+        s = {"c": c, "en": t["com_name"], "sci": t["sci_name"], "fam": t["family_com_name"],
+             "famSci": t["family_sci_name"], "ord": t["order_name"],
+             "hp": None if hp is None else round(hp, 3), "hy": None if hy is None else round(hy, 3)}
+        if c in specd:
+            s["st"] = specd[c]["status"]
+            if specd[c]["not_counted"]:
+                s["nc"] = specd[c]["not_counted"]
+        if c not in in_area["aba"]:
+            s["aba"] = 1
+        if c not in in_area["europe"]:
+            s["eu"] = 1
+        if c in notable_sp:
+            s["nb"] = 1
+        if c in validated:
+            s["val"] = 1
+        if c in stickers:
+            s["img"], s["page"] = stickers[c]
+        species.append(s)
 
-    specialties = rows(con, """
-        SELECT sp.species_code, t.com_name, t.sci_name, sp.status, sp.not_counted,
-               COALESCE(s.n_checklists, 0) AS n_checklists, COALESCE(s.n_observers, 0) AS n_observers,
-               COALESCE(s.n_attendees, 0) AS n_attendees, s.first_dt, s.first_observer
-        FROM specialty sp JOIN taxonomy t USING(species_code)
-        LEFT JOIN d_species s USING(species_code)
-        ORDER BY CASE sp.status WHEN 'endemic' THEN 0 WHEN 'cozumel' THEN 1 ELSE 2 END, t.taxon_order""")
+    # ---- phylogeny (clootl / AvesData), pruned to these species ----------------------
+    tree = None
+    tree_path = REF_DIR / "peninsula_tree.nwk"
+    if tree_path.exists():
+        root = _parse_newick(tree_path.read_text().strip().rstrip(";"))
+        tips = {TREE_ALIAS.get(c, c) for c in codes}
+        pruned = _prune(root, tips)
+        if pruned:
+            back = {}
+            for c in codes:
+                back.setdefault(TREE_ALIAS.get(c, c), []).append(c)
 
-    families = rows(con, """
-        SELECT family_com_name AS family, family_sci_name AS sci, COUNT(*) AS n_species,
-               SUM(n_checklists) AS n_records, MIN(taxon_order) AS ord
-        FROM d_species GROUP BY 1, 2 ORDER BY n_species DESC""")
+            def rename(n):
+                if not n[2]:
+                    names = back.get(n[0], [n[0]])
+                    if len(names) == 1:
+                        n[0] = names[0]
+                    else:  # a split newer than the tree: sister tips, same root-to-tip length
+                        n[:] = ["", round(n[1] * 0.2, 3), [[c, round(n[1] * 0.8, 3), []] for c in names]]
+                for k in n[2]:
+                    rename(k)
+            rename(pruned)
+            tree = _newick(pruned) + ";"
+            n_tips = len(re.findall(r"[(,]([^(),:]+):", tree))
+            log.info("tree: %d of %d species", n_tips, len(codes))
 
-    # Species accumulation curve through the window (by checklist start)
-    acc, seen = [], set()
-    for r in con.execute("""SELECT c.obs_dt, d.species_code FROM d_obs d JOIN d_checklist c USING(sub_id)
-                            ORDER BY c.obs_date, c.obs_time IS NULL, c.obs_dt"""):
-        if r[1] not in seen:
-            seen.add(r[1])
-            acc.append([r[0], len(seen)])
-
-    # ---- hotspots / locations ------------------------------------------------------------
-    hotspots = rows(con, """
-        SELECT c.loc_id, c.loc_name AS name, c.lat, c.lng, c.is_hotspot, c.subnational1,
-               COUNT(DISTINCT c.sub_id) AS n_checklists,
-               COUNT(DISTINCT c.user_display_name) AS n_observers,
-               COUNT(DISTINCT d.species_code) AS n_species,
-               ROUND(MIN(c.dist_venue_km), 2) AS venue_km
-        FROM d_checklist c LEFT JOIN d_obs d USING(sub_id)
-        GROUP BY c.loc_id ORDER BY n_checklists DESC LIMIT 60""")
-
-    # Notable rows can carry subspecies codes: species_code is the rolled-up species.
-    notable = rows(con, f"""
-        SELECT COALESCE(CASE WHEN t.category = 'species' THEN t.species_code END, t.report_as,
-                        n.species_code) AS species_code,
-               n.species_code AS taxon_code, n.com_name, n.sci_name, n.loc_name, n.lat, n.lng,
-               n.obs_dt, n.how_many, n.obs_valid, n.obs_reviewed, n.has_media,
-               n.user_display_name, n.sub_id, n.subnational1
-        FROM notable n LEFT JOIN taxonomy t ON t.species_code = n.species_code
-        WHERE substr(n.obs_dt,1,10) BETWEEN '{ev['window_start']}' AND '{ev['window_end']}'
-        GROUP BY n.sub_id, n.species_code ORDER BY n.obs_dt DESC""")
-
-    # ---- records & fun facts ----------------------------------------------------------
-    def best(sql):
-        r = con.execute(sql).fetchone()
-        return dict(r) if r else None
-
-    base_cols = ("sub_id, user_display_name AS name, obs_date, obs_time, loc_name, n_spp, "
-                 "duration_hrs, effort_distance_km, num_observers")
-    # Records only count proper outings: complete stationary/traveling/area checklists,
-    # so a forgotten-to-stop 21 h list with one species can't win.
-    ok = "all_obs_reported = 1 AND protocol_id IN ('P21', 'P22', 'P23') AND n_spp >= 1"
-    records = {
-        "biggest_list": best(f"SELECT {base_cols} FROM d_checklist WHERE {ok} ORDER BY n_spp DESC, duration_hrs LIMIT 1"),
-        # at least 2 species an hour: an all-day list left running in town is not a marathon
-        "longest": best(f"""SELECT {base_cols} FROM d_checklist WHERE {ok} AND n_spp >= 10
-                            AND duration_hrs <= 24 AND n_spp >= 2 * duration_hrs
-                            ORDER BY duration_hrs DESC, n_spp DESC LIMIT 1"""),
-        "farthest": best(f"""SELECT {base_cols} FROM d_checklist WHERE {ok} AND n_spp >= 10
-                             AND protocol_id = 'P22' ORDER BY effort_distance_km DESC LIMIT 1"""),
-        "dawn": best(f"""SELECT {base_cols} FROM d_checklist WHERE {ok} AND n_spp >= 5
-                         AND obs_time >= '04:00' AND (nocturnal = 0 OR duration_hrs >= 1)
-                         ORDER BY obs_time, n_spp DESC LIMIT 1"""),
-        # eBird marks any pre-dawn start "nocturnal", so that flag can't exclude dawn outings.
-        # Night owl: the latest start between 19:00 and 02:00 (after midnight counts as later).
-        "owl": best(f"""SELECT {base_cols} FROM d_checklist
-                        WHERE (obs_time >= '19:00' OR obs_time < '02:00') AND n_spp >= 1
-                          AND all_obs_reported = 1
-                        ORDER BY (obs_time < '02:00') DESC, obs_time DESC LIMIT 1"""),
-        "efficient": best(f"""SELECT {base_cols}, ROUND(n_spp / duration_hrs, 1) AS rate
-                              FROM d_checklist WHERE {ok} AND duration_hrs >= 1
-                              ORDER BY n_spp / duration_hrs DESC LIMIT 1"""),
-        # one 98-observer list nobody shared is a typo: cap at a plausible group size
-        "party": best(f"""SELECT {base_cols} FROM d_checklist WHERE n_spp >= 1 AND num_observers <= 30
-                          ORDER BY num_observers DESC, event_size DESC LIMIT 1"""),
-        "venue_list": best(f"""SELECT {base_cols}, ROUND(dist_venue_km, 2) AS venue_km FROM d_checklist
-                               WHERE dist_venue_km <= {venue['near_km']} AND n_spp >= 1
-                               ORDER BY n_spp DESC LIMIT 1"""),
-        "flock": best("""SELECT c.sub_id, c.user_display_name AS name, c.obs_date, c.loc_name,
-                                d.how_many, t.com_name
-                         FROM d_obs d JOIN d_checklist c USING(sub_id)
-                         JOIN taxonomy t ON t.species_code = d.species_code
-                         WHERE d.how_many IS NOT NULL ORDER BY d.how_many DESC LIMIT 1"""),
-    }
-    # Shared lists: name everyone who shared the record outing.
-    for r in records.values():
-        if r and r.get("sub_id"):
-            r["with"] = [x[0] for x in con.execute(f"""
-                SELECT user_display_name FROM d_checklist WHERE event_key =
-                  (SELECT event_key FROM d_checklist WHERE sub_id = ?)
-                AND user_display_name NOT IN (?, '{ANONYMOUS}') ORDER BY 1""", (r["sub_id"], r["name"]))]
-    logo_code = one(con, "SELECT species_code FROM taxonomy WHERE sci_name = ?",
-                    (ev["logo_species_sci"],))
-    logo = one(con, """SELECT species_code, com_name, sci_name, n_checklists, n_observers,
-                              n_attendees, total_count, first_dt, first_observer
-                       FROM d_species WHERE species_code = ?""", (logo_code,))
-    if logo is None and logo_code:
-        logo = {"species_code": logo_code, "n_checklists": 0}
-    logo_daily = rows(con, """SELECT c.obs_date AS date, COUNT(*) AS n FROM d_obs d
-                              JOIN d_checklist c USING(sub_id) WHERE d.species_code = ?
-                              GROUP BY 1 ORDER BY 1""", (logo_code,))
-
-    session = dict(con.execute(f"""
-        SELECT COUNT(*) AS checklists, COALESCE(ROUND(SUM(c.session_min)/60.0, 1), 0) AS hours,
-               COUNT(DISTINCT c.user_display_name) AS birders
-        FROM d_checklist c JOIN d_observer o ON o.name = c.user_display_name
-        WHERE o.role = 'attendee' AND c.session_min >= 15""").fetchone())
-    session["attendee_checklists_congress"] = one(con, f"""
-        SELECT COUNT(*) FROM d_checklist c JOIN d_observer o ON o.name = c.user_display_name
-        WHERE o.role = 'attendee' AND c.obs_date BETWEEN '{cs}' AND '{ce}'""")
-    session["venue_checklists"] = one(con, f"""SELECT COUNT(*) FROM d_checklist
-        WHERE dist_venue_km <= {venue['near_km']}""")
-
-    platforms = rows(con, """SELECT COALESCE(submission_method,'unknown') AS method, COUNT(*) AS n
-                             FROM d_checklist GROUP BY 1 ORDER BY 2 DESC""")
-    protocols = rows(con, """SELECT COALESCE(protocol_id,'?') AS protocol, COUNT(*) AS n
-                             FROM d_checklist GROUP BY 1 ORDER BY 2 DESC""")
-    party = rows(con, """SELECT MIN(COALESCE(num_observers,1), 10) AS size, COUNT(*) AS n
-                         FROM d_checklist GROUP BY 1 ORDER BY 1""")
-    durations = rows(con, """SELECT CASE WHEN duration_hrs IS NULL THEN -1
-                                    ELSE MIN(CAST(duration_hrs * 4 AS INTEGER), 24) END AS q,
-                                    COUNT(*) AS n FROM d_checklist GROUP BY 1 ORDER BY 1""")
-    states = rows(con, """SELECT subnational1 AS state, COUNT(*) AS checklists,
-                                 COUNT(DISTINCT user_display_name) AS observers
-                          FROM d_checklist GROUP BY 1 ORDER BY 2 DESC""")
-    arrivals = rows(con, """SELECT first_date, last_date FROM d_observer WHERE role = 'attendee'""")
-
-    lifers = {
-        "not_in_aba": sum(1 for s in species if s["not_in_aba"]),
-        "not_in_europe": sum(1 for s in species if s["not_in_europe"]),
-        "neither": sum(1 for s in species if s["not_in_aba"] and s["not_in_europe"]),
-        # without the baseline download every species would look unusual
-        "unusual": sum(1 for s in species if s["season"] == "new") if has_base else None,
-    }
-
-    star = rows(con, """SELECT species_code, com_name, sci_name, n_photo, n_audio, n_video,
-                               n_media_checklists, n_checklists, specialty
-                        FROM d_species WHERE n_photo + n_audio + n_video > 0
-                        ORDER BY n_photo + n_audio + n_video DESC LIMIT 15""")
-    breeding = rows(con, """SELECT d.breeding_code AS code, COUNT(*) AS n FROM d_obs d
-                            JOIN d_checklist c USING(sub_id) WHERE d.breeding_code IS NOT NULL
-                            AND d.breeding_code <> 'FO' GROUP BY 1 ORDER BY 2 DESC""")
-    exotic = rows(con, """SELECT o.exotic AS cat, t.com_name, COUNT(*) AS n FROM observation o
-                          JOIN d_checklist c USING(sub_id) JOIN taxonomy t ON t.species_code = o.species_code
-                          WHERE o.exotic IS NOT NULL GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 10""")
-    groups = dict(con.execute("""SELECT COUNT(*) AS events, COALESCE(SUM(CASE WHEN event_size > 1 THEN 1 ELSE 0 END), 0) AS shared,
-                                        COALESCE(MAX(event_size), 0) AS biggest FROM (SELECT event_key, MAX(event_size) AS event_size
-                                        FROM d_checklist GROUP BY event_key)""").fetchone())
-    kpi = _kpis(con)
-    kpi_congress = _kpis(con, f"c.obs_date BETWEEN '{cs}' AND '{ce}'")
-    kpi_attendee = _kpis(con, "c.user_display_name IN (SELECT name FROM d_observer WHERE role='attendee')")
-    # Species eBird hides (sensitive) or that are possibly extinct are shown but not scored.
-    kpi["specialties_found"] = sum(1 for s in specialties if s["n_checklists"] and not s["not_counted"])
-    kpi["specialties_total"] = sum(1 for s in specialties if not s["not_counted"])
-    kpi["notable_species"] = sum(1 for s in species if s["rare"])
-    # how each attendee was identified: programme match, hand review, or activity only
-    kpi["attendee_source"] = dict(con.execute(
-        "SELECT attendee_source, COUNT(*) FROM d_observer WHERE role = 'attendee' GROUP BY 1").fetchall())
-
+    # ---- meta ------------------------------------------------------------------------
+    src = dict(con.execute("""SELECT attendee_source, COUNT(*) FROM d_observer
+                              WHERE role = 'attendee' GROUP BY 1""").fetchall())
+    social = ("Icebreaker", "Banquet", "Round tables", "IOU members meeting", "Workshops", "Poster")
     meta = {
-        "event": ev, "venue": venue, "schedule": CONFIG["schedule"], "states": STATES,
-        "host": host, "baseline_years": years,
+        "event": {k: ev[k] for k in ("name", "short", "city", "congress_start", "congress_end",
+                                     "window_start", "window_end", "timezone")},
+        "venue": venue, "host": host, "host_name": "Mérida", "states": STATES,
+        "region_names": {r["code"]: r["name"] for r in rows(con, "SELECT code, name FROM region")},
+        "sessions": {d["date"]: [[b["start"], b["end"], b["label"]] for b in d["blocks"]
+                                 if not b["label"].startswith(social)] for d in CONFIG["schedule"]},
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "fetched_at": one(con, "SELECT value FROM meta WHERE key='fetched_at'"),
         "today": today.isoformat(), "last_day": last_day.isoformat(),
-        "region_names": {r["code"]: r["name"] for r in rows(con, "SELECT code, name FROM region")},
-        "coverage": _coverage(con, stats),
-        # data-completeness flags: the site hides what a missing step would distort
-        "has_history": one(con, "SELECT value FROM meta WHERE key='has_history'") == "1",
-        "has_baseline": has_base,
+        "base_years": CONFIG["baseline"]["years"], "base_days": {"MX-YUC": base_days.get("MX-YUC"), "peninsula": pen_days},
+        "attendees": {"programme": src.get("programme", 0), "review": src.get("review", 0),
+                      "activity": src.get("activity", 0),
+                      "participants": sum(1 for _ in open(REF_DIR / "ioc_participants.csv")) - 1,
+                      "anonymous_lists": sum(1 for o in cl["obs"] if o == 0)},
+        "has_baseline": pen_days > 0,
         "lifer_lists_complete": one(con, "SELECT value FROM meta WHERE key='lifer_lists_complete'") == "1",
     }
-
-    out = {
-        "meta": meta, "kpi": kpi, "kpi_congress": kpi_congress, "kpi_attendee": kpi_attendee,
-        "daily": daily, "by_year": by_year, "hourly": hourly, "species": species,
-        "specialties": specialties, "families": families, "accumulation": acc,
-        "hotspots": hotspots, "notable": notable, "records": records, "logo": logo,
-        "logo_daily": logo_daily, "session": session, "platforms": platforms,
-        "protocols": protocols, "party": party, "durations": durations, "states": states,
-        "arrivals": arrivals, "lifers": lifers, "observers": observers,
-        "star": star, "breeding": breeding, "exotic": exotic, "groups": groups,
-    }
-    _dump(SITE_DATA / "dashboard.json", out)
-    _dump(SITE_DATA / "checklists.json", checklists)
-    log.info("exported %d checklists, %d observers, %d species", len(cl), len(observers),
-             len(species))
-
-
-def _coverage(con, stats):
-    """Our checklist count vs eBird's official contributor count, per state and day."""
-    out = []
-    for r in rows(con, """SELECT c.obs_date AS date, c.subnational1 AS region,
-                                 COUNT(DISTINCT c.user_display_name) AS ours
-                          FROM d_checklist c GROUP BY 1, 2"""):
-        s = stats.get(r["region"], {}).get(r["date"])
-        if s:
-            out.append({**r, "ebird_contributors": s["num_contributors"]})
-    return out
-
-
-def _dump(path, obj):
-    path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":"), default=str))
-    log.info("wrote %s (%.0f kB)", path.name, path.stat().st_size / 1024)
+    # outline of the host municipality for the map (OSM, simplified; see data/reference)
+    host_shape = None
+    shape_path = REF_DIR / "merida_municipality.geojson"
+    if shape_path.exists():
+        host_shape = json.loads(shape_path.read_text())["features"][0]["geometry"]
+    out = {"meta": meta, "days": days, "observers": observers, "locs": locs, "counties": counties,
+           "protocols": protos, "methods": methods, "cl": cl, "obs": obs, "media": media,
+           "notable": notable, "species": species, "tree": tree, "host_shape": host_shape}
+    path = SITE_DATA / "data.json"
+    path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    for old in ("dashboard.json", "checklists.json"):
+        (SITE_DATA / old).unlink(missing_ok=True)
+    log.info("wrote %s (%.0f kB): %d checklists, %d observations, %d observers, %d species",
+             path.name, path.stat().st_size / 1024, len(cl["sub"]), len(obs["sp"]),
+             len(observers) - 1, len(species))

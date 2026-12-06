@@ -279,6 +279,22 @@ def build() -> None:
     LEFT JOIN pm USING(name) LEFT JOIN attendee_review r ON r.ebird_name = w.name
     """)
 
+    # ---- the attendee data set ----------------------------------------------------
+    # 1: an attendee's own checklist. 2: an "Anonymous eBirder" list that belongs to the
+    # congress: a shared copy of an attendee's outing, or birding by the venue during it.
+    con.execute("ALTER TABLE d_checklist ADD COLUMN attendee_list INTEGER")
+    con.execute(f"""
+    UPDATE d_checklist SET attendee_list = CASE
+      WHEN user_display_name IN (SELECT name FROM d_observer WHERE role = 'attendee') THEN 1
+      WHEN user_display_name = '{ANONYMOUS}' AND (
+           event_key IN (SELECT x.event_key FROM d_checklist x JOIN d_observer o
+                         ON o.name = x.user_display_name AND o.role = 'attendee')
+           OR (is_congress AND dist_venue_km <= {v['near_km']})) THEN 2
+      ELSE 0 END""")
+    n_anon = con.execute("SELECT COUNT(*) FROM d_checklist WHERE attendee_list = 2").fetchone()[0]
+    log.info("attendee data set: %d checklists, %d of them anonymous lists linked to attendees",
+             con.execute("SELECT COUNT(*) FROM d_checklist WHERE attendee_list > 0").fetchone()[0], n_anon)
+
     # ---- species ------------------------------------------------------------------
     lif = CONFIG["lifers"]
     aba = ",".join(f"'{r}'" for r in lif["aba"])

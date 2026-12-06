@@ -91,8 +91,9 @@ def match(ebird_names, participants) -> dict[str, list[tuple[str, str]]]:
                         break
                 if hits:
                     break
-        if not hits:                                       # initials
-            hits = {n for n, e in toks.items() if _initials_ok(e, t)}
+        # initials are checked even after a looser hit: "Daniel Alexander C. M." must not
+        # lose to "Alexander Martínez" (second-given-name rule) when the latter is rejected
+        hits = set(hits) | {n for n, e in toks.items() if _initials_ok(e, t)}
         for h in hits:
             out[h].add((name, role))
     return {k: sorted(v) for k, v in out.items()}

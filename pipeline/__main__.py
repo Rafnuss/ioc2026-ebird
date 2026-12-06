@@ -3,6 +3,7 @@
     python -m pipeline all           # fetch + build + export (what CI runs)
     python -m pipeline fetch         # all fetch steps
     python -m pipeline feed checklists build export
+    python -m pipeline stickers      # one-off: refresh data/reference/bird_stickers.csv
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ def main() -> None:
     p = argparse.ArgumentParser(prog="python -m pipeline", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("steps", nargs="*", default=["all"],
-                   help=f"any of: all, fetch, {', '.join(ALL_STEPS)}")
+                   help=f"any of: all, fetch, {', '.join(ALL_STEPS)}, stickers")
     p.add_argument("--shallow", action="store_true",
                    help="do not split capped municipalities by location (faster)")
     p.add_argument("-v", "--verbose", action="store_true")
@@ -48,6 +49,9 @@ def main() -> None:
             build.build()
         elif s == "export":
             export.export()
+        elif s == "stickers":
+            from .stickers import stickers
+            stickers()
         else:
             p.error(f"unknown step {s}")
         logging.getLogger("pipeline").info("step %s done in %.0fs", s, time.time() - t)

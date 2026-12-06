@@ -24,6 +24,12 @@ class TestMatch(unittest.TestCase):
                      "Daniel Alexander C. M. (Alex Pyrocephalus)"]:
             self.assertIn(name, self.m, name)
 
+    def test_initials_win_over_a_looser_hit(self):
+        # "Alexander Martínez" matches by second given name; the initials match must still count
+        m = match(["Daniel Alexander C. M. (Alex Pyrocephalus)", "Alexander Martínez"],
+                  [("Daniel Alexander Carrillo-Martinez", "presenter")])
+        self.assertIn("Daniel Alexander C. M. (Alex Pyrocephalus)", m)
+
     def test_no_false_match(self):
         self.assertNotIn("Jose Antonio Requejo", self.m)   # first names alone are not enough
         self.assertNotIn("Mike Smith", self.m)

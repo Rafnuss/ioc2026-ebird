@@ -1,23 +1,11 @@
-// Small helpers shared by the dashboard modules.
-
-export const ROLES = ["attendee", "visitor", "regular"];
-export const ROLE_LABEL = {
-  attendee: "IOC attendees",
-  visitor: "Other visitors",
-  regular: "Regular local birders",
-};
-export const ROLE_SHORT = { attendee: "Attendees", visitor: "Visitors", regular: "Regulars" };
-// one person (badges, tooltips on a single dot)
-export const ROLE_ONE = { attendee: "IOC attendee", visitor: "Other visitor", regular: "Regular local birder" };
+// Small helpers shared by every page.
+import { D } from "./store.js";
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 export function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-export function roleColor(role) {
-  return cssVar(`--role-${role}`);
 }
 
 const nf = new Intl.NumberFormat("en-US");
@@ -48,17 +36,31 @@ export const checklistUrl = (sub) => `https://ebird.org/checklist/${encodeURICom
 export const speciesUrl = (code) => `https://ebird.org/species/${encodeURIComponent(code ?? "")}`;
 export const profileUrl = (handle) => (handle ? `https://ebird.org/profile/${encodeURIComponent(handle)}` : null);
 
-export function observerLink(o) {
-  if (!o) return "–";
-  const url = profileUrl(o.profile_handle);
-  return url
-    ? `<a href="${url}" target="_blank" rel="noopener">${esc(o.name)}</a>`
-    : `<span class="nm">${esc(o.name)}</span>`;
+// Bird illustrations: huashu-bird-sticker on jsDelivr, raw GitHub as fallback.
+const CDN = "https://cdn.jsdelivr.net/gh/alchaincyf/huashu-bird-sticker@main/";
+const RAW = "https://raw.githubusercontent.com/alchaincyf/huashu-bird-sticker/main/";
+export function stickerImg(s, cls = "sticker") {
+  const sp = D.species[s];
+  if (!sp?.img) return `<div class="${cls} none" aria-hidden="true"></div>`;
+  return `<img class="${cls}" src="${CDN}${sp.img}" alt="${esc(sp.en)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${RAW}${sp.img}'">`;
+}
+export function stickerCredit(s) {
+  const sp = D.species[s];
+  if (!sp?.img) return "";
+  return `Illustration: <a href="${sp.page}" target="_blank" rel="noopener">Bird Album</a> / <a href="https://github.com/alchaincyf/huashu-bird-sticker" target="_blank" rel="noopener">huashu-bird-sticker</a>, CC BY 4.0 (AI-drawn)`;
 }
 
-export function roleDot(role) {
-  if (!ROLE_ONE[role]) return `<span class="role-dot" style="background:var(--ink-3)" role="img" aria-label="Anonymous" title="Anonymous"></span>`;
-  return `<span class="role-dot" style="background:var(--role-${role})" role="img" aria-label="${ROLE_ONE[role]}" title="${ROLE_ONE[role]}"></span>`;
+// A species name that opens its card on the Species page (any page, any chart label).
+export function spLink(s, text) {
+  const sp = D.species[s];
+  return `<a class="sp-link" href="#/species?sp=${encodeURIComponent(sp.c)}" data-sp="${sp.c}">${esc(text ?? sp.en)}</a>`;
+}
+export function observerLink(o) {
+  const ob = D.observers[o];
+  if (!ob) return "–";
+  if (o === 0) return `<span class="nm anon" title="Lists shared with attendees or made at the venue, by people who hide their name">Anonymous eBirder</span>`;
+  const url = profileUrl(ob.h);
+  return url ? `<a href="${url}" target="_blank" rel="noopener">${esc(ob.n)}</a>` : `<span class="nm">${esc(ob.n)}</span>`;
 }
 
 // Chip group behaving like radio buttons (single) or toggles (multi).
@@ -75,9 +77,19 @@ export function chipGroup(el, { multi = false, onChange }) {
     onChange($$(".chip[aria-pressed=true]", el).map((c) => c.dataset));
   });
 }
+// chips HTML from [[value, label], ...]
+export const chips = (key, items, cur) => items.map(([v, l]) => `<button class="chip" data-${key}="${v}" aria-pressed="${v === cur}">${l}</button>`).join("");
 
 export function legend(el, items) {
   el.innerHTML = items
-    .map((it) => `<span><i class="${it.kind || ""}" style="${it.kind === "band" ? "" : `background:${it.color}`}"></i>${esc(it.label)}</span>`)
+    .map(({ label, color, kind = "sq" }) => `<span><i class="${kind}" style="background:${color}"></i>${esc(label)}</span>`)
     .join("");
+}
+
+export function downloadCsv(name, header, rows) {
+  const q = (v) => (v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  const blob = new Blob([[header, ...rows].map((r) => r.map(q).join(",")).join("\n")], { type: "text/csv" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
