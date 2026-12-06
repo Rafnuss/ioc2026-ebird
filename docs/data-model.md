@@ -12,7 +12,7 @@ Everything lives in one SQLite file, `data/ioc2026.sqlite` (not committed, rebui
 | `location` | location seen in a checklist feed | `product/lists` (embedded `loc`) |
 | `hotspot` | eBird hotspot in the peninsula | `ref/hotspot/{state}` |
 | `region_species` | species ever recorded in a region (peninsula states, MX, US, CA, every European country) | `product/spplist/{region}` |
-| `specialty` | Yucatán Peninsula / Cozumel speciality (from `data/reference/yucatan_specialties.csv`) | matched on the taxonomy |
+| `specialty` | Yucatán Peninsula / Cozumel speciality (from `data/reference/yucatan_specialties.csv`; `sensitive = 1` for species eBird hides from the API, left out of the score) | matched on the taxonomy |
 | `feed` | checklist submission listed in the daily feed. `in_window = 1` for the congress window, `0` for the 12-month look-back | `product/lists/{region}/{y}/{m}/{d}` |
 | `checklist` | full checklist of the window, incl. eBird `group_id` of shared checklists and whether Merlin Sound ID ran (`merlin_sound`) | `product/checklist/view/{subId}` |
 | `observation` | taxon on a checklist, incl. photo / audio / video counts, breeding code, exotic category | idem |
@@ -52,9 +52,30 @@ footer of the site reports coverage against eBird's own daily contributor counts
 * **regular**: checklists in the peninsula in at least two different months of the year
   before the window (the last two weeks before the window are ignored, so a pre-congress
   trip or a single earlier holiday does not make someone a regular).
-* **attendee** (probable IOC attendee): not a regular, and at least one checklist in
-  Mérida municipality during the congress days.
+* **attendee** (probable IOC attendee): not a regular, and checklists in Mérida
+  municipality on at least two congress days, or at least one checklist within
+  `venue.near_km` of the venue during the congress.
+* **unknown**: "Anonymous eBirder", which is many people under one name. Kept on the
+  map (grey), left out of per-person figures and leaderboards.
 * **visitor**: everyone else.
+
+### Reference files (`data/reference/`)
+
+* `yucatan_specialties.csv`: the 21 specialities, their status and the eBird-sensitive flag.
+* `lifer_overrides.csv`: species that appear on eBird's US/Canada or European country lists
+  only because of escapes or domestic birds (Yucatan Jay in the US, Harris's Hawk in Spain).
+  They still count as lifers (`not_in_aba`, `not_in_europe`).
+
+### Counting rules
+
+* Kilometres: traveling checklists at a birding pace only (`effort_distance_km <= 10 * duration_hrs`).
+* Birds counted: once per outing (`event_key`), not once per copy of a shared checklist.
+* Rarity (`rare` in the export): flagged notable by eBird **and** reported on fewer than 20 % of
+  the same days in earlier years.
+* New for the season: not reported on these dates in any baseline year, and already in eBird's
+  validated 2026 records; otherwise "pending review".
+* Breeding codes leave out `FO` (flyover).
+* Records only use complete stationary/traveling/area checklists; see `export.py`.
 
 ## Site data (`pipeline/export.py`)
 

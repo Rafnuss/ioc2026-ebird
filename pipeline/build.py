@@ -11,14 +11,21 @@
 
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import logging
 import math
 
-from .config import CONFIG, CONGRESS_END, CONGRESS_START, WINDOW_START
+from .config import CONFIG, CONGRESS_END, CONGRESS_START, REF_DIR, WINDOW_START
 from .db import connect, set_meta
 
 log = logging.getLogger("build")
+
+# eBird shows hidden users under one name: many people, never one observer.
+ANONYMOUS = "Anonymous eBirder"
+# Distance that counts as birding: traveling protocol at a walking/birding pace (≤ 10 km/h).
+BIRDING_KM = ("CASE WHEN protocol_id = 'P22' AND effort_distance_km <= 10 * duration_hrs "
+              "THEN effort_distance_km ELSE 0 END")
 
 
 def haversine_km(lat1, lng1, lat2, lng2):
@@ -140,13 +147,18 @@ def build() -> None:
              COUNT(DISTINCT event_key) AS n_events,
              SUM(CASE WHEN event_size > 1 THEN 1 ELSE 0 END) AS n_shared,
              ROUND(SUM(COALESCE(duration_hrs, 0)), 2) AS hours,
-             ROUND(SUM(COALESCE(effort_distance_km, 0)), 2) AS km,
+             -- distance at a birding pace only (traveling, at most 10 km/h): no driving lists
+             ROUND(SUM({BIRDING_KM}), 2) AS km,
              COUNT(DISTINCT obs_date) AS n_days,
              MIN(obs_date) AS first_date, MAX(obs_date) AS last_date,
              MAX(n_spp) AS best_list,
              SUM(CASE WHEN obs_date BETWEEN '{cs}' AND '{ce}' AND subnational2 = '{host}'
                       THEN 1 ELSE 0 END) AS n_merida_congress,
+             COUNT(DISTINCT CASE WHEN obs_date BETWEEN '{cs}' AND '{ce}' AND subnational2 = '{host}'
+                      THEN obs_date END) AS n_merida_congress_days,
              SUM(CASE WHEN dist_venue_km <= {v['near_km']} THEN 1 ELSE 0 END) AS n_near_venue,
+             SUM(CASE WHEN dist_venue_km <= {v['near_km']} AND obs_date BETWEEN '{cs}' AND '{ce}'
+                      THEN 1 ELSE 0 END) AS n_near_venue_congress,
              SUM(session_min) AS session_min,
              SUM(n_photo) AS n_photo, SUM(n_audio) AS n_audio, SUM(n_video) AS n_video,
              SUM(n_photo + n_audio + n_video) AS n_media,
@@ -174,8 +186,11 @@ def build() -> None:
            t.user_id, t.profile_handle,
            -- regular: birded the peninsula in at least two different months of the year
            -- before (a single holiday or an early pre-congress trip is not enough)
-           CASE WHEN COALESCE(h.n_prior_months, 0) >= 2 THEN 'regular'
-                WHEN w.n_merida_congress > 0 THEN 'attendee'
+           -- attendee: in Mérida on at least two congress days, or birding near the venue
+           -- during the congress (one Mérida suburb stop on a tour is not enough)
+           CASE WHEN w.name = '{ANONYMOUS}' THEN 'unknown'
+                WHEN COALESCE(h.n_prior_months, 0) >= 2 THEN 'regular'
+                WHEN w.n_merida_congress_days >= 2 OR w.n_near_venue_congress > 0 THEN 'attendee'
                 ELSE 'visitor' END AS role
     FROM w LEFT JOIN s USING(name) LEFT JOIN h USING(name) LEFT JOIN t USING(name)
     """)
@@ -184,11 +199,16 @@ def build() -> None:
     lif = CONFIG["lifers"]
     aba = ",".join(f"'{r}'" for r in lif["aba"])
     eur = ",".join(f"'{r}'" for r in lif["europe"])
+    con.execute("DROP TABLE IF EXISTS lifer_override")
+    con.execute("CREATE TABLE lifer_override (species_code TEXT, area TEXT)")
+    with open(REF_DIR / "lifer_overrides.csv", newline="") as f:
+        con.executemany("INSERT INTO lifer_override VALUES (?, ?)",
+                        [(r["species_code"], r["area"]) for r in csv.DictReader(f)])
     con.execute("DROP TABLE IF EXISTS d_species")
     con.execute(f"""
     CREATE TABLE d_species AS
     WITH x AS (
-      SELECT d.species_code, c.sub_id, c.user_display_name, c.all_obs_reported, c.obs_dt,
+      SELECT d.species_code, c.sub_id, c.event_key, c.user_display_name, c.all_obs_reported, c.obs_dt,
              c.obs_date, d.how_many, o.role, c.subnational2, c.subnational1,
              d.n_photo, d.n_audio, d.n_video, d.breeding_code
       FROM d_obs d JOIN d_checklist c ON c.sub_id = d.sub_id
@@ -197,6 +217,7 @@ def build() -> None:
     SELECT x.species_code, t.com_name, t.sci_name, t.family_com_name, t.family_sci_name,
            t.order_name, t.taxon_order,
            COUNT(DISTINCT x.sub_id) AS n_checklists,
+           COUNT(DISTINCT x.event_key) AS n_events,
            COUNT(DISTINCT CASE WHEN x.all_obs_reported = 1 THEN x.sub_id END) AS n_complete,
            COUNT(DISTINCT x.user_display_name) AS n_observers,
            COUNT(DISTINCT CASE WHEN x.role = 'attendee' THEN x.user_display_name END) AS n_attendees,
@@ -204,15 +225,21 @@ def build() -> None:
            SUM(COALESCE(x.how_many, 0)) AS total_count,
            SUM(x.n_photo) AS n_photo, SUM(x.n_audio) AS n_audio, SUM(x.n_video) AS n_video,
            COUNT(DISTINCT CASE WHEN x.n_photo + x.n_audio + x.n_video > 0 THEN x.sub_id END) AS n_media_checklists,
-           COUNT(DISTINCT CASE WHEN x.breeding_code IS NOT NULL THEN x.sub_id END) AS n_breeding,
+           -- FO (flyover) lives in eBird's breeding-code field but says nothing about breeding
+           COUNT(DISTINCT CASE WHEN x.breeding_code IS NOT NULL AND x.breeding_code <> 'FO'
+                               THEN x.sub_id END) AS n_breeding,
            COUNT(DISTINCT x.obs_date) AS n_days,
            COUNT(DISTINCT CASE WHEN x.subnational2 = '{host}' THEN x.sub_id END) AS n_merida,
            GROUP_CONCAT(DISTINCT x.subnational1) AS states,
            sp.status AS specialty,
-           (SELECT COUNT(*) FROM region_species r WHERE r.species_code = x.species_code
-              AND r.region IN ({aba})) = 0 AS not_in_aba,
-           (SELECT COUNT(*) FROM region_species r WHERE r.species_code = x.species_code
-              AND r.region IN ({eur})) = 0 AS not_in_europe,
+           -- eBird country lists include escapes (Yucatan Jay in the US, Harris's Hawk in Spain):
+           -- data/reference/lifer_overrides.csv says which ones don't count
+           ((SELECT COUNT(*) FROM region_species r WHERE r.species_code = x.species_code
+              AND r.region IN ({aba})) = 0
+            OR x.species_code IN (SELECT species_code FROM lifer_override WHERE area = 'aba')) AS not_in_aba,
+           ((SELECT COUNT(*) FROM region_species r WHERE r.species_code = x.species_code
+              AND r.region IN ({eur})) = 0
+            OR x.species_code IN (SELECT species_code FROM lifer_override WHERE area = 'europe')) AS not_in_europe,
            -- notable rows can carry subspecies codes: roll them up like d_obs
            EXISTS (SELECT 1 FROM notable n JOIN taxonomy tn ON tn.species_code = n.species_code
               WHERE COALESCE(CASE WHEN tn.category = 'species' THEN tn.species_code END, tn.report_as) = x.species_code

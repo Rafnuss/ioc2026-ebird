@@ -10,7 +10,17 @@ const METHODS = { ebird_ios: "eBird app (iOS)", ebird_android: "eBird app (Andro
 
 let D, CL, mapApi;
 const charts = []; // functions that redraw a chart (theme change / resize)
-const chart = (fn) => { charts.push(fn); fn(); };
+// One chart that throws (missing key in a stale JSON...) must not abort its whole section.
+const chart = (fn) => {
+  const safe = () => { try { fn(); } catch (e) { console.error("chart failed", e); } };
+  charts.push(safe);
+  safe();
+};
+// Organisation accounts (tour companies) share their clients' lists: keep them off leaderboards.
+const ORG = /\b(tours?|birding|birdwatching|excursions?|adventures?|expeditions?|safaris?|travel)\b/i;
+const ranked = (o) => o.role !== "unknown" && !ORG.test(o.name);
+// Names typed without accents or with single spaces still match.
+const norm = (x) => String(x || "").normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/\s+/g, " ").trim().toLowerCase();
 
 async function main() {
   try {
@@ -58,15 +68,15 @@ function renderHero() {
   $("#effect").innerHTML = `
     <div class="kicker">The IOC effect</div>
     <div class="big num">×${ratio ? fmt1(ratio) : "–"}<small>checklists</small></div>
-    <p>Mérida municipality logged <strong>${fmt(now)} checklists</strong> on congress days${partial ? " so far" : ""}, against <strong>${fmt(baseMean)}</strong> on average for the same days in ${years[0]}–${years[years.length - 1]} (eBird region statistics).</p>`;
+    <p>Mérida municipality logged <strong>${fmt(now)} complete checklists</strong> on congress days${partial ? " so far" : ""}, against <strong>${fmt(baseMean)}</strong> on average for the same days in ${years[0]}–${years[years.length - 1]} (eBird region statistics, which count complete checklists only).</p>`;
 
   const tiles = [
     ["Checklists", fmt(k.checklists), `${fmt(k.complete)} complete`],
     ["Birders", fmt(k.observers), `${fmt(k.observers_attendee)} probable attendees`],
     ["Species", fmt(k.species), `in ${fmt(k.families)} families`],
-    ["Hours in the field", fmt(k.hours), `${fmt1(k.hours / 24)} days non-stop`],
-    ["Kilometres covered", fmt(k.km), "on traveling checklists (foot, boat or car)"],
-    ["Birds counted", fmt(k.birds), "individuals with a number"],
+    ["Hours in the field", fmt(k.hours), `person-hours: ${fmt1(k.hours / 24)} days non-stop`],
+    ["Kilometres walked", fmt(k.km), "person-km on traveling lists at a birding pace (≤ 10 km/h)"],
+    ["Birds counted", fmt(k.birds), "individuals with a number, once per outing"],
     ["Specialities", `${k.specialties_found}/${k.specialties_total}`, "Yucatán endemics found"],
   ];
   $("#kpis").innerHTML = tiles.map(([l, v, n]) => `<div class="kpi"><div class="label">${l}</div><div class="value num">${v}</div><div class="note">${n}</div></div>`).join("");
@@ -129,19 +139,21 @@ function renderWhen() {
   const ty = D.by_year[String(parseDate(m.event.window_start).getUTCFullYear())];
   const past = Object.entries(D.by_year).filter(([y]) => y !== String(parseDate(m.event.window_start).getUTCFullYear())).map(([, v]) => v.total);
   if (ty && past.length) {
-    $("#acc-sub").textContent = `${ty.total} species in the peninsula from ${dayLabel(m.event.window_start, false)} to ${dayLabel(m.last_day, false)}; earlier years: ${Math.min(...past)}–${Math.max(...past)} (eBird historic observations).`;
+    $("#acc-sub").textContent = `${ty.total} species in the peninsula from ${dayLabel(m.event.window_start, false)} to ${dayLabel(m.last_day, false)}; earlier years: ${Math.min(...past)}–${Math.max(...past)} (validated eBird records; recent sightings still under review are not in yet).`;
   }
 }
 
 // --------------------------------------------------------------- species -----
 function renderSpecies() {
   const sp = D.species;
-  const unusual = sp.filter((s) => s.base_freq === 0);
+  const isNew = sp.filter((s) => s.season === "new").length;
+  const pending = sp.filter((s) => s.season === "pending").length;
+  const yrs = `${D.meta.baseline_years[0]}–${D.meta.baseline_years.at(-1)}`;
   const tiles = [
     [fmt(D.kpi.species), "species reported", `${fmt(D.kpi.families)} families`],
-    [fmt(D.kpi.notable_species), "species flagged rare", "by eBird's regional filters"],
-    [D.meta.has_baseline === false ? "–" : fmt(unusual.length), "species new for the season", `not reported on these dates in ${D.meta.baseline_years[0]}–${D.meta.baseline_years.at(-1)}`],
-    [fmt(sp.filter((s) => s.n_checklists === 1).length), "one-checklist wonders", "reported on a single checklist"],
+    [fmt(D.kpi.notable_species), "rarities", "flagged by eBird and reported on fewer than 1 in 5 of these days in earlier years"],
+    [D.meta.has_baseline === false ? "–" : fmt(isNew), "species new for the season", `validated records not reported on these dates in ${yrs}${pending ? `; ${pending} more under review` : ""}`],
+    [fmt(sp.filter((s) => (s.n_events ?? s.n_checklists) === 1).length), "one-outing wonders", "reported on a single outing (shared copies count once)"],
   ];
   $("#species-tiles").innerHTML = tiles.map(([v, l, n]) => `<div class="card stat"><span class="value num">${v}</span><span class="label">${l}</span><span class="foot" style="margin:0">${n}</span></div>`).join("");
 
@@ -185,7 +197,7 @@ function renderSpecies() {
   const kinds = [["n_photo", "Photos", "--media-photo"], ["n_audio", "Sound recordings", "--media-audio"], ["n_video", "Videos", "--media-video"]];
   chart(() => {
     legend($("#star-legend"), kinds.map(([, l, c]) => ({ label: l, color: cssVar(c) })));
-    C.stackedRank($("#chart-star"), D.star, { label: (d) => d.com_name, kinds });
+    C.stackedRank($("#chart-star"), D.star || [], { label: (d) => d.com_name, kinds });
   });
   const k = D.kpi;
   $("#media-tiles").innerHTML = [
@@ -196,7 +208,8 @@ function renderSpecies() {
 
   const fam = D.families.slice(0, 20);
   chart(() => C.rankBars($("#chart-fam"), fam, {
-    label: (d) => d.family, value: (d) => d.n_species, marginLeft: 190,
+    label: (d) => (innerWidth < 520 && d.family.length > 24 ? `${d.family.slice(0, 23)}…` : d.family),
+    value: (d) => d.n_species, marginLeft: innerWidth < 520 ? 150 : 190,
     title: (d) => `${d.family} (${d.sci})\n${d.n_species} species, ${fmt(d.n_records)} records`,
   }));
 }
@@ -205,14 +218,14 @@ function renderSpecies() {
 function renderEndemics() {
   const nAtt = D.kpi.observers_attendee || 1;
   const sp = D.specialties;
-  $("#spec-score").textContent = `${sp.filter((s) => s.n_checklists).length} / ${sp.length}`;
+  $("#spec-score").textContent = `${sp.filter((s) => s.n_checklists).length} / ${D.kpi.specialties_total ?? sp.length}`;
   const status = { endemic: "Peninsula endemic", "near-endemic": "Near-endemic", cozumel: "Cozumel endemic" };
   $("#spec-grid").innerHTML = sp.map((s) => `
-    <div class="spec ${s.n_checklists ? "" : "miss"}">
+    <div class="spec ${s.n_checklists ? "" : "miss"}${s.sensitive ? " hidden" : ""}">
       <span class="badge ${s.status === "cozumel" ? "cozumel" : s.status === "endemic" ? "endemic" : ""}">${status[s.status] || s.status}</span>
       <a class="nm" href="${speciesUrl(s.species_code)}" target="_blank" rel="noopener" style="color:var(--ink)">${esc(s.com_name)}</a>
       <span class="sci">${esc(s.sci_name)}</span>
-      <span class="meta">${s.n_checklists ? `${fmt(s.n_checklists)} checklists · ${fmt(s.n_observers)} birders · ${fmt(s.n_attendees)} attendees` : "not reported yet"}</span>
+      <span class="meta">${s.n_checklists ? `${fmt(s.n_checklists)} checklists · ${fmt(s.n_observers)} birders · ${fmt(s.n_attendees)} attendees` : s.sensitive ? "hidden by eBird (sensitive species): not counted" : "not reported yet"}</span>
       <div class="bar" title="${pct(s.n_attendees / nAtt)} of probable attendees"><i style="width:${Math.min(100, (100 * s.n_attendees) / nAtt).toFixed(1)}%"></i></div>
     </div>`).join("");
 
@@ -232,7 +245,7 @@ function renderLeaderboards() {
     { key: "n_complete", title: "Most complete checklists", unit: "checklists", fmt },
     { key: "hours", title: "Most hours in the field", unit: "hours", fmt: fmt1 },
     { key: "km", title: "Most kilometres", unit: "km", fmt: fmt1 },
-    { key: "n_specialties", title: "Endemic hunters", unit: `of ${D.specialties.length} specialities`, fmt },
+    { key: "n_specialties", title: "Endemic hunters", unit: `of ${D.kpi.specialties_total ?? D.specialties.length} specialities`, fmt },
     { key: "n_media", title: "Paparazzi", unit: "photos, recordings and videos", fmt },
     { key: "best_list", title: "Big list", unit: "species on a single checklist", fmt },
     { key: "n_days", title: "Iron birders", unit: "days with a checklist", fmt },
@@ -240,10 +253,11 @@ function renderLeaderboards() {
   ];
   let scope = "attendee";
   const draw = () => {
-    const pool = D.observers.filter((o) => scope === "all" || o.role === "attendee");
+    const pool = D.observers.filter((o) => ranked(o) && (scope === "all" || o.role === "attendee"));
     $("#leaderboards").innerHTML = boards.map((b) => {
       const top = [...pool].sort((x, y) => (y[b.key] || 0) - (x[b.key] || 0) || (y.n_species - x.n_species)).slice(0, 10);
       const max = top[0]?.[b.key] || 1;
+      if (!top.length || !top[0][b.key]) return `<div class="card"><h3>${b.title}</h3><p class="sub">${b.unit}</p><p class="muted small">Nobody yet.</p></div>`;
       return `<div class="card"><h3>${b.title}</h3><p class="sub">${b.unit}</p><ol class="lb">${top.map((o, i) => `
         <li><span class="rk">${i + 1}</span><span class="who">${roleDot(o.role)}${observerLink(o)}</span>
         <span class="barcell"><i style="width:${((100 * (o[b.key] || 0)) / max).toFixed(1)}%"></i></span>
@@ -256,15 +270,21 @@ function renderLeaderboards() {
 }
 
 function personalCard() {
-  const obs = D.observers;
+  const obs = D.observers.filter((o) => o.role !== "unknown");
   $("#me-names").innerHTML = obs.map((o) => `<option value="${esc(o.name)}"></option>`).join("");
   const rankOf = (o, key) => {
     const pool = obs.filter((x) => x.role === o.role);
     return 1 + pool.filter((x) => (x[key] || 0) > (o[key] || 0)).length;
   };
-  const show = (name) => {
-    const o = obs.find((x) => x.name.toLowerCase() === name.trim().toLowerCase());
-    if (!o) { $("#me-out").innerHTML = name.trim() ? `<p class="muted small">No checklist under that name in the window (names are matched exactly).</p>` : ""; return; }
+  const show = (name, final = false) => {
+    const q = norm(name);
+    const o = obs.find((x) => norm(x.name) === q);
+    if (!o) {
+      // Only complain once the name is finished, not after the first keystroke.
+      $("#me-out").innerHTML = q && (final || q.length >= 4) && !obs.some((x) => norm(x.name).startsWith(q))
+        ? `<p class="muted small">No checklist under that name in the window. Use your eBird display name.</p>` : "";
+      return;
+    }
     const pool = obs.filter((x) => x.role === o.role).length;
     const got = new Set(o.spec || []);
     const stat = (v, l) => `<div class="stat"><span class="value num">${v}</span><span class="label">${l}</span></div>`;
@@ -275,16 +295,16 @@ function personalCard() {
         ${stat(fmt(o.n_species), "species")}
         ${stat(fmt(o.n_checklists), `checklists (${fmt(o.n_complete)} complete)`)}
         ${stat(fmt1(o.hours), "hours in the field")}
-        ${stat(fmt1(o.km), "km covered")}
+        ${stat(fmt1(o.km), "km walked at a birding pace")}
         ${stat(fmt(o.n_days), "days with a checklist")}
         ${stat(fmt(o.best_list), "species on your best list")}
-        ${stat(`${got.size}/${D.specialties.length}`, "Yucatán specialities")}
+        ${stat(`${got.size}/${D.kpi.specialties_total ?? D.specialties.length}`, "Yucatán specialities")}
         ${stat(fmt(o.n_neo), "species never recorded in the USA, Canada or Europe")}
       </div>
       <div class="me-spec">${D.specialties.map((s) => `<span class="${got.has(s.species_code) ? "got" : ""}">${got.has(s.species_code) ? "✓ " : ""}${esc(s.com_name)}</span>`).join("")}</div>`;
   };
   $("#me-search").addEventListener("input", (e) => show(e.target.value));
-  $("#me-search").addEventListener("change", (e) => show(e.target.value));
+  $("#me-search").addEventListener("change", (e) => show(e.target.value, true));
 }
 
 // ---------------------------------------------------------------- records ----
@@ -294,12 +314,12 @@ function renderRecords() {
   const card = (ico, ttl, val, r, extra = "") => !r ? "" : `
     <div class="record"><div class="ttl"><span class="ico">${ico}</span>${ttl}</div>
       <div class="val num">${val}</div>
-      <div class="who">${roleDot(obs[r.name]?.role)} ${observerLink(obs[r.name] || { name: r.name })}</div>
+      <div class="who">${roleDot(obs[r.name]?.role)} ${observerLink(obs[r.name] || { name: r.name })}${r.with?.length ? ` <span class="muted small">with ${r.with.slice(0, 2).map(esc).join(", ")}${r.with.length > 2 ? ` +${r.with.length - 2}` : ""}</span>` : ""}</div>
       <div class="where"><a href="${checklistUrl(r.sub_id)}" target="_blank" rel="noopener">${dtLabel(r.obs_date, r.obs_time)}</a> · ${esc(r.loc_name)}${extra}</div></div>`;
   $("#records-grid").innerHTML = [
     card("📋", "Biggest list", `${R.biggest_list?.n_spp} species`, R.biggest_list, R.biggest_list?.duration_hrs ? ` · ${fmt1(R.biggest_list.duration_hrs)} h` : ""),
     card("⏱", "Marathon checklist", `${fmt1(R.longest?.duration_hrs)} hours`, R.longest, ` · ${R.longest?.n_spp} spp`),
-    card("🥾", "Longest walk", `${fmt1(R.farthest?.effort_distance_km)} km`, R.farthest, ` · ${R.farthest?.n_spp} spp`),
+    card("🥾", "Longest route", `${fmt1(R.farthest?.effort_distance_km)} km`, R.farthest, ` · ${R.farthest?.n_spp} spp`),
     card("⚡", "Fastest lister", `${fmt1(R.efficient?.rate)} spp/hour`, R.efficient, ` · ${R.efficient?.n_spp} spp in ${fmt1(R.efficient?.duration_hrs)} h`),
     card("🌅", "Dawn patrol", R.dawn?.obs_time, R.dawn, ` · ${R.dawn?.n_spp} spp`),
     card("🦉", "Night owl", R.owl?.obs_time, R.owl, ` · ${R.owl?.n_spp} spp`),
@@ -321,7 +341,9 @@ function renderGeeky() {
     [fmt(breedN), "breeding codes reported", (D.breeding || []).slice(0, 3).map((b) => `${b.code} ×${b.n}`).join(" · ")],
     [fmt(k.locations), "distinct locations", `${fmt(D.hotspots.filter((h) => h.is_hotspot).length)}+ hotspots among the busiest`],
   ].map(([v, l, n]) => `<div class="card stat"><span class="value num">${v}</span><span class="label">${l}</span><span class="foot" style="margin:0">${esc(n)}</span></div>`).join("");
-  const plat = D.platforms.map((p) => ({ label: METHODS[String(p.method).toLowerCase()] || p.method, n: p.n }));
+  const platN = {};
+  for (const p of D.platforms) { const l = METHODS[String(p.method).toLowerCase()] || p.method; platN[l] = (platN[l] || 0) + p.n; }
+  const plat = Object.entries(platN).map(([label, n]) => ({ label, n })).sort((a, b) => b.n - a.n);
   chart(() => C.rankBars($("#chart-platform"), plat, { label: (d) => d.label, value: (d) => d.n, marginLeft: 130 }));
   const prot = D.protocols.map((p) => ({ label: PROTOCOLS[p.protocol] || p.protocol, n: p.n }));
   chart(() => C.rankBars($("#chart-protocol"), prot, { label: (d) => d.label, value: (d) => d.n, marginLeft: 130 }));
@@ -337,7 +359,7 @@ function renderGeeky() {
 function speciesTable() {
   const cols = [
     { key: "taxon_order", label: "#", n: true, render: (s, i) => i + 1 },
-    { key: "com_name", label: "Species", render: (s) => `<a href="${speciesUrl(s.species_code)}" target="_blank" rel="noopener">${esc(s.com_name)}</a>${s.specialty ? '<span class="flag end" title="Yucatán speciality">E</span>' : ""}${s.is_notable ? '<span class="flag rare" title="Flagged rare by eBird">R</span>' : ""}${s.base_freq === 0 ? '<span class="flag" title="Not reported on these dates in earlier years">★</span>' : ""}<div class="sci">${esc(s.sci_name)}</div>` },
+    { key: "com_name", label: "Species", render: (s) => `<a href="${speciesUrl(s.species_code)}" target="_blank" rel="noopener">${esc(s.com_name)}</a>${s.specialty ? '<span class="flag end" title="Yucatán speciality">E</span>' : ""}${s.rare ? '<span class="flag rare" title="Rarity: flagged by eBird and unusual on these dates">R</span>' : ""}${s.season === "new" ? '<span class="flag" title="New for the season: not reported on these dates in earlier years">★</span>' : s.season === "pending" ? '<span class="flag" title="Not reported on these dates in earlier years, and not yet validated by eBird reviewers">?</span>' : ""}<div class="sci">${esc(s.sci_name)}</div>` },
     { key: "family_com_name", label: "Family" },
     { key: "n_checklists", label: "Checklists", n: true, render: (s) => fmt(s.n_checklists) },
     { key: "freq", label: "Freq.", n: true, render: (s) => pct(s.freq, 1) },
@@ -352,11 +374,12 @@ function speciesTable() {
     const rows = D.species.filter((s) => !q || `${s.com_name} ${s.sci_name} ${s.family_com_name}`.toLowerCase().includes(q))
       .sort((a, b) => {
         const x = a[sortKey], y = b[sortKey];
+        if (x == null && y == null) return 0;
         if (x == null) return 1;
         if (y == null) return -1;
         return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir;
       });
-    table.innerHTML = `<thead><tr>${cols.map((c) => `<th class="${c.n ? "n" : ""}" data-k="${c.key}" ${c.title ? `title="${c.title}"` : ""} ${sortKey === c.key ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""}>${c.label}</th>`).join("")}</tr></thead>
+    table.innerHTML = `<thead><tr>${cols.map((c) => `<th class="${c.n ? "n" : ""}" data-k="${c.key}" ${c.title ? `title="${c.title}"` : ""} ${sortKey === c.key ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""}><button type="button" class="th-sort">${c.label}</button></th>`).join("")}</tr></thead>
       <tbody>${rows.map((s, i) => `<tr>${cols.map((c) => `<td class="${c.n ? "n num" : ""}">${c.render ? c.render(s, i) : esc(s[c.key])}</td>`).join("")}</tr>`).join("")}</tbody>`;
   };
   table.addEventListener("click", (e) => {

@@ -93,7 +93,7 @@
           <div>
             <div class="kicker">When</div>
             <h2>The IOC bump</h2>
-            <p>Daily checklists reported by eBird for the same calendar days in earlier years, against this year. The shaded days are the congress.</p>
+            <p>Daily complete checklists reported by eBird for the same calendar days in earlier years, against this year. The shaded days are the congress.</p>
           </div>
           <div class="chips" id="effect-region" role="group" aria-label="Region">
             <button class="chip" data-region="merida" aria-pressed="true">Mérida municipality</button>
@@ -106,7 +106,7 @@
             <p class="sub" id="bump-sub"></p>
             <div class="legend" id="bump-legend"></div>
             <div class="chart" id="chart-bump"></div>
-            <p class="foot">Source: eBird region statistics (product/stats). eBird counts checklists slightly differently from the per-submission counts used elsewhere on this page.</p>
+            <p class="foot">Source: eBird region statistics (product/stats), which count complete checklists only, so the numbers are lower than the per-submission counts used elsewhere on this page.</p>
           </div>
           <div class="card">
             <h3>Who was out birding</h3>
@@ -251,7 +251,7 @@
         </div>
         <div class="card" style="margin-top:16px">
           <div class="lb-head">
-            <div><h3>All species</h3><p class="sub" style="margin:0">Click a column to sort. Flags: E endemic/speciality, R flagged rare by eBird, ★ not seen in the window in any baseline year.</p></div>
+            <div><h3>All species</h3><p class="sub" style="margin:0">Click a column to sort. Flags: E endemic/speciality, R rarity (flagged by eBird and unusual on these dates), ★ new for the season (not reported on these dates in any earlier year), ? same but not yet validated by eBird reviewers.</p></div>
             <input class="search" id="sp-search" type="search" placeholder="Filter species or family…" aria-label="Filter species">
           </div>
           <div class="table-wrap"><table id="sp-table"></table></div>
@@ -265,8 +265,9 @@
       <div class="methods">
         <h3 style="margin-top:0">Methods</h3>
         <p><strong>Data.</strong> Everything comes from the <a href="https://documenter.getpostman.com/view/664302/S1ENwy59">eBird API 2.0</a>: the checklist feed of every day in the window for Yucatán, Quintana Roo and Campeche (split by municipality, and by location in Mérida, when eBird's 200-checklists-per-request cap is reached), the full content of each checklist, daily region statistics for this year and the same days in <span id="m-years"></span>, eBird's top-100 lists (for profile links) and eBird's notable-sightings feed.</p>
-        <p><strong>Who is an attendee?</strong> eBird does not know who registered for the congress, so we guess. A birder is a <span class="role-dot" style="background:var(--role-regular)"></span> <em>regular</em> if they submitted checklists in the peninsula in at least two different months of the year before the window (a single earlier holiday or a pre-congress trip does not count). Of the others, those with a checklist in Mérida municipality during the congress are <span class="role-dot" style="background:var(--role-attendee)"></span> <em>probable IOC attendees</em>, the rest are <span class="role-dot" style="background:var(--role-visitor)"></span> <em>other visitors</em>. Local ornithologists who attended are counted as regulars; names that are not unique can be mixed up.</p>
-        <p><strong>Lifer-o-meter.</strong> Species never recorded in eBird in the United States and Canada (ABA area) or in any European country are near-certain lifers for birders from there.</p>
+        <p><strong>Who is an attendee?</strong> eBird does not know who registered for the congress, so we guess. A birder is a <span class="role-dot" style="background:var(--role-regular)"></span> <em>regular</em> if they submitted checklists in the peninsula in at least two different months of the year before the window (a single earlier holiday or a pre-congress trip does not count). Of the others, those who birded in Mérida municipality on at least two congress days, or within 1.5 km of the venue during the congress, are <span class="role-dot" style="background:var(--role-attendee)"></span> <em>probable IOC attendees</em>; the rest are <span class="role-dot" style="background:var(--role-visitor)"></span> <em>other visitors</em>. Local ornithologists who attended are counted as regulars; names that are not unique can be mixed up. "Anonymous eBirder" lists (grey dots) are many people under one name and are left out of every per-person figure; tour-company accounts are left out of the leaderboards.</p>
+        <p><strong>Counting.</strong> Species are counted at species level; a count of 0 (looked for, not found) and escaped or domestic birds don't count. Hours and kilometres add up each birder's effort (person-hours); kilometres only count traveling checklists at a birding pace (10 km/h at most), so driving lists don't win. Birds counted are summed once per outing, not once per copy of a shared checklist. Records only consider complete stationary, traveling or area checklists.</p>
+        <p><strong>Lifer-o-meter.</strong> Species never recorded in eBird in the United States and Canada (ABA area) or in any European country are near-certain lifers for birders from there. eBird's country lists include escapes (a Yucatan Jay in the US, Harris's Hawks in Spain): those are ignored (<code>data/reference/lifer_overrides.csv</code>). Yellow-lored Amazon is hidden by eBird as a sensitive species, so it can't be counted and is left out of the specialities score.</p>
         <p><strong>Coverage.</strong> <span id="m-coverage"></span></p>
         <p>Code and data pipeline: <a href="https://github.com/Rafnuss/ioc2026-ebird">github.com/Rafnuss/ioc2026-ebird</a>. Built for fun during the congress; not an official IOC product.</p>
       </div>

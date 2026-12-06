@@ -73,7 +73,7 @@ export function bump(el, daily, region, congress) {
   draw(el, base(el, {
     height: 300,
     x: { type: "utc", label: null, tickFormat: (d) => dayLabel(d.toISOString(), false), ticks: 7 },
-    y: { label: "checklists / day", grid: false, domain: [0, ymax], nice: true },
+    y: { label: "complete checklists / day", grid: false, domain: [0, ymax], nice: true },
     marks: [
       Plot.rectY([1], { x1: new Date(+cs - day / 2), x2: new Date(+ce + day / 2), y1: 0, y2: ymax, fill: t.congress }),
       Plot.text([1], { x: new Date((+cs + +ce) / 2), y: ymax, text: () => "CONGRESS", dy: 10, fill: t.ink3, fontSize: 10.5, fontWeight: 700, letterSpacing: 1 }),
@@ -86,7 +86,7 @@ export function bump(el, daily, region, congress) {
       Plot.ruleX(rows, Plot.pointerX({ x: "date", stroke: t.ink3, strokeOpacity: 0.6 })),
       Plot.tip(rows, Plot.pointerX({
         x: "date", y: (d) => d.now ?? d.mean,
-        title: (d) => `${dayLabel(d.iso)}${d.partial ? " (so far)" : ""}\n2026: ${d.now == null ? "–" : fmt(d.now)} checklists\n` +
+        title: (d) => `${dayLabel(d.iso)}${d.partial ? " (so far)" : ""}\n2026: ${d.now == null ? "–" : fmt(d.now)} complete checklists\n` +
           `${d.years.length ? `Earlier years: ${fmt(d.mean)} on average (${fmt(d.min)}–${fmt(d.max)})` : "no baseline"}`,
         ...tipStyle(),
       })),
@@ -100,7 +100,7 @@ export function whoPerDay(el, daily) {
   const rows = daily.filter((d) => !d.future).flatMap((d) =>
     ROLES.map((role) => ({ date: d.date, label: dayLabel(d.date, false), role, n: (d.checklists || {})[role] || 0, congress: d.congress })));
   draw(el, base(el, {
-    height: 300, marginLeft: 40,
+    height: 310, marginLeft: 40, marginTop: 22, marginBottom: 44,
     x: { label: null, domain: daily.filter((d) => !d.future).map((d) => dayLabel(d.date, false)), tickRotate: -45, tickSize: 0 },
     y: { label: "checklists", grid: false },
     color: roleScale(),
@@ -130,14 +130,21 @@ export function hourly(el, hourly, schedule) {
     }
   }
   const ymax = Math.max(...rows.map((r) => r.share)) * 1.15;
+  // Talks band from the programme: earliest start to latest end of the talk blocks
+  // (icebreaker, posters and other evening blocks don't count).
+  const toH = (t) => Number(t.slice(0, 2)) + Number(t.slice(3, 5)) / 60;
+  const talks = (schedule || []).flatMap((d) => d.blocks || [])
+    .filter((b) => !/icebreaker|poster|social|dinner|reception|excursion/i.test(b.label || "") && toH(b.start) < 18);
+  const band = talks.length ? { a: Math.min(...talks.map((b) => toH(b.start))), b: Math.max(...talks.map((b) => toH(b.end))) } : { a: 8.5, b: 17 };
+  const hm = (h) => `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
   draw(el, base(el, {
     height: 280,
     x: { label: null, domain: [0, 24], ticks: [0, 3, 6, 9, 12, 15, 18, 21, 24], tickFormat: (h) => `${h}:00` },
     y: { label: "share of checklists", tickFormat: (d) => pct(d), domain: [0, ymax] },
     color: roleScale(),
     marks: [
-      Plot.rectY([{ a: 8.5, b: 17 }], { x1: "a", x2: "b", y1: 0, y2: ymax, fill: t.session }),
-      Plot.text([1], { x: 12.75, y: ymax, text: () => "TALKS 08:30–17:00", dy: 10, fill: t.ink3, fontSize: 10.5, fontWeight: 700 }),
+      Plot.rectY([band], { x1: "a", x2: "b", y1: 0, y2: ymax, fill: t.session }),
+      Plot.text([1], { x: (band.a + band.b) / 2, y: ymax, text: () => `TALKS ${hm(band.a)}–${hm(band.b)}`, dy: 10, fill: t.ink3, fontSize: 10.5, fontWeight: 700 }),
       Plot.gridY({ stroke: t.grid, strokeOpacity: 1 }),
       Plot.lineY(rows, { x: (d) => d.hour + 0.5, y: "share", stroke: "role", strokeWidth: 2, curve: "monotone-x" }),
       Plot.ruleY([0], { stroke: t.axis }),
@@ -156,7 +163,7 @@ export function present(el, days) {
   if (allZero(days, "n")) return empty(el, "No probable attendees identified yet.");
   const t = theme();
   draw(el, base(el, {
-    height: 240, marginLeft: 40, marginTop: 22,
+    height: 250, marginLeft: 40, marginTop: 22, marginBottom: 44,
     x: { label: null, domain: days.map((d) => dayLabel(d.date, false)), tickRotate: -45, tickSize: 0 },
     y: { label: "attendees", grid: false },
     marks: [

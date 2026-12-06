@@ -44,9 +44,9 @@ export function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-export const checklistUrl = (sub) => `https://ebird.org/checklist/${sub}`;
-export const speciesUrl = (code) => `https://ebird.org/species/${code}`;
-export const profileUrl = (handle) => (handle ? `https://ebird.org/profile/${handle}` : null);
+export const checklistUrl = (sub) => `https://ebird.org/checklist/${encodeURIComponent(sub)}`;
+export const speciesUrl = (code) => `https://ebird.org/species/${encodeURIComponent(code ?? "")}`;
+export const profileUrl = (handle) => (handle ? `https://ebird.org/profile/${encodeURIComponent(handle)}` : null);
 
 export function observerLink(o) {
   if (!o) return "–";
@@ -57,7 +57,8 @@ export function observerLink(o) {
 }
 
 export function roleDot(role) {
-  return `<span class="role-dot" style="background:var(--role-${role})" title="${ROLE_ONE[role] || ""}"></span>`;
+  if (!ROLE_ONE[role]) return `<span class="role-dot" style="background:var(--ink-3)" role="img" aria-label="Anonymous" title="Anonymous"></span>`;
+  return `<span class="role-dot" style="background:var(--role-${role})" role="img" aria-label="${ROLE_ONE[role]}" title="${ROLE_ONE[role]}"></span>`;
 }
 
 // Chip group behaving like radio buttons (single) or toggles (multi).

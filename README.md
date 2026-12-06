@@ -33,8 +33,10 @@ eBird API 2.0 ──► pipeline/fetch.py ──► data/ioc2026.sqlite ──�
 
 eBird does not know who registered, so the pipeline guesses: a birder is a **regular** if
 they submitted checklists in the peninsula in at least two different months of the year
-before the window; of the others, those with a checklist in Mérida municipality during the
-congress are **probable attendees**, the rest **other visitors**.
+before the window; of the others, those who birded in Mérida municipality on at least two
+congress days, or near the venue during the congress, are **probable attendees**, the rest
+**other visitors**. "Anonymous eBirder" is many people under one name and is left out of
+per-person figures.
 
 ## Run it locally
 

@@ -113,7 +113,8 @@ def reference(api: EBird) -> None:
             if not code:
                 log.warning("specialty not in taxonomy: %s / %s", r["sci_name"], r["com_name"])
                 continue
-            spec.append({"species_code": code, "sci_name": r["sci_name"], "status": r["status"]})
+            spec.append({"species_code": code, "sci_name": r["sci_name"], "status": r["status"],
+                         "sensitive": int(bool((r.get("sensitive") or "").strip()))})
     con.execute("DELETE FROM specialty")
     upsert(con, "specialty", spec)
     log.info("specialties: %d", len(spec))
