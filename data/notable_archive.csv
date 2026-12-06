@@ -1,0 +1,251 @@
+obs_id,sub_id,species_code,com_name,sci_name,loc_id,loc_name,lat,lng,obs_dt,how_many,obs_valid,obs_reviewed,has_media,user_display_name,subnational1
+OBS5085424082,S410786356,buhvir,Blue-headed Vireo,Vireo solitarius,L3108409,Reserva Toh - Plantación de Madera Dura y Vía de Acceso Poniente (Acceso restringido),20.8663838,-87.0870985,2026-11-15 07:09,1,0,0,0,Lugo castellanos hernandez,MX-ROO
+OBS5086376896,S410857238,buhvir,Blue-headed Vireo,Vireo solitarius,L3108409,Reserva Toh - Plantación de Madera Dura y Vía de Acceso Poniente (Acceso restringido),20.8663838,-87.0870985,2026-11-15 07:09,1,0,0,0,Steven Petersen,MX-ROO
+OBS5088333346,S410954424,buhvir,Blue-headed Vireo,Vireo solitarius,L3108409,Reserva Toh - Plantación de Madera Dura y Vía de Acceso Poniente (Acceso restringido),20.8663838,-87.0870985,2026-11-15 07:09,1,0,0,0,Glenn Petersen,MX-ROO
+OBS5086481750,S410862117,olsfly,Olive-sided Flycatcher,Contopus cooperi,L48764517,Finca Inlakech (acceso restringido),21.0996,-88.2189,2026-11-15 07:56,1,1,1,1,Francesca Baquedano Carpinelli,MX-YUC
+OBS5089962028,S410865506,olsfly,Olive-sided Flycatcher,Contopus cooperi,L48764517,Finca Inlakech (acceso restringido),21.0996,-88.2189,2026-11-15 07:57,1,1,1,1,Angelica Gamboa,MX-YUC
+OBS5100329394,S411668911,amhgul1,American Herring Gull,Larus smithsonianus,L79831394,Tres marías Reserva de la Biosfera de Sian Ka’an,19.62919,-87.519516,2026-11-15 08:20,1,0,0,0,Juanita Poot lugo,MX-ROO
+OBS5115648618,S412784931,amhgul1,American Herring Gull,Larus smithsonianus,L79831394,Tres marías Reserva de la Biosfera de Sian Ka’an,19.62919,-87.519516,2026-11-15 08:20,1,0,0,0,Maya Ka'an Birding,MX-ROO
+OBS5116829798,S412853922,amhgul1,American Herring Gull,Larus smithsonianus,L79831394,Tres marías Reserva de la Biosfera de Sian Ka’an,19.62919,-87.519516,2026-11-15 08:20,1,0,0,0,Sal a Pajarear Yucatán,MX-ROO
+OBS5088851741,S410994677,ribgul,Ring-billed Gull,Larus delawarensis,L79743802,"77775, Tulum MX-Q. Roo. 20.37551, -87.32390",20.375514,-87.323896,2026-11-15 15:57,1,0,0,0,Per Alström,MX-ROO
+OBS5086307441,S410853125,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-15 16:49,2,1,1,1,Anthea Barrera Leal,MX-ROO
+OBS5086307456,S410853126,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-15 16:49,2,1,1,1,Efraim Candila Tuyub,MX-ROO
+OBS5088910246,S410998768,westan,Western Tanager,Piranga ludoviciana,L78749323,Camino Entre Hacienda Santa Cruz Y Sascabera MAPSA,20.8794658,-89.6463258,2026-11-16 06:10,1,1,1,1,Angel Mena,MX-YUC
+OBS5088910309,S410998771,westan,Western Tanager,Piranga ludoviciana,L78749323,Camino Entre Hacienda Santa Cruz Y Sascabera MAPSA,20.8794658,-89.6463258,2026-11-16 06:10,1,1,1,1,Gerard Mena,MX-YUC
+OBS5088920632,S410999933,westan,Western Tanager,Piranga ludoviciana,L78749323,Camino Entre Hacienda Santa Cruz Y Sascabera MAPSA,20.8794658,-89.6463258,2026-11-16 06:10,1,1,1,1,Joseph Palma,MX-YUC
+OBS5089134574,S411015233,westan,Western Tanager,Piranga ludoviciana,L78749323,Camino Entre Hacienda Santa Cruz Y Sascabera MAPSA,20.8794658,-89.6463258,2026-11-16 06:10,1,1,1,1,Orlando Medina,MX-YUC
+OBS5089135011,S411013336,westan,Western Tanager,Piranga ludoviciana,L78749323,Camino Entre Hacienda Santa Cruz Y Sascabera MAPSA,20.8794658,-89.6463258,2026-11-16 06:10,1,1,1,1,Pao Santos,MX-YUC
+OBS5089174388,S411015609,westan,Western Tanager,Piranga ludoviciana,L78749323,Camino Entre Hacienda Santa Cruz Y Sascabera MAPSA,20.8794658,-89.6463258,2026-11-16 06:10,1,1,1,1,Fernanda Moya Ramírez,MX-YUC
+OBS5088686331,S410984301,norhar2,Northern Harrier,Circus hudsonius,L5253639,Torre de observación de Manglares y Embarcadero de San Miguel,20.5434966,-86.8803334,2026-11-16 09:24,1,0,0,0,Anonymous eBirder,MX-ROO
+OBS5090285173,S411079137,coohaw,Cooper's Hawk,Astur cooperii,L79754736,Aguada Carretera Morocoy,18.620394,-88.813002,2026-11-16 09:42,1,1,1,1,Isabel Priego,MX-ROO
+OBS5090447303,S411085601,coohaw,Cooper's Hawk,Astur cooperii,L79754736,Aguada Carretera Morocoy,18.620394,-88.813002,2026-11-16 09:42,1,1,1,1,Sandra Chuc,MX-ROO
+OBS5092408131,S411196887,coohaw,Cooper's Hawk,Astur cooperii,L79754736,Aguada Carretera Morocoy,18.620394,-88.813002,2026-11-16 09:42,1,1,1,1,Wilbert Trujeque Maldonado,MX-ROO
+OBS5095003915,S411332344,coohaw,Cooper's Hawk,Astur cooperii,L79754736,Aguada Carretera Morocoy,18.620394,-88.813002,2026-11-16 09:42,1,1,1,1,Fragatas de Chetumal,MX-ROO
+OBS5137811703,S414210861,coohaw,Cooper's Hawk,Astur cooperii,L79754736,Aguada Carretera Morocoy,18.620394,-88.813002,2026-11-16 09:42,1,1,1,1,Alexis Mukul Fernandez,MX-ROO
+OBS5090098717,S411071582,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-16 17:53,1,0,0,0,Anthea Barrera Leal,MX-ROO
+OBS5090098720,S411071583,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-16 17:53,1,0,0,0,Efraim Candila Tuyub,MX-ROO
+OBS5091917365,S411160426,amepip,American Pipit,Anthus rubescens,L79766191,"Ramal a San Felipe, Río Lagartos MX-Yuc. 21.56869, -88.17295",21.568687,-88.172948,2026-11-17 07:14,1,1,1,0,David Scott,MX-YUC
+OBS5091754411,S411147428,lbbgul,Lesser Black-backed Gull,Larus fuscus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-17 07:32,1,0,0,0,Sandra Mendiola,MX-ROO
+OBS5091754417,S411147429,lbbgul,Lesser Black-backed Gull,Larus fuscus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-17 07:32,1,0,0,0,Arturo Zapata Martinez,MX-ROO
+OBS5092068352,S411172313,rinkin1,Ringed Kingfisher,Megaceryle torquata,L79767391,"Aeropuerto Internacional de Cancún, Benito Juárez MX-Q. Roo. 21.03827, -86.86927",21.03827,-86.869271,2026-11-17 09:31,1,0,0,0,Jesse Hickok,MX-ROO
+OBS5095851793,S411397663,westan,Western Tanager,Piranga ludoviciana,L29422258,"353B Calle 33, Mérida, Yucatán, MX (21.011, -89.611)",21.0108387,-89.6113854,2026-11-18 09:53,1,1,1,1,Abril Carrillo,MX-YUC
+OBS5096189164,S411419955,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-18 12:42,1,1,1,1,Anthea Barrera Leal,MX-ROO
+OBS5096189176,S411419956,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-18 12:42,1,1,1,1,Efraim Candila Tuyub,MX-ROO
+OBS5096141893,S411417087,grhowl,Great Horned Owl,Bubo virginianus,L79798178,Telecom,18.2769721,-87.8348699,2026-11-18 13:25,1,0,0,0,Elvia Gongora,MX-ROO
+OBS5097247077,S411475385,grhowl,Great Horned Owl,Bubo virginianus,L79798178,Telecom,18.2769721,-87.8348699,2026-11-18 13:25,1,0,0,0,Efraim Candila Tuyub,MX-ROO
+OBS5141124327,S414374017,grhowl,Great Horned Owl,Bubo virginianus,L79798178,Telecom,18.2769721,-87.8348699,2026-11-18 13:25,1,0,0,0,Anthea Barrera Leal,MX-ROO
+OBS5142405476,S414441551,moudov,Mourning Dove,Zenaida macroura,L6274451,Playón de Chuburná Puerto,21.2491344,-89.8435263,2026-11-19 06:45,1,1,1,0,Rolando Tomas Pasos Pérez,MX-YUC
+OBS5148905431,S414801058,whcman1,White-collared Manakin,Manacus candei,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-19 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148905454,S414801058,grykin,Gray Kingbird,Tyrannus dominicensis,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-19 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148905473,S414801058,eutdov,European Turtle-Dove,Streptopelia turtur,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-19 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148905476,S414801058,veery,Veery,Catharus fuscescens,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-19 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148905483,S414801058,amerob,American Robin,Turdus migratorius,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-19 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148905487,S414801058,haiwoo,Hairy Woodpecker,Leuconotopicus villosus,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-19 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5100532850,S411676408,relpar10,Red-lored Amazon,Amazona autumnalis,L5967013,Ruinas de Xaman Ha,20.6189221,-87.0786695,2026-11-19 08:21,3,0,0,0,Raul Gordillo,MX-ROO
+OBS5123456794,S412833819,willet2,Saltmarsh Willet,Tringa semipalmata,L1353334,Playa Akumal,20.3943772,-87.3155067,2026-11-19 08:37,1,0,0,0,Kevin Harris,MX-ROO
+OBS5100541255,S411677112,brnboo,Brown Booby,Sula leucogaster,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-19 17:05,1,1,1,0,Anthea Barrera Leal,MX-ROO
+OBS5100541268,S411677112,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-19 17:05,1,1,1,0,Anthea Barrera Leal,MX-ROO
+OBS5100541307,S411677113,brnboo,Brown Booby,Sula leucogaster,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-19 17:05,1,1,1,0,Efraim Candila Tuyub,MX-ROO
+OBS5100541320,S411677113,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-19 17:05,1,1,1,0,Efraim Candila Tuyub,MX-ROO
+OBS5148977135,S414805365,whrsan,White-rumped Sandpiper,Calidris fuscicollis,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-20 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148977136,S414805365,plaxen2,Northern Plain-Xenops,Xenops mexicanus,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-20 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148977137,S414805365,houspa,House Sparrow,Passer domesticus,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-20 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148977139,S414805365,grykin,Gray Kingbird,Tyrannus dominicensis,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-20 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148977147,S414805365,amerob,American Robin,Turdus migratorius,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-20 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148977156,S414805365,veery,Veery,Catharus fuscescens,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-20 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148977160,S414805365,grywag,Gray Wagtail,Motacilla cinerea,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-20 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148977171,S414805365,rewbla1,Red-winged Blackbird (Common),Agelaius phoeniceus,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-20 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5148977196,S414805365,blkpho,Black Phoebe,Sayornis nigricans,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-20 06:45,1,0,0,0,Paul Eagles,MX-ROO
+OBS5107383628,S412208556,grygul,Gray Gull,Leucophaeus modestus,L9128744,Puerto de Abrigo de Celestún,20.848,-90.405,2026-11-20 10:30,1,1,1,1,Jim Lang,MX-YUC
+OBS5149032197,S414808318,wbwwre1,White-breasted Wood-Wren,Henicorhina leucosticta,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-21 07:00,1,0,0,0,Paul Eagles,MX-ROO
+OBS5149032201,S414808318,whrsan,White-rumped Sandpiper,Calidris fuscicollis,L5445008,El Dorado Royale Resort,20.7863488,-86.9392133,2026-11-21 07:00,1,0,0,0,Paul Eagles,MX-ROO
+OBS5107418876,S412111488,louwat,Louisiana Waterthrush,Parkesia motacilla,L9193095,Sendero Colonia Yucatán-Cenote Azul,21.2184611,-87.7228263,2026-11-21 09:42,1,1,1,1,Lifer Birding Tours Jesús Bobadilla,MX-YUC
+OBS5109948752,S412411782,pinwar,Pine Warbler,Setophaga pinus,L5206832,Malecon Tajamar,21.1466826,-86.8145496,2026-11-22 06:45,1,1,1,1,Neil Stephenson,MX-ROO
+OBS5109796874,S412396761,trimun,Tricolored Munia,Lonchura malacca,L34791449,Robirosa,18.1089962,-88.7257382,2026-11-22 07:23,1,0,0,0,Aracari Tours Birding by Eddy,MX-ROO
+OBS5110025627,S412418449,trimun,Tricolored Munia,Lonchura malacca,L34791449,Robirosa,18.1089962,-88.7257382,2026-11-22 07:23,1,0,0,0,James van der Merwe,MX-ROO
+OBS5110513566,S412462286,cliswa,Cliff Swallow,Petrochelidon pyrrhonota,L5087867,Área Natural Protegida Estatal Xcacel,20.3384446,-87.3487231,2026-11-22 10:39,14,0,0,0,Joe Wynn,MX-ROO
+OBS5110945292,S412498221,acafly,Acadian Flycatcher,Empidonax virescens,L5829997,Señor (pueblo),19.8452161,-88.1369162,2026-11-22 15:03,1,0,0,0,Aracari Tours Birding by Eddy,MX-ROO
+OBS5115626148,S412783787,pinwar,Pine Warbler,Setophaga pinus,L221532,PN Isla Contoy,21.4982601,-86.7973995,2026-11-23 03:03,1,0,0,1,Stephanie Willis,MX-ROO
+OBS5113272635,S412640333,hrshaw,Harris's Hawk,Parabuteo unicinctus,L79957976,"Gran Caribe Real Resort, Cancún MX-Q. Roo. 21.11859, -86.75590",21.118591,-86.755896,2026-11-23 09:20,1,0,0,0,Victoria Whitten,MX-ROO
+OBS5116918878,S412860237,shicow,Shiny Cowbird,Molothrus bonariensis,L4763798,Isla Holbox (pueblo),21.5233397,-87.3779637,2026-11-24 07:01,1,0,0,0,Eduardo Pacheco Cetina,MX-ROO
+OBS5117227166,S412883617,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-11-24 10:58,1,1,1,0,Fernando Machado-Stredel,MX-ROO
+OBS5117234854,S412883804,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-11-24 10:58,1,1,1,0,Mike Andersen,MX-ROO
+OBS5124069242,S412907972,amhgul1,American Herring Gull,Larus smithsonianus,L79993796,"Km 3,5 Carretera Tulum-Boca Paila, Tulum, Quintana Roo, MX (20,178, -87,446)",20.1778586,-87.445735,2026-11-24 13:05,1,0,0,0,Raphaël Nussbaumer,MX-ROO
+OBS5117625064,S412911203,yewcac1,Yellow-winged Cacique,Cassiculus melanicterus,L4466469,Occidental Grand Xcaret Resort,20.5854535,-87.116428,2026-11-24 14:13,3,0,0,0,William Ogilvie,MX-ROO
+OBS5118795182,S412970312,brnboo,Brown Booby,Sula leucogaster,L80002833,"Xcalak, Quintana Roo, MX (18.274, -87.834)",18.2741762,-87.8341357,2026-11-24 21:27,1,0,0,0,Elvia Gongora,MX-ROO
+OBS5120825699,S413091308,linspa,Lincoln's Sparrow,Melospiza lincolnii,L5913228,Camino de grava entre el Corchito y Estero de Chicxulub,21.2731438,-89.6285449,2026-11-25 05:53,1,1,1,0,Chris Sayers,MX-YUC
+OBS5122147681,S413169952,easpho,Eastern Phoebe,Sayornis phoebe,L4265640,Camino a Misnébalam,21.1544273,-89.6325964,2026-11-25 06:20,1,1,1,1,Corey Callaghan,MX-YUC
+OBS5143135384,S414479216,amhgul1,American Herring Gull,Larus smithsonianus,L5189892,Parque Fundadores,20.622024,-87.07499,2026-11-25 07:34,4,0,0,0,Claudio Lopez,MX-ROO
+OBS5121373618,S413130623,wlswar,Wilson's Warbler,Cardellina pusilla,L1850429,Reserva de la Biosfera Calakmul--Zona Arqueológica de Calakmul,18.113345,-89.8033067,2026-11-25 09:23,2,1,1,0,Fernando Machado-Stredel,MX-CAM
+OBS5122178057,S413171202,wlswar,Wilson's Warbler,Cardellina pusilla,L1850429,Reserva de la Biosfera Calakmul--Zona Arqueológica de Calakmul,18.113345,-89.8033067,2026-11-25 09:23,2,1,1,0,Mike Andersen,MX-CAM
+OBS5120956282,S413100857,brwhaw,Broad-winged Hawk,Buteo platypterus,L5261213,Reserva de la Biosfera Calakmul--Lago Km 39.5,18.2351598,-89.7978473,2026-11-25 10:05,1,0,0,0,Martin Stervander,MX-CAM
+OBS5122158522,S413170491,easpho,Eastern Phoebe,Sayornis phoebe,L2455206,Camino San Felipe,21.5631659,-88.1840801,2026-11-25 11:15,1,1,1,0,Corey Callaghan,MX-YUC
+OBS5120677079,S413081450,amhgul1,American Herring Gull,Larus smithsonianus,L80017845,"Riviera Maya, Playa del Carmen MX-Q. Roo. (20.6279,-87.0688)",20.627905,-87.068772,2026-11-25 11:59,3,0,0,1,Marcos Maldonado🦉,MX-ROO
+OBS5125305736,S413369631,grygul,Gray Gull,Leucophaeus modestus,L68656407,Puerto De Abrigo De Celestún (Área De Viviteros),20.8502806,-90.4010281,2026-11-25 12:16,1,1,1,0,Birding Texas & Beyond,MX-YUC
+OBS5125317433,S413369793,grygul,Gray Gull,Leucophaeus modestus,L68656407,Puerto De Abrigo De Celestún (Área De Viviteros),20.8502806,-90.4010281,2026-11-25 12:16,1,1,1,0,Oscar Carmona,MX-YUC
+OBS5141662539,S414402906,grygul,Gray Gull,Leucophaeus modestus,L68656407,Puerto De Abrigo De Celestún (Área De Viviteros),20.8502806,-90.4010281,2026-11-25 12:16,1,1,1,0,Ariel Carmona,MX-YUC
+OBS5121667701,S413148426,amhgul1,American Herring Gull,Larus smithsonianus,L5189892,Parque Fundadores,20.622024,-87.07499,2026-11-25 17:18,1,0,0,1,Alexis Lopez,MX-ROO
+OBS5123728119,S413256622,easpho,Eastern Phoebe,Sayornis phoebe,L2455206,Camino San Felipe,21.5631659,-88.1840801,2026-11-26 05:56,1,0,0,0,Cody Limber,MX-YUC
+OBS5123728174,S413256626,easpho,Eastern Phoebe,Sayornis phoebe,L2455206,Camino San Felipe,21.5631659,-88.1840801,2026-11-26 05:56,1,0,0,0,Alison Robey,MX-YUC
+OBS5123762630,S413263529,easpho,Eastern Phoebe,Sayornis phoebe,L2455206,Camino San Felipe,21.5631659,-88.1840801,2026-11-26 05:56,1,0,0,0,Corey Callaghan,MX-YUC
+OBS5124804677,S413340251,rocpig,Rock Pigeon,Columba livia,L11390276,Parque Cancún,21.1180517,-86.8316031,2026-11-26 07:12,2,0,0,0,Miguel Cauich Conrado,MX-ROO
+OBS5127113149,S413469107,rocpig,Rock Pigeon,Columba livia,L11390276,Parque Cancún,21.1180517,-86.8316031,2026-11-26 07:12,2,0,0,0,Alexis Jonapa Sánchez,MX-ROO
+OBS5138455461,S414250525,rocpig,Rock Pigeon,Columba livia,L11390276,Parque Cancún,21.1180517,-86.8316031,2026-11-26 07:12,2,0,0,0,Lol-ha Caamal Cocom,MX-ROO
+OBS5125210607,S413365285,olsfly,Olive-sided Flycatcher,Contopus cooperi,L55326295,Camino casa jaguar,20.287235,-87.499202,2026-11-26 15:15,1,0,0,0,PAU COBÁ by G.Castillo,MX-ROO
+OBS5125319884,S413369784,olsfly,Olive-sided Flycatcher,Contopus cooperi,L55326295,Camino casa jaguar,20.287235,-87.499202,2026-11-26 15:15,1,0,0,0,Oscar Carmona,MX-ROO
+OBS5141662932,S414403214,olsfly,Olive-sided Flycatcher,Contopus cooperi,L55326295,Camino casa jaguar,20.287235,-87.499202,2026-11-26 15:15,1,0,0,0,Ariel Carmona,MX-ROO
+OBS5152821677,S415038165,olsfly,Olive-sided Flycatcher,Contopus cooperi,L55326295,Camino casa jaguar,20.287235,-87.499202,2026-11-26 15:15,1,0,0,0,Birding Texas & Beyond,MX-ROO
+OBS5128451974,S413577624,easpho,Eastern Phoebe,Sayornis phoebe,L2455206,Camino San Felipe,21.5631659,-88.1840801,2026-11-27 06:19,1,1,1,0,Simon Kiacz,MX-YUC
+OBS5128451993,S413577624,linspa,Lincoln's Sparrow,Melospiza lincolnii,L2455206,Camino San Felipe,21.5631659,-88.1840801,2026-11-27 06:19,1,1,1,0,Simon Kiacz,MX-YUC
+OBS5128452834,S413577626,easpho,Eastern Phoebe,Sayornis phoebe,L2455206,Camino San Felipe,21.5631659,-88.1840801,2026-11-27 06:19,1,1,1,0,Donald Brightsmith,MX-YUC
+OBS5128452853,S413577626,linspa,Lincoln's Sparrow,Melospiza lincolnii,L2455206,Camino San Felipe,21.5631659,-88.1840801,2026-11-27 06:19,1,1,1,0,Donald Brightsmith,MX-YUC
+OBS5126643037,S413430272,lbbgul,Lesser Black-backed Gull,Larus fuscus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:36,2,1,1,1,Wieland Heim,MX-ROO
+OBS5126643042,S413430272,amhgul1,American Herring Gull,Larus smithsonianus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:36,2,0,0,0,Wieland Heim,MX-ROO
+OBS5128552800,S413583400,lbbgul,Lesser Black-backed Gull,Larus fuscus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:36,2,1,1,1,Carina Nebel,MX-ROO
+OBS5128552805,S413583400,amhgul1,American Herring Gull,Larus smithsonianus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:36,2,0,0,0,Carina Nebel,MX-ROO
+OBS5128832169,S413595403,lbbgul,Lesser Black-backed Gull,Larus fuscus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:36,2,1,1,1,Henrik Mouritsen,MX-ROO
+OBS5128832174,S413595403,amhgul1,American Herring Gull,Larus smithsonianus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:36,2,0,0,0,Henrik Mouritsen,MX-ROO
+OBS5127613142,S413516686,lbbgul,Lesser Black-backed Gull,Larus fuscus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:42,2,0,0,0,Alizée Vernouillet,MX-ROO
+OBS5127613145,S413516686,amhgul1,American Herring Gull,Larus smithsonianus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:42,1,0,0,0,Alizée Vernouillet,MX-ROO
+OBS5127658531,S413517011,lbbgul,Lesser Black-backed Gull,Larus fuscus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:42,2,0,0,0,Soumyadeep  Chatterjee,MX-ROO
+OBS5127658534,S413517011,amhgul1,American Herring Gull,Larus smithsonianus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:42,1,0,0,0,Soumyadeep  Chatterjee,MX-ROO
+OBS5127738124,S413525026,lbbgul,Lesser Black-backed Gull,Larus fuscus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:42,2,0,0,0,Caitlyn Oliver Brown,MX-ROO
+OBS5127738127,S413525026,amhgul1,American Herring Gull,Larus smithsonianus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:42,1,0,0,0,Caitlyn Oliver Brown,MX-ROO
+OBS5127766130,S413525737,lbbgul,Lesser Black-backed Gull,Larus fuscus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:42,2,0,0,0,Min Jang,MX-ROO
+OBS5127766133,S413525737,amhgul1,American Herring Gull,Larus smithsonianus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:42,1,0,0,0,Min Jang,MX-ROO
+OBS5129839854,S413642641,amhgul1,American Herring Gull,Larus smithsonianus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:50,1,0,0,0,Lifer Birding Tours Jesús Bobadilla,MX-ROO
+OBS5129884255,S413645169,amhgul1,American Herring Gull,Larus smithsonianus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:50,1,0,0,0,Diederik Strubbe,MX-ROO
+OBS5131625561,S413805231,amhgul1,American Herring Gull,Larus smithsonianus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-27 06:50,1,0,0,0,Nancy Mahony,MX-ROO
+OBS5127671513,S413518931,veery,Veery,Catharus fuscescens,L80081869,"Ramal a Kohunlich, Othón P. Blanco MX-Q. Roo. 18.42666, -88.80440",18.426656,-88.8044,2026-11-27 06:58,1,0,0,0,Luis Fernando Rosado🦉,MX-ROO
+OBS5128419102,S413575883,veery,Veery,Catharus fuscescens,L80081869,"Ramal a Kohunlich, Othón P. Blanco MX-Q. Roo. 18.42666, -88.80440",18.426656,-88.8044,2026-11-27 06:58,1,0,0,0,Ruben Van vreckem,MX-ROO
+OBS5127473157,S413502206,gowwar,Golden-winged Warbler,Vermivora chrysoptera,L80079461,"Vía Sin Nombre, Yucatán, MX (21.427, -87.744)",21.4273592,-87.7441094,2026-11-27 07:28,1,1,1,1,Grigory Evtukh,MX-YUC
+OBS5127473223,S413502214,gowwar,Golden-winged Warbler,Vermivora chrysoptera,L80079461,"Vía Sin Nombre, Yucatán, MX (21.427, -87.744)",21.4273592,-87.7441094,2026-11-27 07:28,1,1,1,1,Veronika Samotskaya,MX-YUC
+OBS5132196384,S413847578,veery,Veery,Catharus fuscescens,L250111,Zona Arqueológica Cobá,20.4906975,-87.7317009,2026-11-27 07:59,1,0,0,1,Corey Callaghan,MX-ROO
+OBS5132196434,S413847579,veery,Veery,Catharus fuscescens,L250111,Zona Arqueológica Cobá,20.4906975,-87.7317009,2026-11-27 07:59,1,0,0,1,Alison Robey,MX-ROO
+OBS5132209384,S413847580,veery,Veery,Catharus fuscescens,L250111,Zona Arqueológica Cobá,20.4906975,-87.7317009,2026-11-27 07:59,1,0,0,1,Cody Limber,MX-ROO
+OBS5128460620,S413578574,easpho,Eastern Phoebe,Sayornis phoebe,L80090761,"Las Coloradas, Yucatán, MX (21.605, -87.99)",21.6049489,-87.9896622,2026-11-27 12:24,1,1,1,0,Simon Kiacz,MX-YUC
+OBS5128460676,S413578576,easpho,Eastern Phoebe,Sayornis phoebe,L80090761,"Las Coloradas, Yucatán, MX (21.605, -87.99)",21.6049489,-87.9896622,2026-11-27 12:24,1,1,1,0,Donald Brightsmith,MX-YUC
+OBS5128875187,S413596483,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L32465738,"Aeropuerto IFCP, Quintana Roo, Mx",20.1661885,-87.6592255,2026-11-27 13:57,1,1,1,0,Axel Vásquez Méndez,MX-ROO
+OBS5131260010,S413772453,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L32465738,"Aeropuerto IFCP, Quintana Roo, Mx",20.1661885,-87.6592255,2026-11-27 13:57,1,1,1,0,Oscar Carmona,MX-ROO
+OBS5131337194,S413778049,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L32465738,"Aeropuerto IFCP, Quintana Roo, Mx",20.1661885,-87.6592255,2026-11-27 13:57,1,1,1,0,Ariel Carmona,MX-ROO
+OBS5152801794,S415037769,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L32465738,"Aeropuerto IFCP, Quintana Roo, Mx",20.1661885,-87.6592255,2026-11-27 13:57,1,1,1,0,Birding Texas & Beyond,MX-ROO
+OBS5127955245,S413542133,scamac1,Scarlet Macaw,Ara macao,L80085376,"Playa del Carmen, Quintana Roo, MX (20.585, -87.114)",20.5847509,-87.1141129,2026-11-27 15:30,2,0,0,0,William Ogilvie,MX-ROO
+OBS5130265976,S413587043,pinwar,Pine Warbler,Setophaga pinus,L5206832,Malecon Tajamar,21.1466826,-86.8145496,2026-11-27 17:32,1,1,1,0,Francesca Baquedano Carpinelli,MX-ROO
+OBS5130283252,S413680239,pinwar,Pine Warbler,Setophaga pinus,L5206832,Malecon Tajamar,21.1466826,-86.8145496,2026-11-27 17:32,1,1,1,0,Raul Gonzalez Salgado hernandez,MX-ROO
+OBS5129563412,S413624873,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-28 03:15,1,0,0,0,Anthea Barrera Leal,MX-ROO
+OBS5129563413,S413624874,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-28 03:15,1,0,0,0,Efraim Candila Tuyub,MX-ROO
+OBS5131174034,S413765741,shshaw,Sharp-shinned Hawk,Accipiter striatus,L4265640,Camino a Misnébalam,21.1544273,-89.6325964,2026-11-28 06:06,1,1,1,1,Ramón Trinchan Guerra,MX-YUC
+OBS5131927926,S413830399,shshaw,Sharp-shinned Hawk,Accipiter striatus,L4265640,Camino a Misnébalam,21.1544273,-89.6325964,2026-11-28 06:06,1,1,1,1,Alex Sutton,MX-YUC
+OBS5131929521,S413830198,shshaw,Sharp-shinned Hawk,Accipiter striatus,L4265640,Camino a Misnébalam,21.1544273,-89.6325964,2026-11-28 06:06,1,1,1,1,Joey Burant,MX-YUC
+OBS5132567003,S413862968,shshaw,Sharp-shinned Hawk,Accipiter striatus,L4265640,Camino a Misnébalam,21.1544273,-89.6325964,2026-11-28 06:06,1,1,1,1,Sahas Barve,MX-YUC
+OBS5143216388,S414482105,bawhae1,Black-and-white Hawk-Eagle,Spizaetus melanoleucus,L10501433,"Dos NacionesUnnamed Road, Campeche, MX (17.968, -89.344)",17.9683933,-89.3437417,2026-11-28 09:28,1,1,1,0,Claudio Lopez,MX-CAM
+OBS5132719749,S413869260,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-11-28 10:18,1,1,1,1,Corey Callaghan,MX-ROO
+OBS5132804426,S413870032,gycthr,Gray-cheeked Thrush,Catharus minimus,L11202756,Entrada a Laguna Ocom,19.4674551,-88.1026092,2026-11-28 12:00,1,0,0,0,Henrik Mouritsen,MX-ROO
+OBS5132225740,S413848368,larspa,Lark Sparrow,Chondestes grammacus,L875713,Reserva de la Biosfera Ría Celestún--Carretera 12,20.8940859,-90.3865782,2026-11-28 15:04,1,0,0,0,Simon Kiacz,MX-YUC
+OBS5132225775,S413848370,larspa,Lark Sparrow,Chondestes grammacus,L875713,Reserva de la Biosfera Ría Celestún--Carretera 12,20.8940859,-90.3865782,2026-11-28 15:04,1,0,0,0,Donald Brightsmith,MX-YUC
+OBS5132765002,S413870872,larspa,Lark Sparrow,Chondestes grammacus,L17427875,Central Park - Puerto Aventuras,20.5023349,-87.2323913,2026-11-28 15:12,1,1,1,1,Corey Callaghan,MX-ROO
+OBS5132765007,S413870872,easpho,Eastern Phoebe,Sayornis phoebe,L17427875,Central Park - Puerto Aventuras,20.5023349,-87.2323913,2026-11-28 15:12,1,1,1,1,Corey Callaghan,MX-ROO
+OBS5132573438,S413862252,larspa,Lark Sparrow,Chondestes grammacus,L80132154,"Auto selected 20.91733, -90.37849",20.917335,-90.378492,2026-11-28 16:05,1,1,1,1,Nico Adreani,MX-YUC
+OBS5142097844,S414430565,redhea,Redhead,Aythya americana,L1633060,Laguna Cobá,20.4918848,-87.7387905,2026-11-28 16:55,1,0,0,1,Jeremiah Trimble,MX-ROO
+OBS5132034439,S413837977,lbbgul,Lesser Black-backed Gull,Larus fuscus,L5967013,Ruinas de Xaman Ha,20.6189221,-87.0786695,2026-11-28 17:36,1,0,0,0,Scott Loss,MX-ROO
+OBS5132051148,S413838105,lbbgul,Lesser Black-backed Gull,Larus fuscus,L5967013,Ruinas de Xaman Ha,20.6189221,-87.0786695,2026-11-28 17:36,1,0,0,0,Tim O'Connell,MX-ROO
+OBS5136723926,S414149885,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-28 18:20,2,1,1,1,Isabel Priego,MX-ROO
+OBS5137242328,S414177014,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-28 18:20,2,1,1,1,Sandra Chuc,MX-ROO
+OBS5137534153,S414194300,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-28 18:20,2,1,1,1,Fragatas de Chetumal,MX-ROO
+OBS5139114776,S414286952,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-28 18:20,2,1,1,1,Efraim Candila Tuyub,MX-ROO
+OBS5141124330,S414374023,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-28 18:20,2,1,1,1,Anthea Barrera Leal,MX-ROO
+OBS5135862817,S414122514,amhgul1,American Herring Gull,Larus smithsonianus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-29 08:23,1,0,0,0,Scott Loss,MX-ROO
+OBS5135862821,S414122514,lbbgul,Lesser Black-backed Gull,Larus fuscus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-29 08:23,1,0,0,0,Scott Loss,MX-ROO
+OBS5135880793,S414122562,amhgul1,American Herring Gull,Larus smithsonianus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-29 08:23,1,0,0,0,Tim O'Connell,MX-ROO
+OBS5135880797,S414122562,lbbgul,Lesser Black-backed Gull,Larus fuscus,L8085607,Terminal de Ferry - Playa del Carmen,20.620861,-87.0750082,2026-11-29 08:23,1,0,0,0,Tim O'Connell,MX-ROO
+OBS5134895346,S414054456,gowwar,Golden-winged Warbler,Vermivora chrysoptera,L80157201,Camino Tobxila-Sendero pastizal,19.89299,-88.88486,2026-11-29 08:41,1,1,1,0,Luis Trinchan,MX-YUC
+OBS5134901800,S414055785,gowwar,Golden-winged Warbler,Vermivora chrysoptera,L80157201,Camino Tobxila-Sendero pastizal,19.89299,-88.88486,2026-11-29 08:41,1,1,1,0,Sahas Barve,MX-YUC
+OBS5135458626,S414098483,gowwar,Golden-winged Warbler,Vermivora chrysoptera,L80157201,Camino Tobxila-Sendero pastizal,19.89299,-88.88486,2026-11-29 08:41,1,1,1,0,Alex Sutton,MX-YUC
+OBS5135706834,S414114023,gowwar,Golden-winged Warbler,Vermivora chrysoptera,L80157201,Camino Tobxila-Sendero pastizal,19.89299,-88.88486,2026-11-29 08:41,1,1,1,0,Joey Burant,MX-YUC
+OBS5134944429,S414059774,linspa,Lincoln's Sparrow,Melospiza lincolnii,L5913228,Camino de grava entre el Corchito y Estero de Chicxulub,21.2731438,-89.6285449,2026-11-29 09:05,1,1,1,0,Ramón Trinchan Guerra,MX-YUC
+OBS5134394138,S414011937,grygul,Gray Gull,Leucophaeus modestus,L9128744,Puerto de Abrigo de Celestún,20.848,-90.405,2026-11-29 09:31,1,1,1,0,Simon Kiacz,MX-YUC
+OBS5134394161,S414011938,grygul,Gray Gull,Leucophaeus modestus,L9128744,Puerto de Abrigo de Celestún,20.848,-90.405,2026-11-29 09:31,1,1,1,0,Donald Brightsmith,MX-YUC
+OBS5136068740,S414130169,olsfly,Olive-sided Flycatcher,Contopus cooperi,L78487572,"Central Vallarta, Quintana Roo, MX",20.8631019,-87.0491636,2026-11-29 12:38,1,1,1,1,Miguel Cauich Conrado,MX-ROO
+OBS5137822309,S414211306,olsfly,Olive-sided Flycatcher,Contopus cooperi,L78487572,"Central Vallarta, Quintana Roo, MX",20.8631019,-87.0491636,2026-11-29 12:38,1,1,1,1,Oswaldo Adrián (CarpinteroTodoTerreno),MX-ROO
+OBS5137554362,S414195140,meapar,Mealy Amazon,Amazona farinosa,L18583973,Paseo de Montejo,20.9860345,-89.6174856,2026-11-29 15:45,1,1,1,0,Maya Roopnarine,MX-YUC
+OBS5139389145,S414299377,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-29 17:22,1,0,0,0,Anthea Barrera Leal,MX-ROO
+OBS5139389173,S414299378,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-11-29 17:22,1,0,0,0,Efraim Candila Tuyub,MX-ROO
+OBS5138934951,S414275893,westan,Western Tanager,Piranga ludoviciana,L18583973,Paseo de Montejo,20.9860345,-89.6174856,2026-11-30 06:05,1,1,1,0,Jax Nasimok,MX-YUC
+OBS5138934970,S414275895,westan,Western Tanager,Piranga ludoviciana,L18583973,Paseo de Montejo,20.9860345,-89.6174856,2026-11-30 06:05,1,1,1,0,Mark Duchene,MX-YUC
+OBS5138946414,S414276169,westan,Western Tanager,Piranga ludoviciana,L18583973,Paseo de Montejo,20.9860345,-89.6174856,2026-11-30 06:05,1,1,1,0,Emma Dekar,MX-YUC
+OBS5148110982,S414750863,westan,Western Tanager,Piranga ludoviciana,L18583973,Paseo de Montejo,20.9860345,-89.6174856,2026-11-30 06:05,1,1,1,0,Maya Roopnarine,MX-YUC
+OBS5142148532,S414433098,yucwre1,Yucatan Wren,Campylorhynchus yucatanicus,L17193506,Camino Macario Gómez,20.2605227,-87.4921169,2026-11-30 06:29,3,0,0,0,Jeremiah Trimble,MX-ROO
+OBS5142148579,S414433098,stisan,Stilt Sandpiper,Calidris himantopus,L17193506,Camino Macario Gómez,20.2605227,-87.4921169,2026-11-30 06:29,3,0,0,0,Jeremiah Trimble,MX-ROO
+OBS5142148607,S414433098,linspa,Lincoln's Sparrow,Melospiza lincolnii,L17193506,Camino Macario Gómez,20.2605227,-87.4921169,2026-11-30 06:29,1,0,0,0,Jeremiah Trimble,MX-ROO
+OBS5142958129,S414473822,magfri,Magnificent Frigatebird,Fregata magnificens,L5918909,Choco-Story México de Uxmal,20.3640608,-89.7684503,2026-11-30 06:36,1,1,1,0,Víctor Marin perez,MX-YUC
+OBS5138190229,S414236216,rocpig,Rock Pigeon,Columba livia,L11390276,Parque Cancún,21.1180517,-86.8316031,2026-11-30 07:43,2,0,0,0,Miguel Cauich Conrado,MX-ROO
+OBS5138455387,S414250517,rocpig,Rock Pigeon,Columba livia,L11390276,Parque Cancún,21.1180517,-86.8316031,2026-11-30 07:43,2,0,0,0,Lol-ha Caamal Cocom,MX-ROO
+OBS5138295496,S414241172,magfri,Magnificent Frigatebird,Fregata magnificens,L2398932,Zona Arqueológica Uxmal,20.359625,-89.7705531,2026-11-30 08:37,1,1,1,0,Raphaël Nussbaumer,MX-YUC
+OBS5139161594,S414289418,magfri,Magnificent Frigatebird,Fregata magnificens,L2398932,Zona Arqueológica Uxmal,20.359625,-89.7705531,2026-11-30 09:00,1,1,1,0,Tyler Hallman,MX-YUC
+OBS5139161632,S414289419,magfri,Magnificent Frigatebird,Fregata magnificens,L2398932,Zona Arqueológica Uxmal,20.359625,-89.7705531,2026-11-30 09:00,1,1,1,0,Whitney Fleming,MX-YUC
+OBS5139173223,S414290265,magfri,Magnificent Frigatebird,Fregata magnificens,L2398932,Zona Arqueológica Uxmal,20.359625,-89.7705531,2026-11-30 09:00,1,1,1,0,Jaime Chaves,MX-YUC
+OBS5139488743,S414303300,magfri,Magnificent Frigatebird,Fregata magnificens,L2398932,Zona Arqueológica Uxmal,20.359625,-89.7705531,2026-11-30 09:00,1,1,1,0,Alice Scalzo,MX-YUC
+OBS5138445189,S414249399,magfri,Magnificent Frigatebird,Fregata magnificens,L2398932,Zona Arqueológica Uxmal,20.359625,-89.7705531,2026-11-30 09:02,1,1,1,0,Maria Pacheco,MX-YUC
+OBS5146464827,S414663201,linspa,Lincoln's Sparrow,Melospiza lincolnii,L5913228,Camino de grava entre el Corchito y Estero de Chicxulub,21.2731438,-89.6285449,2026-11-30 09:15,1,1,1,0,Thierry Grandmont,MX-YUC
+OBS5153537791,S415067320,linspa,Lincoln's Sparrow,Melospiza lincolnii,L5913228,Camino de grava entre el Corchito y Estero de Chicxulub,21.2731438,-89.6285449,2026-11-30 09:15,1,1,1,0,Christoph Randler,MX-YUC
+OBS5138338998,S414244224,grygul,Gray Gull,Leucophaeus modestus,L80183553,"Puerto Abrigo, Celestún MX-Yuc. 20.85076, -90.40123",20.850765,-90.401227,2026-11-30 11:40,1,1,1,1,Chris Butler,MX-YUC
+OBS5138357882,S414244745,grygul,Gray Gull,Leucophaeus modestus,L80183608,"Puerto Abrigo, Celestún MX-Yuc. 20.85081, -90.40106",20.850813,-90.401062,2026-11-30 11:40,1,1,1,0,Amy Buxton,MX-YUC
+OBS5138492686,S414252644,grygul,Gray Gull,Leucophaeus modestus,L9128744,Puerto de Abrigo de Celestún,20.848,-90.405,2026-11-30 11:42,1,1,1,0,Jason Weckstein,MX-YUC
+OBS5139208782,S414292141,grygul,Gray Gull,Leucophaeus modestus,L9128744,Puerto de Abrigo de Celestún,20.848,-90.405,2026-11-30 11:42,1,1,1,0,Nikolas Orton,MX-YUC
+OBS5140130739,S414323591,grygul,Gray Gull,Leucophaeus modestus,L9128744,Puerto de Abrigo de Celestún,20.848,-90.405,2026-11-30 11:42,1,1,1,0,Michael Tobler,MX-YUC
+OBS5138508944,S414252815,grygul,Gray Gull,Leucophaeus modestus,L9128744,Puerto de Abrigo de Celestún,20.848,-90.405,2026-11-30 11:45,1,1,1,0,Piotr Minias,MX-YUC
+OBS5138508966,S414252816,grygul,Gray Gull,Leucophaeus modestus,L9128744,Puerto de Abrigo de Celestún,20.848,-90.405,2026-11-30 11:45,1,1,1,0,Wioleta Oleś,MX-YUC
+OBS5138508988,S414252819,grygul,Gray Gull,Leucophaeus modestus,L9128744,Puerto de Abrigo de Celestún,20.848,-90.405,2026-11-30 11:45,1,1,1,0,Julia Barczyk,MX-YUC
+OBS5138514034,S414252877,grygul,Gray Gull,Leucophaeus modestus,L9128744,Puerto de Abrigo de Celestún,20.848,-90.405,2026-11-30 11:45,1,1,1,0,Szymon Drobniak,MX-YUC
+OBS5139862150,S414315484,grygul,Gray Gull,Leucophaeus modestus,L9128744,Puerto de Abrigo de Celestún,20.848,-90.405,2026-11-30 11:45,1,1,1,0,Katarzyna Janas,MX-YUC
+OBS5139271330,S414295336,grygul,Gray Gull,Leucophaeus modestus,L80190734,"Puerto Abrigo, Celestún MX-Yuc. (20.8514,-90.4005)",20.851442,-90.400516,2026-11-30 12:39,1,1,1,0,Mike Andersen,MX-YUC
+OBS5139297800,S414295638,grygul,Gray Gull,Leucophaeus modestus,L80190734,"Puerto Abrigo, Celestún MX-Yuc. (20.8514,-90.4005)",20.851442,-90.400516,2026-11-30 12:39,1,1,1,0,Peter Hosner,MX-YUC
+OBS5139313233,S414296308,grygul,Gray Gull,Leucophaeus modestus,L80190734,"Puerto Abrigo, Celestún MX-Yuc. (20.8514,-90.4005)",20.851442,-90.400516,2026-11-30 12:39,1,1,1,0,Fernando Machado-Stredel,MX-YUC
+OBS5138332128,S414243911,grhowl,Great Horned Owl,Bubo virginianus,L79798178,Telecom,18.2769721,-87.8348699,2026-11-30 13:37,2,0,0,0,Elvia Gongora,MX-ROO
+OBS5144532032,S414547510,cregua1,Crested Guan,Penelope purpurascens,L2483193,Reserva de la Biosfera Ría Celestún--Carretera 281/Kinchil-Celestún,20.8564056,-90.3804874,2026-11-30 15:00,1,1,1,0,Carlos jesus Pinto castillo,MX-YUC
+OBS5141047688,S414369584,laplon,Lapland Longspur,Calcarius lapponicus,L17427875,Central Park - Puerto Aventuras,20.5023349,-87.2323913,2026-11-30 15:25,1,1,1,1,Daniel Eslake,MX-ROO
+OBS5139210817,S414292385,amhgul1,American Herring Gull,Larus smithsonianus,L5189892,Parque Fundadores,20.622024,-87.07499,2026-11-30 17:30,4,0,0,0,Alexis Lopez,MX-ROO
+OBS5139283538,S414292385,lbbgul,Lesser Black-backed Gull,Larus fuscus,L5189892,Parque Fundadores,20.622024,-87.07499,2026-11-30 17:30,1,0,0,0,Alexis Lopez,MX-ROO
+OBS5143271437,S414483491,lesroa4,Lesser Roadrunner (Yucatan),Geococcyx velox,L4265439,Hacienda Misnébalam,21.1509796,-89.595083,2026-12-01 06:18,1,1,1,0,Claudio Lopez,MX-YUC
+OBS5141964931,S414421836,grtgra2,Great-tailed Grackle (Great-tailed),Quiscalus mexicanus,L1127535,PN Chankanaab,20.4421721,-86.9942701,2026-12-01 11:30,12,0,0,0,Daniel Bowie,MX-ROO
+OBS5143410181,S414487663,baffal1,Barred Forest-Falcon,Micrastur ruficollis,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,1,0,0,0,Roland Rumm,MX-ROO
+OBS5143410182,S414487663,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,2,1,1,0,Roland Rumm,MX-ROO
+OBS5143428714,S414488319,baffal1,Barred Forest-Falcon,Micrastur ruficollis,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,1,0,0,0,Gil Ewing,MX-ROO
+OBS5143428715,S414488319,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,2,1,1,0,Gil Ewing,MX-ROO
+OBS5144182531,S414522326,baffal1,Barred Forest-Falcon,Micrastur ruficollis,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,1,0,0,0,Theresa Brown,MX-ROO
+OBS5144182532,S414522326,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,2,1,1,0,Theresa Brown,MX-ROO
+OBS5144239381,S414525222,baffal1,Barred Forest-Falcon,Micrastur ruficollis,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,1,0,0,0,Dana Little,MX-ROO
+OBS5144239382,S414525222,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,2,1,1,0,Dana Little,MX-ROO
+OBS5144297240,S414528625,baffal1,Barred Forest-Falcon,Micrastur ruficollis,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,1,0,0,0,Terry Cox,MX-ROO
+OBS5144297241,S414528625,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,2,1,1,0,Terry Cox,MX-ROO
+OBS5145062495,S414589344,baffal1,Barred Forest-Falcon,Micrastur ruficollis,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,1,0,0,0,Stefanie Arthur,MX-ROO
+OBS5145062496,S414589344,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,2,1,1,0,Stefanie Arthur,MX-ROO
+OBS5145912960,S414639853,baffal1,Barred Forest-Falcon,Micrastur ruficollis,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,1,0,0,0,Bill Doyle,MX-ROO
+OBS5145912961,S414639853,gcrwar,Golden-crowned Warbler,Basileuterus culicivorus,L21602828,Carretera Vigia Chico--Km 1-5,19.6037279,-87.9980011,2026-12-01 17:05,2,1,1,0,Bill Doyle,MX-ROO
+OBS5142652297,S414461941,amhgul1,American Herring Gull,Larus smithsonianus,L5189892,Parque Fundadores,20.622024,-87.07499,2026-12-01 17:18,3,0,0,0,Alexis Lopez,MX-ROO
+OBS5142705955,S414464723,amebit,American Bittern,Botaurus lentiginosus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-12-01 17:20,1,1,1,1,Efraim Candila Tuyub,MX-ROO
+OBS5142705978,S414464724,amebit,American Bittern,Botaurus lentiginosus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-12-01 17:20,1,1,1,1,Anthea Barrera Leal,MX-ROO
+OBS5145042969,S414586680,rebmer,Red-breasted Merganser,Mergus serrator,L80038882,"Vía Sin Nombre, Valentín Maya Resort, Quintana Roo",20.7692375,-86.9491196,2026-12-02 07:28,2,1,1,1,Dawn Millen,MX-ROO
+OBS5144549017,S414548536,bugtan,Blue-gray Tanager,Thraupis episcopus,L221424,Isla Cozumel,20.3983115,-86.961937,2026-12-02 07:55,2,1,1,0,Elvis Jimenez,MX-ROO
+OBS5144860249,S414573368,lbbgul,Lesser Black-backed Gull,Larus fuscus,L80229553,Costa-Ferry,20.621351,-87.074769,2026-12-02 09:56,1,0,0,0,Maria Chuc,MX-ROO
+OBS5144860255,S414573368,amhgul1,American Herring Gull,Larus smithsonianus,L80229553,Costa-Ferry,20.621351,-87.074769,2026-12-02 09:56,2,0,0,0,Maria Chuc,MX-ROO
+OBS5147466183,S414702553,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-12-03 04:28,2,1,1,1,Efraim Candila Tuyub,MX-ROO
+OBS5147466184,S414702554,grhowl,Great Horned Owl,Bubo virginianus,L31826387,Parque Nacional Arrecifes de Xcalak,18.268765,-87.835697,2026-12-03 04:28,2,1,1,1,Anthea Barrera Leal,MX-ROO
+OBS5148472117,S414776380,rottan1,Rose-throated Tanager,Piranga roseogularis,L78749323,Camino Entre Hacienda Santa Cruz Y Sascabera MAPSA,20.8794658,-89.6463258,2026-12-03 06:29,1,1,1,1,Jax Nasimok,MX-YUC
+OBS5151559110,S414952089,amwpel,American White Pelican,Pelecanus erythrorhynchos,L56410307,Lagunas de Kanasín,20.9124082,-89.5599277,2026-12-04 08:40,1,1,1,0,Scott Loss,MX-YUC
+OBS5154634979,S415153285,brnboo,Brown Booby,Sula leucogaster,L80305503,"Auto selected 24.61241, -89.46545",24.61241,-89.465449,2026-12-04 09:06,1,1,1,0,Nancy Lacy,MX-YUC
+OBS5156869143,S415343726,brnboo,Brown Booby,Sula leucogaster,L80305503,"Auto selected 24.61241, -89.46545",24.61241,-89.465449,2026-12-04 09:06,1,1,1,0,Anonymous eBirder,MX-YUC
+OBS5151850442,S414974579,bugtan,Blue-gray Tanager,Thraupis episcopus,L43778592,Parque Andres Quintana Roo,20.5039477,-86.9559448,2026-12-04 11:35,1,1,1,0,Elvis Jimenez,MX-ROO
+OBS5152543690,S415019561,bugtan,Blue-gray Tanager,Thraupis episcopus,L43778592,Parque Andres Quintana Roo,20.5039477,-86.9559448,2026-12-04 11:35,1,1,1,0,Gabe Hargrove,MX-ROO
+OBS5155356938,S415233868,rinkin1,Ringed Kingfisher,Megaceryle torquata,L76268268,Laguna Milagro,21.1017144,-86.9147838,2026-12-05 07:23,1,0,0,0,Miguel Cauich Conrado,MX-ROO
+OBS5155375391,S415235327,rinkin1,Ringed Kingfisher,Megaceryle torquata,L76268268,Laguna Milagro,21.1017144,-86.9147838,2026-12-05 07:23,1,0,0,0,Aurora Paulina Razo Castañeda,MX-ROO
+OBS5156401179,S415319008,redhea,Redhead,Aythya americana,L57405990,Laguna Cobá MX-Q. Roo.,20.489362,-87.737523,2026-12-05 08:07,2,0,0,0,PAU COBÁ by G.Castillo,MX-ROO
+OBS5155555837,S415249971,willet2,Saltmarsh Willet,Tringa semipalmata,L296832,Puerto de Abrigo de Chuburná Puerto,21.2456842,-89.8413993,2026-12-05 09:31,2,0,0,0,Javier Salgado-Ortiz,MX-YUC
+OBS5155598323,S415254253,baleag,Bald Eagle,Haliaeetus leucocephalus,L6618592,Carretera Chuburna-Sierra Papacal,21.236942,-89.828421,2026-12-05 12:21,1,1,1,0,Edgard David Mason-Romo,MX-YUC
+OBS5155662480,S415258945,baleag,Bald Eagle,Haliaeetus leucocephalus,L6618592,Carretera Chuburna-Sierra Papacal,21.236942,-89.828421,2026-12-05 12:21,1,1,1,0,Beatriz Casillas,MX-YUC
+OBS5155856609,S415272695,amhgul1,American Herring Gull,Larus smithsonianus,L8377699,Ferry Playa del Carmen--Cozumel,20.5731077,-87.0142328,2026-12-05 13:11,1,0,0,1,Jack Bechtel,MX-ROO
+OBS5156383833,S415317055,baleag,Bald Eagle,Haliaeetus leucocephalus,L290330,Carretera Sierra Papacal-Chuburná,21.2320413,-89.8286766,2026-12-05 13:25,1,1,1,1,Luis Trinchan,MX-YUC
+OBS5156383871,S415317057,baleag,Bald Eagle,Haliaeetus leucocephalus,L290330,Carretera Sierra Papacal-Chuburná,21.2320413,-89.8286766,2026-12-05 13:25,1,1,1,1,Ramón Trinchan Guerra,MX-YUC
+OBS5156453608,S415321953,baleag,Bald Eagle,Haliaeetus leucocephalus,L290330,Carretera Sierra Papacal-Chuburná,21.2320413,-89.8286766,2026-12-05 13:25,1,1,1,1,Rolando Tomas Pasos Pérez,MX-YUC
+OBS5157015483,S415348525,baleag,Bald Eagle,Haliaeetus leucocephalus,L290330,Carretera Sierra Papacal-Chuburná,21.2320413,-89.8286766,2026-12-05 13:25,1,1,1,1,Luis Francisco Mut,MX-YUC
+OBS5156365719,S415316401,grefla2,American Flamingo,Phoenicopterus ruber,L1400619,Complejo Turístico Iberostar Paraíso,20.7593298,-86.9613576,2026-12-05 16:35,5,0,0,0,Valeria Muñoz-López,MX-ROO

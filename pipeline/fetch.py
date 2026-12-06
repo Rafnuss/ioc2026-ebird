@@ -9,7 +9,8 @@ Steps (each can be run alone, see ``python -m pipeline --help``):
              municipality and location when eBird's 200-per-request cap is hit)
 * checklists full content of every checklist in the feed
 * history    checklist feed of the year before the window (who is a "regular")
-* notable    eBird's notable (rare) sightings of the last 30 days
+* notable    eBird's notable (rare) sightings: the API only gives the last 30 days, so
+             every sighting is also kept in data/notable_archive.csv (committed)
 """
 
 from __future__ import annotations
@@ -20,8 +21,8 @@ import logging
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from .config import (CONFIG, REF_DIR, STATES, TZ, WINDOW_START, daterange, today_local,
-                     window_dates)
+from .config import (CONFIG, DATA_DIR, REF_DIR, STATES, TZ, WINDOW_START, daterange,
+                     today_local, window_dates)
 from .db import connect, set_meta, upsert
 from .ebird import EBird, EBirdError
 
@@ -455,8 +456,22 @@ def history(api: EBird) -> None:
 
 
 # --------------------------------------------------------------------- notable --
+NOTABLE_ARCHIVE = DATA_DIR / "notable_archive.csv"
+NOTABLE_COLS = ["obs_id", "sub_id", "species_code", "com_name", "sci_name", "loc_id", "loc_name",
+                "lat", "lng", "obs_dt", "how_many", "obs_valid", "obs_reviewed", "has_media",
+                "user_display_name", "subnational1"]
+
+
 def notable(api: EBird) -> None:
+    """eBird only serves the last 30 days of notable sightings. Older ones come from the
+    archive file, which this step rewrites from the database after each fetch, so a fresh
+    machine (or a lost CI cache) still has the whole window."""
     con = connect()
+    if NOTABLE_ARCHIVE.exists():
+        with open(NOTABLE_ARCHIVE, newline="") as f:
+            old = [{k: (v if v != "" else None) for k, v in r.items()} for r in csv.DictReader(f)]
+        upsert(con, "notable", old)
+        log.info("notable: %d sightings from the archive", len(old))
     rows, ok = [], True
     for st in STATES:
         res = api.notable(st, back=30)
@@ -481,6 +496,13 @@ def notable(api: EBird) -> None:
     upsert(con, "notable", rows)
     con.commit()
     log.info("notable: %d sightings", len(rows))
+    keep = con.execute(f"SELECT {','.join(NOTABLE_COLS)} FROM notable WHERE substr(obs_dt, 1, 10) >= ? "
+                       "ORDER BY obs_dt, obs_id", (WINDOW_START.isoformat(),)).fetchall()
+    with open(NOTABLE_ARCHIVE, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(NOTABLE_COLS)
+        w.writerows(keep)
+    log.info("notable: archive holds %d sightings since %s", len(keep), WINDOW_START)
 
 
 def stamp() -> None:

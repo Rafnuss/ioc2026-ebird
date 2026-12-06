@@ -28,7 +28,9 @@ API responses are cached in `data/raw/`. A day is refetched every 2 hours for 4 
 then once a day until 21 days after it (attendees upload their backlog after flying
 home), then one last time. Checklists that disappear from the feed (deleted, or moved
 to another date) are dropped. Notable sightings of the last 29 days are replaced on every
-run, so records eBird rejects drop out.
+run, so records eBird rejects drop out. eBird only serves the last 30 days of notable sightings, so
+every sighting since the window start is also written to `data/notable_archive.csv` (committed)
+and read back before each fetch.
 
 ### Working around the 200-checklist cap
 

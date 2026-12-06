@@ -1,5 +1,6 @@
-# Refresh the eBird data every 3 hours during the congress window and deploy
-# the static site to GitHub Pages.
+# Refresh the eBird data once a day and deploy the static site to GitHub Pages. A push
+# to main only redeploys the committed data (no eBird requests); "Run workflow" by hand
+# fetches like the daily run.
 #
 # Needs: a repository secret EBIRD_API_KEY, and Pages enabled with
 # "Source: GitHub Actions" (Settings → Pages). Until Pages is enabled every run
@@ -8,7 +9,7 @@ name: Update data and deploy
 
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "17 8 * * *"   # 08:17 UTC = 02:17 in Mérida, after the day's uploads
   workflow_dispatch:
   push:
     branches: [main]
@@ -70,7 +71,9 @@ jobs:
           # Keep refreshing until three weeks after the window closes: attendees upload
           # their backlog after flying home (see SETTLE_DAYS in pipeline/fetch.py).
           end=$(python -c "import tomllib;print(tomllib.load(open('config.toml','rb'))['event']['window_end'])")
-          if [ -z "$EBIRD_API_KEY" ]; then
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "Push: deploying the committed data as is (the daily run fetches)."
+          elif [ -z "$EBIRD_API_KEY" ]; then
             echo "No EBIRD_API_KEY secret: deploying the committed data as is."
           elif [ "$(date -u +%F)" \> "$(date -u -d "$end + 22 days" +%F)" ]; then
             echo "Window closed: deploying the committed data as is."
@@ -80,10 +83,11 @@ jobs:
 
       - name: Commit refreshed data
         run: |
-          if [ -n "$(git status --porcelain site/data)" ]; then
+          # site data, and the archive of notable sightings (eBird only serves 30 days)
+          if [ -n "$(git status --porcelain site/data data/notable_archive.csv)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add site/data
+            git add site/data data/notable_archive.csv
             git commit -m "Refresh eBird data $(date -u +'%Y-%m-%d %H:%M') UTC"
             git pull --rebase --autostash && git push
           fi
