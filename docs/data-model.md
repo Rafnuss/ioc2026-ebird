@@ -11,7 +11,7 @@ Everything lives in one SQLite file, `data/ioc2026.sqlite` (not committed, rebui
 | `region` | state / municipality of the peninsula | `ref/region/list/subnational2/{state}` |
 | `location` | location seen in a checklist feed | `product/lists` (embedded `loc`) |
 | `hotspot` | eBird hotspot in the peninsula | `ref/hotspot/{state}` |
-| `region_species` | species ever recorded in a region (peninsula states, MX, US, CA, every European country) | `product/spplist/{region}` |
+| `region_species` | species ever recorded in a region (peninsula states, MX) | `product/spplist/{region}` |
 | `specialty` | Yucatán Peninsula / Cozumel speciality (from `data/reference/yucatan_specialties.csv`; `not_counted` gives why a species is shown but left out of the score: `sensitive` (hidden by eBird) or `possibly extinct`) | matched on the taxonomy |
 | `feed` | checklist submission listed in the daily feed. `in_window = 1` for the congress window, `0` for the 12-month look-back | `product/lists/{region}/{y}/{m}/{d}` |
 | `checklist` | full checklist of the window, incl. eBird `group_id` of shared checklists and whether Merlin Sound ID ran (`merlin_sound`) | `product/checklist/view/{subId}` |
@@ -20,7 +20,7 @@ Everything lives in one SQLite file, `data/ioc2026.sqlite` (not committed, rebui
 | `daily_species` | species detected in a state on a day (this year and baseline years) | `data/obs/{region}/historic/{y}/{m}/{d}` |
 | `top100` | contributor in eBird's daily top 100 (gives `user_id` and profile handle) | `product/top100/{region}/{y}/{m}/{d}` |
 | `notable` | sighting flagged by eBird's regional filters (last 30 days) | `data/obs/{region}/recent/notable` |
-| `meta` | key/value: `fetched_at`, `built_at`, `parse_version`, data-completeness flags (`has_history`, `has_baseline`, `lifer_lists_complete`) | |
+| `meta` | key/value: `fetched_at`, `built_at`, `parse_version`, data-completeness flags (`has_history`, `has_baseline`) | |
 
 ### Refresh policy
 
@@ -47,7 +47,7 @@ footer of the site reports coverage against eBird's own daily contributor counts
 | `d_obs` | one row per checklist and species: subspecies groups, forms, intergrades and domestic types count for their species; spuhs, slashes and hybrids are dropped; an explicit count of 0 (looked for, not found) and escapees (exotic category `X`) are left out |
 | `d_checklist` | checklist + location, distance to the venue, species and bird counts, `event_key` (eBird group id of shared checklists, else location + start + protocol + duration + distance), `event_size`, minutes overlapping talk sessions, congress-day flag |
 | `d_observer` | per observer: checklists, complete checklists, unique events, shared checklists, hours, km, days, species, specialities, checklists near the venue, look-back checklists, photos / recordings / videos, Merlin checklists, eBird profile, **role** |
-| `d_species` | per species: checklists, complete checklists, observers, attendees, max/total count, photos / recordings / videos, breeding records, first record and observer, speciality status, lifer flags (`not_in_aba`, `not_in_europe`), eBird notable flag |
+| `d_species` | per species: checklists, complete checklists, observers, attendees, max/total count, photos / recordings / videos, breeding records, first record and observer, speciality status, eBird notable flag |
 
 ### Roles
 
@@ -71,9 +71,6 @@ footer of the site reports coverage against eBird's own daily contributor counts
 * `attendee_review.csv`: birders checked by hand (`attendee`, `visitor`, `local`, or
   `not_listed` for a wrong programme match), with the evidence.
 * `yucatan_specialties.csv`: the 19 specialities (12 peninsula endemics, 4 Cozumel endemics, 3 near-endemics) and why any is left out of the score.
-* `lifer_overrides.csv`: species that appear on eBird's US/Canada or European country lists
-  only because of escapes or domestic birds (Yucatan Jay in the US, Harris's Hawk in Spain).
-  They still count as lifers (`not_in_aba`, `not_in_europe`).
 
 ### Attendee data set
 
@@ -119,5 +116,5 @@ default) and **congress** ("congress days only": the first day from `congress_st
 | `obs` | observations, columnar with offsets per checklist: `off, sp, n` (`-1` = X) |
 | `media` | `[observation index, photos, audio, video]` |
 | `notable` | `[checklist index, species index]` flagged by eBird |
-| `species` | `{c, en, sci, fam, famSci, ord, hp, hy, st (speciality status), nc (not scored), aba / eu (lifer for North America / Europe), nb (eBird notable in the window), val (in eBird's 2026 records), img, page (illustration)}` |
+| `species` | `{c, en, sci, fam, famSci, ord, hp, hy, st (speciality status), nc (not scored), nb (eBird notable in the window), val (in eBird's 2026 records), img, page (illustration)}` |
 | `tree` | Newick string of eBird codes |

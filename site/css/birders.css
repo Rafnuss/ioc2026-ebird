@@ -39,7 +39,21 @@
 .bd-sugg li.bd-sugg-none { cursor: default; }
 #bd-me .me-name { margin-top: 14px; font-size: 28px; line-height: 1.1; }
 .bd-prof { font-family: Inter, system-ui, sans-serif; font-weight: 500; }
-#bd-me .me-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+#bd-me .me-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+#bd-me .me-box { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 2px; background: var(--surface-2); border: 1px solid transparent; border-radius: 12px; padding: 9px 11px 8px; min-width: 0; }
+#bd-me .me-box:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+#bd-me .me-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#bd-me .me-box[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+#bd-me .me-rank { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bd-me .me-rank b { color: var(--accent); font-weight: 700; }
+.bd-ml { display: inline-flex; margin: 2px 0 12px; font-weight: 600; color: var(--accent); }
+.bd-lb li.pick { cursor: pointer; border-radius: 8px; }
+.bd-lb li.pick:hover { background: var(--surface-2); }
+.bd-records .record { position: relative; overflow: hidden; }
+.bd-records .record.has-img { padding-right: 96px; }
+.bd-records .rec-img { position: absolute; right: 8px; top: 50%; transform: translateY(-50%) rotate(-4deg); width: 84px; height: 84px; display: grid; place-items: center; transition: transform 0.2s; }
+.bd-records .record:hover .rec-img { transform: translateY(-54%) rotate(3deg) scale(1.06); }
+.bd-records .rec-img .sticker { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
 #bd-me .me-grid .stat .value { font-size: 28px; }
 #bd-me .me-grid .stat .value small { font-size: 0.55em; color: var(--ink-3); font-weight: 600; }
 #bd-me .me-grid .stat .label { font-size: 12.5px; }

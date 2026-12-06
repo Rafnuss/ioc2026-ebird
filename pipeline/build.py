@@ -296,14 +296,7 @@ def build() -> None:
              con.execute("SELECT COUNT(*) FROM d_checklist WHERE attendee_list > 0").fetchone()[0], n_anon)
 
     # ---- species ------------------------------------------------------------------
-    lif = CONFIG["lifers"]
-    aba = ",".join(f"'{r}'" for r in lif["aba"])
-    eur = ",".join(f"'{r}'" for r in lif["europe"])
     con.execute("DROP TABLE IF EXISTS lifer_override")
-    con.execute("CREATE TABLE lifer_override (species_code TEXT, area TEXT)")
-    with open(REF_DIR / "lifer_overrides.csv", newline="") as f:
-        con.executemany("INSERT INTO lifer_override VALUES (?, ?)",
-                        [(r["species_code"], r["area"]) for r in csv.DictReader(f)])
     con.execute("DROP TABLE IF EXISTS d_species")
     con.execute(f"""
     CREATE TABLE d_species AS
@@ -332,14 +325,6 @@ def build() -> None:
            COUNT(DISTINCT CASE WHEN x.subnational2 = '{host}' THEN x.sub_id END) AS n_merida,
            GROUP_CONCAT(DISTINCT x.subnational1) AS states,
            sp.status AS specialty,
-           -- eBird country lists include escapes (Yucatan Jay in the US, Harris's Hawk in Spain):
-           -- data/reference/lifer_overrides.csv says which ones don't count
-           ((SELECT COUNT(*) FROM region_species r WHERE r.species_code = x.species_code
-              AND r.region IN ({aba})) = 0
-            OR x.species_code IN (SELECT species_code FROM lifer_override WHERE area = 'aba')) AS not_in_aba,
-           ((SELECT COUNT(*) FROM region_species r WHERE r.species_code = x.species_code
-              AND r.region IN ({eur})) = 0
-            OR x.species_code IN (SELECT species_code FROM lifer_override WHERE area = 'europe')) AS not_in_europe,
            -- notable rows can carry subspecies codes: roll them up like d_obs
            EXISTS (SELECT 1 FROM notable n JOIN taxonomy tn ON tn.species_code = n.species_code
               WHERE COALESCE(CASE WHEN tn.category = 'species' THEN tn.species_code END, tn.report_as) = x.species_code
@@ -358,17 +343,13 @@ def build() -> None:
     con.executemany("UPDATE d_species SET first_observer = ?, first_dt = ? WHERE species_code = ?",
                     [(who, when, k) for k, (who, when) in first.items()])
 
-    missing = [r for r in lif["aba"] + lif["europe"] if not con.execute(
-        "SELECT 1 FROM region_species WHERE region = ? LIMIT 1", (r,)).fetchone()]
-    if missing:
-        log.warning("no species list for %s: lifer flags are overstated", ", ".join(missing))
     has_baseline = con.execute(
         "SELECT COUNT(*) FROM daily_species WHERE substr(date, 1, 4) <> ?",
         (str(WINDOW_START.year),)).fetchone()[0] > 0
     _attendee_trips(con)
     set_meta(con, "has_history", int(has_history))
     set_meta(con, "has_baseline", int(has_baseline))
-    set_meta(con, "lifer_lists_complete", int(not missing))
+    con.execute("DELETE FROM meta WHERE key = 'lifer_lists_complete'")
 
     set_meta(con, "built_at", dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
     con.commit()

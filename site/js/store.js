@@ -23,7 +23,7 @@ export const METRICS = {
   birders: { label: "Birders", unit: "birders" },
   hours: { label: "Hours", unit: "person-hours" },
   birds: { label: "Birds counted", unit: "birds" },
-  km: { label: "Kilometres", unit: "km walked" },   // once per outing, like birds
+  km: { label: "Kilometres", unit: "km travelled" },   // once per outing, like birds
 };
 
 export async function load() {
@@ -215,14 +215,15 @@ export function view(scope) {
     for (const i of idx) {
       const o = D.cl.obs[i];
       let x = st[o];
-      if (!x) x = st[o] = { i: o, n: 0, comp: 0, species: new Set(), hours: 0, km: 0, days: new Set(), events: new Set(), media: 0, best: i, first: i, last: i, merlin: 0 };
+      if (!x) x = st[o] = { i: o, n: 0, comp: 0, species: new Set(), hours: 0, km: 0, birds: 0, days: new Set(), events: new Set(), media: 0, mediaSp: new Set(), best: i, first: i, last: i, merlin: 0 };
       x.n++;
       x.comp += D.cl.comp[i];
       for (let k = D.obs.off[i]; k < D.obs.off[i + 1]; k++) {
         x.species.add(D.obs.sp[k]);
         const md = D.mediaByObs.get(k);
-        if (md) x.media += md[0] + md[1] + md[2];
+        if (md && md[0] + md[1] + md[2] > 0) { x.media += md[0] + md[1] + md[2]; x.mediaSp.add(D.obs.sp[k]); }
       }
+      x.birds += clBirds(i);
       x.hours += clHours(i);
       x.km += clBirdingKm(i);
       x.days.add(D.cl.day[i]);
@@ -235,7 +236,7 @@ export function view(scope) {
       if (!x) continue;
       x.nsp = x.species.size;
       x.spec = D.specialties.filter((s) => counted(s) && x.species.has(s));
-      x.neo = [...x.species].filter((s) => D.species[s].aba && D.species[s].eu).length;
+      x.mediasp = x.mediaSp.size;
       x.ndays = x.days.size;
     }
     return st;

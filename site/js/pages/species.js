@@ -25,8 +25,6 @@ const FILTERS = {
   all: { label: "All", ok: () => true },
   spec: { label: "Specialities", ok: (s) => !!D.species[s].st },
   rare: { label: "eBird rarities", ok: (s, x) => isRare(s, x) },
-  aba: { label: "Lifers for N. America", ok: (s) => !!D.species[s].aba },
-  eu: { label: "Lifers for Europe", ok: (s) => !!D.species[s].eu },
 };
 const STATUS = { endemic: ["Endemic", "endemic"], "near-endemic": ["Near-endemic", "endemic"], cozumel: ["Cozumel endemic", "cozumel"] };
 const TOP = 30, TWITCH_LABELS = 12;
@@ -118,8 +116,6 @@ function badges(s, x) {
   const sp = D.species[s], out = [];
   if (sp.st) out.push(`<span class="badge ${STATUS[sp.st][1]}">${STATUS[sp.st][0]}</span>`);
   if (isRare(s, x)) out.push(`<span class="badge rare">eBird rarity</span>`);
-  if (sp.aba) out.push(`<span class="badge lifer" title="Not on the ABA area list">Lifer N. America</span>`);
-  if (sp.eu) out.push(`<span class="badge lifer" title="Not on the European lists">Lifer Europe</span>`);
   if (sp.nc) out.push(`<span class="badge" title="${esc(sp.nc)}: shown but not scored">Not scored</span>`);
   return out.join("");
 }
@@ -430,8 +426,7 @@ export function info({ scope }) {
   <b>Birders</b>, how many attendees reported it (Anonymous eBirder lists add checklists, never birders);
   <b>Individuals</b>, the birds counted, taking the highest count per outing so that a flock on a shared checklist counts once (species marked "X" add nothing);
   <b>Twitch score</b> and <b>Rarity</b>, see below; <b>Media</b>, photos, audio and video attached in eBird.
-  Filters: <b>Specialities</b> (endemics and near-endemics of the Yucatán Peninsula and Cozumel); <b>eBird rarities</b> (in eBird's notable feed during the trip window and reported on fewer than 1 in 5 of these dates in earlier years: eBird also flags high counts and unusual places for common birds);
-  <b>Lifers for N. America</b> / <b>Europe</b>, species absent from the ABA-area list or from the European lists, so new for most birders from there. Click any bar, tile, dot, tree tip or species name to open its card.</p>
+  Filters: <b>Specialities</b> (endemics and near-endemics of the Yucatán Peninsula and Cozumel); <b>eBird rarities</b> (in eBird's notable feed during the trip window and reported on fewer than 1 in 5 of these dates in earlier years: eBird also flags high counts and unusual places for common birds). Click any bar, tile, dot, tree tip or species name to open its card.</p>
   <h3>Rarity and twitches</h3>
   <p>The historical reporting rate is the share of dates in the same calendar window of ${(m.base_years || []).length ? `${m.base_years[0]}–${m.base_years[m.base_years.length - 1]}` : "earlier years"} on which anyone reported the species on eBird anywhere in the Yucatán Peninsula.
   <b>Rarity</b> is how surprising a species is in bits: log<sub>2</sub>(1 / rate). A species reported every day scores 0 bits, one reported on 1 day in 8 scores 3 bits; never-reported species are floored at half a day (${fmt1(Math.log2(2 * (nDays(scope))))} bits) so they don't score infinity.

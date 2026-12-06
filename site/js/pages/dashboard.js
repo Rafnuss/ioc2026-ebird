@@ -17,7 +17,7 @@ const NOTE = {
   birders: () => "attendees with a checklist",
   hours: () => "person-hours in the field",
   birds: () => "once per outing",
-  km: () => "walked while birding",
+  km: () => "travelled while birding",
 };
 
 function state(ctx) {

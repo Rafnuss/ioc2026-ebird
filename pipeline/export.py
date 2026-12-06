@@ -189,13 +189,6 @@ def export() -> None:
                                  WHERE substr(date,1,4) <> ? GROUP BY 1""", (year,)).fetchall())
     validated = {r[0] for r in con.execute(
         "SELECT DISTINCT species_code FROM daily_species WHERE substr(date,1,4) = ?", (year,))}
-    lif = CONFIG["lifers"]
-    in_area = {}
-    for area, regs in (("aba", lif["aba"]), ("europe", lif["europe"])):
-        ok = {r[0] for r in con.execute(
-            f"SELECT DISTINCT species_code FROM region_species WHERE region IN ({','.join('?' * len(regs))})", regs)}
-        ok -= {r[0] for r in con.execute("SELECT species_code FROM lifer_override WHERE area = ?", (area,))}
-        in_area[area] = ok
     notable_sp = {r[0] for r in con.execute(f"""
         SELECT DISTINCT COALESCE(CASE WHEN t.category = 'species' THEN t.species_code END, t.report_as)
         FROM notable n JOIN taxonomy t ON t.species_code = n.species_code
@@ -222,10 +215,6 @@ def export() -> None:
             s["st"] = specd[c]["status"]
             if specd[c]["not_counted"]:
                 s["nc"] = specd[c]["not_counted"]
-        if c not in in_area["aba"]:
-            s["aba"] = 1
-        if c not in in_area["europe"]:
-            s["eu"] = 1
         if c in notable_sp:
             s["nb"] = 1
         if c in validated:
@@ -281,7 +270,6 @@ def export() -> None:
                       "participants": sum(1 for _ in open(REF_DIR / "ioc_participants.csv")) - 1,
                       "anonymous_lists": sum(1 for o in cl["obs"] if o == 0)},
         "has_baseline": pen_days > 0,
-        "lifer_lists_complete": one(con, "SELECT value FROM meta WHERE key='lifer_lists_complete'") == "1",
     }
     out = {"meta": meta, "days": days, "observers": observers, "locs": locs, "counties": counties,
            "protocols": protos, "methods": methods, "cl": cl, "obs": obs, "media": media,

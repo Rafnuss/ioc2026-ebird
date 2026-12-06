@@ -96,12 +96,6 @@ years = [2019, 2020, 2021, 2022, 2023, 2024, 2025]
 # Observers seen in the Peninsula in this many days before the window are "regulars".
 lookback_days = 365
 
-[lifers]
-# eBird region lists used for the "lifer-o-meter": species never recorded there
-# are near-certain lifers for birders from those places.
-aba = ["US", "CA"]
-europe = ["AL","AD","AT","BY","BE","BA","BG","HR","CY","CZ","DK","EE","FO","FI","FR","DE","GI","GR","HU","IS","IE","IT","LV","LI","LT","LU","MT","MD","MC","ME","NL","MK","NO","PL","PT","RO","SM","RS","SK","SI","ES","SE","CH","UA","GB"]
-
 [api]
 base = "https://api.ebird.org/v2"
 # Environment variable holding the eBird API key (never commit the key itself).

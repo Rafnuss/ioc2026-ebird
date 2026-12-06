@@ -36,7 +36,6 @@
 .spc-badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }
 .spc-badges:empty { display: none; }
 .badge.rare { color: var(--rufous); border-color: color-mix(in srgb, var(--rufous) 50%, transparent); }
-.badge.lifer { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
 .spc-links { font-size: 13px; margin-top: 4px; }
 .spc-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 @container (max-width: 520px) { .spc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

@@ -9,7 +9,7 @@ export const title = "Data";
 const PROTO = { P20: "Incidental", P21: "Stationary", P22: "Traveling", P23: "Area", P33: "Banding", P54: "Nocturnal flight call", P60: "Pelagic", P62: "Historical" };
 const METHOD = { ebird_ios: "iPhone app", ebird_android: "Android app", ebird_web: "Website" };
 const STATUS = { endemic: "endemic", "near-endemic": "near-endemic", cozumel: "Cozumel" };
-const FILTERS = [["all", "All"], ["spec", "Specialities"], ["rare", "eBird rarities"], ["aba", "Lifers for N. America"], ["eu", "Lifers for Europe"]];
+const FILTERS = [["all", "All"], ["spec", "Specialities"], ["rare", "eBird rarities"]];
 
 // table state (kept while browsing; not in the URL)
 const T = { sort: "tax", dir: 1, filter: "all", q: "" };
@@ -169,8 +169,6 @@ const flagsOf = (sp, x, rare) => [
   sp.st ? `<span class="flag end">${STATUS[sp.st] || sp.st}</span>` : "",
   sp.nc ? `<span class="flag" title="Shown but not scored (hidden by eBird or possibly extinct)">not scored</span>` : "",
   rare ? `<span class="flag rare" title="Flagged by eBird on ${x.notable} attendee checklist${x.notable > 1 ? "s" : ""}, and seldom reported on these dates">rarity</span>` : "",
-  sp.aba ? `<span class="flag" title="Not found in North America (ABA area)">NA lifer</span>` : "",
-  sp.eu ? `<span class="flag" title="Not found in Europe">EU lifer</span>` : "",
 ].join("");
 
 const COLS = [
@@ -196,7 +194,7 @@ function tableRows(ctx) {
   const q = T.q.trim().toLowerCase();
   const f = T.filter;
   return rows.filter((r) =>
-    (f === "all" || (f === "spec" && r.sp.st) || (f === "rare" && isRare(r.s, r.x, V.scope)) || (f === "aba" && r.sp.aba) || (f === "eu" && r.sp.eu)) &&
+    (f === "all" || (f === "spec" && r.sp.st) || (f === "rare" && isRare(r.s, r.x, V.scope))) &&
     (!q || r.sp.en.toLowerCase().includes(q) || r.sp.sci.toLowerCase().includes(q) || r.sp.fam.toLowerCase().includes(q) || r.sp.famSci.toLowerCase().includes(q)));
 }
 
@@ -244,9 +242,9 @@ function csv(ctx) {
   const rows = sortRows(tableRows(ctx));
   const r3 = (v) => (v == null ? "" : Math.round(v * 1000) / 1000);
   downloadCsv(`ioc2026-ebird-species-${ctx.scope}.csv`,
-    ["taxon_order", "common_name", "scientific_name", "family", "checklists", "reporting_rate", "birders", "individuals", "first_report", "historical_rate", "rarity_bits", "speciality", "ebird_rarity", "lifer_north_america", "lifer_europe", "species_code"],
+    ["taxon_order", "common_name", "scientific_name", "family", "checklists", "reporting_rate", "birders", "individuals", "first_report", "historical_rate", "rarity_bits", "speciality", "ebird_rarity", "species_code"],
     rows.map((r) => [r.tax, r.sp.en, r.sp.sci, r.sp.famSci, r.x.n, r3(r.x.rate), r.x.nb, r.x.ind, clDate(r.x.first), r3(r.hist), r3(r.x.bits),
-      r.sp.st || "", isRare(r.s, r.x, ctx.scope) ? 1 : 0, r.sp.aba ? 1 : 0, r.sp.eu ? 1 : 0, r.sp.c]));
+      r.sp.st || "", isRare(r.s, r.x, ctx.scope) ? 1 : 0, r.sp.c]));
 }
 
 // ---- who is counted ---------------------------------------------------------------------------
@@ -320,5 +318,5 @@ export function info({ D }) {
   <h3>Charts</h3>
   <p>Protocols are eBird's: traveling (moving, with a distance), stationary (one spot) and incidental (birds noted while doing something else; never complete for reporting rates). Checklist length uses the duration entered, so incidental lists are left out. Checklists per attendee leaves out anonymous lists.</p>
   <h3>All species</h3>
-  <p>Every species reported in the selected scope, in eBird/Clements taxonomic order. <b>Rate</b>: share of complete checklists that report it. <b>Individuals</b>: the highest count per outing, added up over outings, so a flock on a shared list counts once. <b>Earlier years</b>: share of days on which it was reported on these dates in earlier years (Yucatán state for the congress scope, the whole peninsula for the trip). <b>Rarity</b> in bits is log2(1 / that share): 1 bit for a bird reported every other day, 5 bits for one in 32 days. <b>Rarity flag</b>: eBird flagged it on an attendee checklist in this scope and it was reported on fewer than 1 in 5 of these dates in earlier years (eBird also flags big counts and odd places for common birds). <b>NA / EU lifer</b>: not on the North American (ABA area) or European list. The CSV holds the rows shown.</p>`;
+  <p>Every species reported in the selected scope, in eBird/Clements taxonomic order. <b>Rate</b>: share of complete checklists that report it. <b>Individuals</b>: the highest count per outing, added up over outings, so a flock on a shared list counts once. <b>Earlier years</b>: share of days on which it was reported on these dates in earlier years (Yucatán state for the congress scope, the whole peninsula for the trip). <b>Rarity</b> in bits is log2(1 / that share): 1 bit for a bird reported every other day, 5 bits for one in 32 days. <b>Rarity flag</b>: eBird flagged it on an attendee checklist in this scope and it was reported on fewer than 1 in 5 of these dates in earlier years (eBird also flags big counts and odd places for common birds). The CSV holds the rows shown.</p>`;
 }

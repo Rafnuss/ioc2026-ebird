@@ -2,21 +2,23 @@
 // Everything is computed in the selected scope. Anonymous lists (observer 0) count for
 // checklists and species elsewhere, but are never ranked as a person here.
 import { clNSpecies, clBirds, clLoc, clDate, clTime, clBirdingKm, isProper, counted } from "../store.js";
-import { $, esc, fmt, fmt1, dayLabel, checklistUrl, spLink, observerLink, profileUrl, setScope } from "../util.js";
+import { $, esc, fmt, fmt1, dayLabel, checklistUrl, spLink, observerLink, profileUrl, setScope, stickerImg } from "../util.js";
 import { spark } from "../charts.js";
 
 export const title = "Birders";
 
+// the leaderboard measures; the birder card shows one box per measure, with its rank
 const RANKS = [
   { k: "species", label: "Species", v: (x) => x.nsp, f: fmt, unit: "species" },
-  { k: "checklists", label: "Checklists", v: (x) => x.n, f: fmt, unit: "checklists" },
+  { k: "checklists", label: "Checklists", v: (x) => x.n, f: fmt, unit: "checklists", tip: "All checklists, complete or not" },
+  { k: "complete", label: "Complete lists", v: (x) => x.comp, f: fmt, unit: "complete lists", tip: "Checklists where every species detected was reported" },
   { k: "hours", label: "Hours", v: (x) => x.hours, f: fmt1, unit: "hours" },
-  { k: "km", label: "Km", v: (x) => x.km, f: fmt1, unit: "km" },
+  { k: "km", label: "Km", v: (x) => x.km, f: fmt1, unit: "km travelled", tip: "Distance of traveling checklists, by any means, at a birding pace (at most 10 km/h)" },
+  { k: "birds", label: "Birds counted", v: (x) => x.birds, f: fmt, unit: "birds counted", tip: "The numbers on all their checklists, added up" },
   { k: "spec", label: "Specialities", v: (x) => x.spec.length, f: fmt, unit: "specialities" },
   { k: "days", label: "Days", v: (x) => x.ndays, f: fmt, unit: "days" },
-  { k: "media", label: "Media", v: (x) => x.media, f: fmt, unit: "photos & recordings" },
-  { k: "lifers", label: "Lifers for NA & EU", v: (x) => x.neo, f: fmt, unit: "species absent from both North America and Europe",
-    tip: "Species found neither in North America (ABA area) nor in Europe: a lifer for birders from both" },
+  { k: "media", label: "Media", v: (x) => x.media, f: fmt, unit: "photos & recordings", tip: "Photos, sound recordings and videos" },
+  { k: "mediasp", label: "Species with media", v: (x) => x.mediasp, f: fmt, unit: "species with media", tip: "Species with at least one photo, recording or video" },
 ];
 const rankOf = (k) => RANKS.find((r) => r.k === k) || RANKS[0];
 
@@ -55,10 +57,12 @@ function prep(ctx) {
     r.n++;
     for (let j = D.obs.off[i]; j < D.obs.off[i + 1]; j++) r.sp.add(D.obs.sp[j]);
   }
-  const bySpecies = [...people].sort((a, b) => b.nsp - a.nsp);
-  const spRank = new Map();
-  bySpecies.forEach((x, k) => spRank.set(x.i, k > 0 && bySpecies[k - 1].nsp === x.nsp ? spRank.get(bySpecies[k - 1].i) : k + 1));
-  c = { people, evObs, dayLists: [...dayLists.values()], spRank };
+  // rank of a value for each measure (ties share a rank), the number ranked and the top value
+  const ranks = new Map(RANKS.map((r) => {
+    const vals = people.map(r.v).filter((v) => v > 0).sort((a, b) => b - a);
+    return [r.k, { n: vals.length, top: vals[0] || 0, of: (v) => (v > 0 ? vals.findIndex((w) => w <= v) + 1 : null) }];
+  }));
+  c = { people, evObs, dayLists: [...dayLists.values()], ranks };
   c.records = records(ctx, c);
   cache.set(V, c);
   return c;
@@ -163,7 +167,9 @@ export function mount(el) {
   });
   el.addEventListener("click", (e) => {
     const b = e.target.closest("[data-pick]");
-    if (b) choose(Number(b.dataset.pick));
+    if (b && !e.target.closest("a[target]")) { e.preventDefault(); choose(Number(b.dataset.pick)); }
+    const rb = e.target.closest("#bd-me [data-rank]");
+    if (rb && lastCtx) { showAll = false; lastCtx.go("birders", clean({ rank: rb.dataset.rank, me: lastCtx.params.get("me") })); }
     const s = e.target.closest("[data-scope-to]");
     if (s) setScope(s.dataset.scopeTo);
   });
@@ -249,9 +255,9 @@ function drawBoard(ctx) {
   }
   $(".bd-lb", el).innerHTML = shown.length ? shown.map((d) => {
     const ob = ctx.D.observers[d.x.i];
-    return `<li class="${d.x.i === me ? "me" : ""}${d.gap ? " gap" : ""}">
+    return `<li class="pick${d.x.i === me ? " me" : ""}${d.gap ? " gap" : ""}" data-pick="${d.x.i}" title="Show ${esc(ob.n)}'s card">
       <span class="rk">${d.rk}</span>
-      <span class="who"><a class="nm" href="${href({ rank: r.k, me: d.x.i })}" title="Show ${esc(ob.n)}'s card">${esc(ob.n)}</a>${ob.p ? `<span class="pres" title="Presented at the congress">talk</span>` : ""}</span>
+      <span class="who"><a class="nm" href="${href({ rank: r.k, me: d.x.i })}">${esc(ob.n)}</a>${ob.p ? `<span class="pres" title="Presented at the congress">talk</span>` : ""}</span>
       <span class="barcell" aria-hidden="true"><i style="width:${(100 * d.v) / max}%"></i></span>
       <span class="val num" title="${esc(r.f(d.v))} ${esc(r.unit)}">${r.f(d.v)}</span>
     </li>`;
@@ -278,6 +284,7 @@ function drawMe(ctx) {
   const x = V.observers()[me];
   const url = profileUrl(ob.h);
   const head = `<div class="me-name">${esc(ob.n)}${ob.p ? `<span class="badge">Presenter</span>` : ""}${url ? `<a class="small bd-prof" href="${url}" target="_blank" rel="noopener">eBird profile ↗</a>` : ""}</div>`;
+  const ml = x ? macaulayUrl(ob, V) : null;
   if (!x) {
     const other = ctx.scope === "congress" ? "trip" : "congress";
     el.innerHTML = `${head}<p class="muted small bd-hint">No checklists in this scope.</p>
@@ -299,21 +306,18 @@ function drawMe(ctx) {
   const topMates = [...mates].sort((a, b) => b[1] - a[1] || D.observers[a[0]].n.localeCompare(D.observers[b[0]].n)).slice(0, 8);
   const specAll = D.specialties.filter(counted);
   const got = new Set(x.spec);
-  const rank = c.spRank.get(me);
-  const stat = (v, l) => `<div class="stat"><span class="value num">${v}</span><span class="label">${l}</span></div>`;
   const listLine = (i, lbl) => `<li><span class="lbl">${lbl}</span> <a href="${checklistUrl(D.cl.sub[i])}" target="_blank" rel="noopener">${dayLabel(clDate(i))}${clTime(i) ? ` ${clTime(i)}` : ""}</a> · ${esc(clLoc(i)[0])} · ${clNSpecies(i)} species</li>`;
   const rk = rankOf(ctx.params.get("rank")).k;
+  const box = (r) => {
+    const v = r.v(x), R = c.ranks.get(r.k), at = R.of(v);
+    const val = r.k === "spec" ? `${got.size}<small>/${specAll.length}</small>` : r.f(v);
+    return `<button type="button" class="stat me-box" data-rank="${r.k}" aria-pressed="${r.k === rk}" title="Rank the leaderboard by ${esc(r.label.toLowerCase())}">
+      <span class="value num">${val}</span><span class="label">${esc(r.unit)}</span>
+      <span class="me-rank">${at ? `<b>#${at}</b> of ${fmt(R.n)}` : "not ranked"} · top ${r.f(R.top)}</span></button>`;
+  };
   el.innerHTML = `${head}
-    <div class="me-grid">
-      ${stat(fmt(x.nsp), x.nsp ? `species · #${rank} of ${fmt(c.people.length)}` : "species")}
-      ${stat(fmt(x.n), "checklists")}
-      ${stat(fmt1(x.hours), "hours")}
-      ${stat(fmt1(x.km), "km on foot")}
-      ${stat(fmt(x.ndays), "days")}
-      ${stat(`${got.size}<small>/${specAll.length}</small>`, "specialities")}
-      ${stat(fmt(x.media), "photos & recordings")}
-      ${stat(fmt(x.merlin), "lists with Merlin")}
-    </div>
+    ${ml ? `<a class="chip bd-ml" href="${ml}" target="_blank" rel="noopener">Best photos & sounds of the trip on Macaulay Library ↗</a>` : ""}
+    <div class="me-grid">${RANKS.map(box).join("")}</div>
     <div class="lbl bd-lbl">Specialities</div>
     <div class="me-spec">${specAll.map((s) => `<span class="${got.has(s) ? "got" : ""}">${spLink(s)}</span>`).join("")}</div>
     <div class="lbl bd-lbl">Checklists per day</div>
@@ -322,6 +326,7 @@ function drawMe(ctx) {
       ${best != null ? listLine(best, "Best list") : ""}
       ${listLine(x.first, "First")}
       ${x.last !== x.first ? listLine(x.last, "Last") : ""}
+      ${x.merlin ? `<li><span class="lbl">Merlin</span> used on ${fmt(x.merlin)} list${x.merlin > 1 ? "s" : ""}</li>` : ""}
     </ul>
     ${topMates.length ? `<div class="lbl bd-lbl">Birded most with</div>
     <ul class="bd-mates">${topMates.map(([o, k]) => `<li><a href="${href({ rank: rk, me: o })}">${esc(D.observers[o].n)}</a> <span class="muted small">${k} outing${k > 1 ? "s" : ""}</span></li>`).join("")}</ul>` : ""}
@@ -335,7 +340,35 @@ function drawMe(ctx) {
   })), { height: 56 });
 }
 
+// Macaulay Library: this birder's media in the scope's months, best rated first. The
+// profile handle is the base64 of eBird's user number.
+function macaulayUrl(ob, V) {
+  if (!ob.h) return null;
+  let id;
+  try { id = atob(ob.h); } catch { return null; }
+  if (!/^\d+$/.test(id)) return null;
+  const a = ctxDay(V, 0), b = ctxDay(V, V.days.length - 1);
+  return `https://media.ebird.org/catalog?userId=USER${id}&regionCode=MX&beginYear=${a[0]}&beginMonth=${a[1]}&endYear=${b[0]}&endMonth=${b[1]}&sort=rating_rank_desc`;
+}
+const ctxDay = (V, k) => lastCtx.D.days[V.days[k]].split("-").map(Number);
+
 // ---- records ----------------------------------------------------------------------------
+// each record has a mascot (a sticker of a local bird that fits the record)
+const MASCOT = {
+  species: "tromoc",    // Tropical Mockingbird: a bit of every species
+  long: "blkvul",       // Black Vulture: circles for hours
+  km: "lesroa1",        // Lesser Roadrunner
+  birds: "grtgra",      // Great-tailed Grackle: the flocks
+  party: "socfly1",     // Social Flycatcher
+  early: "clcrob",      // Clay-colored Thrush: the early bird gets the worm
+  late: "motowl",       // Mottled Owl
+  daylists: "cinhum1",  // Cinnamon Hummingbird: never stops
+  dayspecies: "ocetur1",// Ocellated Turkey: a big day
+  spec: "yucjay1",      // Yucatan Jay
+  days: "magfri",       // Magnificent Frigatebird: weeks on the wing
+  media: "kebtou1",     // Keel-billed Toucan: everybody's photo
+  first: "whwdov",      // White-winged Dove: the first call of the morning
+};
 const hm = (min) => `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, "0")}`;
 
 function records(ctx, c) {
@@ -356,7 +389,7 @@ function records(ctx, c) {
   // left running all day for one bird does not win
   const real = people.filter((i) => isProper(i) && clNSpecies(i) >= 20);
   cl("long", "Longest checklist", top(real, (i) => (D.cl.dur[i] > 0 ? D.cl.dur[i] : null)), hm, "");
-  cl("km", "Longest walk", top(real, (i) => clBirdingKm(i) || null), fmt1, "km");
+  cl("km", "Longest distance", top(real, (i) => clBirdingKm(i) || null), fmt1, "km");
   cl("birds", "Most birds counted", top(people, (i) => clBirds(i) || null), fmt, "birds");
   cl("party", "Biggest party", top(people, (i) => D.cl.party[i]), fmt, "observers");
   // day starts at 04:00: an owling list at 01:30 is late, not early
@@ -410,7 +443,9 @@ function drawRecords(ctx) {
     } else if (r.day != null) {
       where = dayLabel(D.days[r.day]);
     }
-    return `<div class="record">
+    const m = D.spByCode.get(MASCOT[r.key]);
+    return `<div class="record${m != null && D.species[m].img ? " has-img" : ""}">
+      ${m != null && D.species[m].img ? `<div class="rec-img" title="${esc(D.species[m].en)}">${stickerImg(m, "sticker")}</div>` : ""}
       <div class="ttl">${esc(r.ttl)}</div>
       <div class="val num">${r.val}${r.unit ? `<small> ${esc(r.unit)}</small>` : ""}</div>
       <div class="who">${observerLink(r.o)}${extra}</div>
@@ -423,10 +458,10 @@ function drawRecords(ctx) {
 export function info() {
   return `
   <h3>Leaderboard</h3>
-  <p>Every attendee with at least one checklist in the selected scope, ranked by the chosen measure. Ties share a rank. <b>Species</b>: distinct species on their checklists (shared copies of a group's list count for each member). <b>Hours</b>: the duration entered on each checklist, summed (incidental lists have none). <b>Km</b>: distance of traveling checklists only, and only when the pace is at most 10 km/h, so drives are left out. <b>Specialities</b>: Yucatán Peninsula endemics, Cozumel endemics and near-endemics seen; the ones eBird hides or that may be extinct are shown but not scored. <b>Days</b>: days with at least one checklist. <b>Media</b>: photos, sound recordings and videos attached to their observations. <b>Lifers for NA &amp; EU</b>: species that occur neither in North America (ABA area) nor in Europe, so a lifer for birders from either; a rough measure of how "new" someone's list is.</p>
+  <p>Every attendee with at least one checklist in the selected scope, ranked by the chosen measure. Ties share a rank. <b>Species</b>: distinct species on their checklists (shared copies of a group's list count for each member). <b>Hours</b>: the duration entered on each checklist, summed (incidental lists have none). <b>Checklists</b>: all their checklists; <b>Complete lists</b>: only those where every species detected was reported. <b>Km</b>: distance entered on traveling checklists, on foot or otherwise, only when the pace is at most 10 km/h, so drives are left out. <b>Birds counted</b>: the numbers on their checklists added up (species marked "X" add nothing). <b>Specialities</b>: Yucatán Peninsula endemics, Cozumel endemics and near-endemics seen; the ones eBird hides or that may be extinct are shown but not scored. <b>Days</b>: days with at least one checklist. <b>Media</b>: photos, sound recordings and videos attached to their observations; <b>Species with media</b>: species with at least one of them. Click a row to open that birder's card.</p>
   <p>"Anonymous eBirder" lists (people who hide their name on eBird) are kept for the totals elsewhere, but they are many people under one name, so they never appear on the leaderboard or in the records.</p>
   <h3>Find yourself</h3>
-  <p>Type your name as eBird shows it. The card counts only checklists in the selected scope; switch scope to see the whole trip. "Birded most with" counts outings shared with other attendees (an eBird shared list, or the same place, start time and effort). The best list is the complete checklist with the most species.</p>
+  <p>Type your name as eBird shows it. The card counts only checklists in the selected scope; switch scope to see the whole trip. "Birded most with" counts outings shared with other attendees (an eBird shared list, or the same place, start time and effort). The best list is the complete checklist with the most species. Each box gives the birder's rank for that measure among attendees, and the top value; click a box to rank the leaderboard by it. The Macaulay Library link opens their photos and recordings from Mexico in the months of the scope, best rated first (only for birders whose eBird profile is known).</p>
   <h3>Records</h3>
-  <p>Most species in one list uses complete stationary, traveling or area checklists. The longest checklist and the longest walk use the same kind of list with at least 20 species, so a list left running all day for one bird does not win; the walk counts traveling lists at a birding pace (at most 10 km/h). Birds counted adds the numbers on one checklist (species marked "X" add nothing). The early bird is the earliest start from 04:00; the night owl the latest start, where lists started after midnight but before 04:00 count as late. "With N others" means other attendees shared that outing, so they hold the record too; "and N tied" means others reached the same value.</p>`;
+  <p>Most species in one list uses complete stationary, traveling or area checklists. The longest checklist and the longest distance use the same kind of list with at least 20 species, so a list left running all day for one bird does not win; the distance counts traveling lists, on foot or not, at a birding pace (at most 10 km/h). Birds counted adds the numbers on one checklist (species marked "X" add nothing). The early bird is the earliest start from 04:00; the night owl the latest start, where lists started after midnight but before 04:00 count as late. "With N others" means other attendees shared that outing, so they hold the record too; "and N tied" means others reached the same value.</p>`;
 }

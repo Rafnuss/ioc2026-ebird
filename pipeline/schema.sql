@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS hotspot (
   num_species_all_time  INTEGER
 );
 
--- Species ever recorded in an eBird region (for the lifer-o-meter).
+-- Species ever recorded in an eBird region (peninsula states and Mexico).
 CREATE TABLE IF NOT EXISTS region_species (
   region        TEXT,
   species_code  TEXT,

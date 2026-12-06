@@ -13,7 +13,7 @@ switch keeps the congress itself (30 Nov from the 18:00 opening to 5 Dec).
   birders, hours, birds, km) for the map bubbles, the per-day chart and the top locations;
   click a day to see only that day; time of day against the talk blocks.
 * **Species**: a ranking you can sort (checklists, reporting rate, birders, individuals, twitch
-  score, rarity, media) and filter (specialities, eBird rarities, lifers); a species card with an
+  score, rarity, media) and filter (specialities, eBird rarities); a species card with an
   illustration; the 19 endemics and specialities; the most twitched species (rarity in earlier
   years × birders who saw it); a phylogeny of everything seen (clootl). Click any species name
   anywhere to open its card.

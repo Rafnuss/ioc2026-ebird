@@ -93,8 +93,7 @@ def reference(api: EBird) -> None:
     upsert(con, "hotspot", hs)
     log.info("hotspots: %d", len(hs))
 
-    lif = CONFIG["lifers"]
-    spp_regions = STATES + ["MX"] + lif["aba"] + lif["europe"]
+    spp_regions = STATES + ["MX"]
     for reg in spp_regions:
         codes = api.spplist(reg) or []
         if not codes:
