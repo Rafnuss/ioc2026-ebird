@@ -13,7 +13,7 @@ let map = null, cur = null, fitted = null;
 
 const NOTE = {
   checklists: (V) => `${fmt(V.kpi.complete)} complete`,
-  species: (V) => `${V.kpi.specialties_found} of ${V.kpi.specialties_total} specialities`,
+  species: (V) => `${V.kpi.specialties_found} of ${V.kpi.specialties_all} specialities reported`,
   birders: () => "attendees with a checklist",
   hours: () => "person-hours in the field",
   birds: () => "once per outing",

@@ -203,7 +203,7 @@ function scrollToCard() {
 // ---- endemics ----------------------------------------------------------------------------
 function drawEndemics(V) {
   const S = V.species();
-  $("#sp-end-count", root).textContent = `${V.kpi.specialties_found} of ${V.kpi.specialties_total} found`;
+  $("#sp-end-count", root).textContent = `${V.kpi.specialties_found} of ${V.kpi.specialties_all} reported` + (V.kpi.specialties_all > V.kpi.specialties_total ? ` · ${V.kpi.specialties_all - V.kpi.specialties_total} not scored` : "");
   $("#sp-end-grid", root).innerHTML = D.specialties.map((s) => {
     const sp = D.species[s], x = S[s];
     const [lbl, cls] = STATUS[sp.st];

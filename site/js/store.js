@@ -129,6 +129,7 @@ export function view(scope) {
       events: ev.size, locations: locs.size,
       families: new Set([...sp].map((s) => D.species[s].famSci)).size,
       specialties_found: specTotal.filter((s) => sp.has(s)).length, specialties_total: specTotal.length,
+      specialties_all: D.specialties.length,
       anonymous: idx.filter((i) => D.cl.obs[i] === 0).length,
     };
   })();
