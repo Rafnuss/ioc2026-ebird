@@ -1,7 +1,7 @@
 // Birders page: leaderboard (rank by any metric), "find yourself" card, and records.
 // Everything is computed in the selected scope. Anonymous lists (observer 0) count for
 // checklists and species elsewhere, but are never ranked as a person here.
-import { clNSpecies, clBirds, clLoc, clDate, clTime, clBirdingKm, isProper, counted } from "../store.js";
+import { clNSpecies, clBirds, clLoc, clDate, clTime, isProper, counted } from "../store.js";
 import { $, esc, fmt, fmt1, dayLabel, checklistUrl, spLink, observerLink, profileUrl, setScope, stickerImg } from "../util.js";
 import { spark } from "../charts.js";
 import { networkData, drawNetwork, legendHtml } from "../network.js";
@@ -364,21 +364,13 @@ const ctxDay = (V, k) => lastCtx.D.days[V.days[k]].split("-").map(Number);
 // ---- records ----------------------------------------------------------------------------
 // each record has a mascot (a sticker of a local bird that fits the record)
 const MASCOT = {
-  species: "tromoc",    // Tropical Mockingbird: a bit of every species
-  long: "blkvul",       // Black Vulture: circles for hours
-  km: "lesroa1",        // Lesser Roadrunner
   birds: "grtgra",      // Great-tailed Grackle: the flocks
   party: "socfly1",     // Social Flycatcher
-  early: "clcrob",      // Clay-colored Thrush: the early bird gets the worm
-  late: "motowl",       // Mottled Owl
   daylists: "cinhum1",  // Cinnamon Hummingbird: never stops
   dayspecies: "ocetur1",// Ocellated Turkey: a big day
-  spec: "yucjay1",      // Yucatan Jay
   days: "magfri",       // Magnificent Frigatebird: weeks on the wing
   media: "kebtou1",     // Keel-billed Toucan: everybody's photo
-  first: "whwdov",      // White-winged Dove: the first call of the morning
 };
-const hm = (min) => `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, "0")}`;
 
 function records(ctx, c) {
   const { D, V } = ctx;
@@ -393,27 +385,13 @@ function records(ctx, c) {
   const add = (r) => { if (r) out.push(r); };
   const cl = (key, ttl, r, val, unit) => r && add({ key, ttl, i: r.i, o: D.cl.obs[r.i], val: val(r.v), unit });
 
-  cl("species", "Most species, one list", top(people.filter(isProper), clNSpecies), fmt, "species");
-  // effort records need a real birding list: complete, and at least 20 species, so a list
-  // left running all day for one bird does not win
-  const real = people.filter((i) => isProper(i) && clNSpecies(i) >= 20);
-  cl("long", "Longest checklist", top(real, (i) => (D.cl.dur[i] > 0 ? D.cl.dur[i] : null)), hm, "");
-  cl("km", "Longest distance", top(real, (i) => clBirdingKm(i) || null), fmt1, "km");
-  cl("birds", "Most birds counted", top(people, (i) => clBirds(i) || null), fmt, "birds");
-  cl("party", "Biggest party", top(people, (i) => D.cl.party[i]), fmt, "observers");
-  // day starts at 04:00: an owling list at 01:30 is late, not early
-  const early = top(people.filter((i) => D.cl.t[i] >= 240), (i) => -D.cl.t[i]);
-  if (early) add({ key: "early", ttl: "Early bird", i: early.i, o: D.cl.obs[early.i], val: clTime(early.i), unit: "start" });
-  const late = top(people.filter((i) => D.cl.t[i] >= 0), (i) => (D.cl.t[i] < 240 ? D.cl.t[i] + 1440 : D.cl.t[i]));
-  if (late) add({ key: "late", ttl: "Night owl", i: late.i, o: D.cl.obs[late.i], val: clTime(late.i), unit: "start" });
-
   // per person per day
   const dl = c.dayLists;
   const topDay = (score) => dl.reduce((b, r) => (b == null || score(r) > score(b) ? r : b), null);
-  const dn = topDay((r) => r.n);
-  if (dn) add({ key: "daylists", ttl: "Most lists in a day", o: dn.o, val: fmt(dn.n), unit: "checklists", day: dn.d, ties: dl.filter((r) => r.n === dn.n).length - 1 });
   const ds = topDay((r) => r.sp.size);
   if (ds) add({ key: "dayspecies", ttl: "Big day", o: ds.o, val: fmt(ds.sp.size), unit: "species in a day", day: ds.d, ties: dl.filter((r) => r.sp.size === ds.sp.size).length - 1 });
+  const dn = topDay((r) => r.n);
+  if (dn) add({ key: "daylists", ttl: "Most lists in a day", o: dn.o, val: fmt(dn.n), unit: "checklists", day: dn.d, ties: dl.filter((r) => r.n === dn.n).length - 1 });
 
   // per person
   const topP = (score, ok = () => true) => {
@@ -422,16 +400,14 @@ function records(ctx, c) {
     const b = rows.reduce((b, x) => (score(x) > score(b) ? x : b));
     return score(b) > 0 ? { x: b, ties: rows.filter((x) => score(x) === score(b)).length - 1 } : null;
   };
-  const tot = D.specialties.filter(counted).length;
-  const sp = topP((x) => x.spec.length);
-  if (sp) add({ key: "spec", ttl: "Most specialities", o: sp.x.i, val: `${sp.x.spec.length}<small>/${tot}</small>`, unit: "", ties: sp.ties });
   const dd = topP((x) => x.ndays);
   if (dd) add({ key: "days", ttl: "Most days in the field", o: dd.x.i, val: fmt(dd.x.ndays), unit: "days", ties: dd.ties });
   const md = topP((x) => x.media);
   if (md) add({ key: "media", ttl: "Most media", o: md.x.i, val: fmt(md.x.media), unit: "photos & recordings", ties: md.ties });
 
-  const first = people[0];
-  if (first != null) add({ key: "first", ttl: V.scope === "congress" ? "First list of the congress" : "First list of the trip", i: first, o: D.cl.obs[first], val: dayLabel(clDate(first)), unit: clTime(first) || "" });
+  // per checklist
+  cl("birds", "Most birds counted", top(people, (i) => clBirds(i) || null), fmt, "birds");
+  cl("party", "Biggest party", top(people, (i) => D.cl.party[i]), fmt, "observers");
 
   // checklist records: how many other attendees were on the same outing
   for (const r of out) if (r.i != null) r.with = [...(c.evObs.get(D.cl.ev[r.i]) || [])].filter((o) => o !== 0 && o !== r.o).length;
