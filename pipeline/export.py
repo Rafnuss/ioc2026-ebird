@@ -100,11 +100,15 @@ def export() -> None:
     # ---- observers: index 0 is the anonymous lists linked to the congress ------------
     presenters = {r[0] for r in con.execute(
         "SELECT ebird_name FROM participant_match WHERE p_role = 'presenter'")}
+    # country of the attendee's institution, from the congress abstract books (by hand,
+    # see scripts/attendee_affiliations.py); blank when unknown
+    with open(REF_DIR / "attendee_country.csv", newline="") as f:
+        country = {r["ebird_name"]: r["country"] for r in csv.DictReader(f) if r["country"]}
     observers = [{"n": ANONYMOUS, "s": "anonymous"}]
     for o in rows(con, """SELECT name, profile_handle, attendee_source FROM d_observer
                           WHERE role = 'attendee' ORDER BY n_species DESC, name"""):
         observers.append({"n": o["name"], "h": o["profile_handle"], "s": o["attendee_source"],
-                          "p": int(o["name"] in presenters)})
+                          "p": int(o["name"] in presenters), **({"c": country[o["name"]]} if o["name"] in country else {})})
     oidx = {o["n"]: i for i, o in enumerate(observers)}
 
     # ---- checklists ------------------------------------------------------------------

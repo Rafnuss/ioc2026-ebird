@@ -1,12 +1,20 @@
 // "Who birded with whom": attendees as circles (area = checklists), a line between two
-// attendees who shared outings (width = number of shared outings), colour = birding group
-// found by label propagation on that network. Drawn on a canvas with force-graph: zoom and
+// attendees who shared outings (width = number of shared outings), colour = where the
+// attendee's institution is, or the birding group found by label propagation on that network. Drawn on a canvas with force-graph: zoom and
 // pan keep lines and names at a constant size, and more names appear as you zoom in.
 import ForceGraph from "https://cdn.jsdelivr.net/npm/force-graph@1.52.1/+esm";
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 import { fmt, esc, cssVar } from "./util.js";
 
 const GROUP_COLORS = 10;
+
+// colour by the country of the attendee's institution, in six groups (D.observers[i].c)
+const LATAM = new Set("AR BO BR BZ CL CO CR CU DO EC GT GY HN HT JM NI PA PE PR PY SR SV TT UY VE".split(" "));
+const EUROPE = new Set("AL AT BA BE BG BY CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LT LU LV MD ME MK MT NL NO PL PT RO RS SE SI SK UA".split(" "));
+export const REGIONS = ["USA", "Canada", "Mexico", "Latin America", "Europe", "Rest of the world"];
+const regionOf = (c) => (!c ? -1 : c === "US" ? 0 : c === "CA" ? 1 : c === "MX" ? 2 : LATAM.has(c) ? 3 : EUROPE.has(c) ? 4 : 5);
+let countryName = (c) => c;
+try { const dn = new Intl.DisplayNames(["en"], { type: "region" }); countryName = (c) => dn.of(c) || c; } catch (e) { /* old browser */ }
 
 // evObs: outing -> Set of observer indexes; obs: V.observers(); names: D.observers
 export function networkData(evObs, obs, names) {
@@ -28,7 +36,7 @@ export function networkData(evObs, obs, names) {
     return { source: a, target: b, n };
   });
   const nodes = [...ids].map((i) => ({
-    id: i, n: obs[i]?.n || 0, name: names[i].n, p: names[i].p,
+    id: i, n: obs[i]?.n || 0, name: names[i].n, p: names[i].p, c: names[i].c, reg: regionOf(names[i].c),
     deg: [...adj.get(i).values()].reduce((s, v) => s + v, 0), mates: adj.get(i).size,
   })).sort((a, b) => b.deg - a.deg || a.id - b.id);   // most connected first: they get the names
   nodes.forEach((d, k) => { d.rank = k; });
@@ -55,7 +63,7 @@ export function networkData(evObs, obs, names) {
 
 // one graph per container, given a scope's network. Returns focus(me).
 let G = null, host = null;
-const st = { hover: null, me: null, focus: null, on: null, fitted: false, net: null };
+const st = { hover: null, me: null, focus: null, on: null, fitted: false, net: null, by: "country" };
 const col = {};
 const readTheme = () => Object.assign(col, {
   ink: cssVar("--ink"), ink2: cssVar("--ink-2"), ink3: cssVar("--ink-3"), surface: cssVar("--surface"), hi: cssVar("--highlight"),
@@ -87,7 +95,7 @@ export function drawNetwork(el, net, onPick) {
       // the mouse wheel scrolls the page; pinch (ctrl + wheel) or ctrl/⌘ + scroll zooms
       .enableZoomInteraction((e) => e.type !== "wheel" || e.ctrlKey || e.metaKey)
       .nodeId("id")
-      .nodeLabel((d) => `<b>${esc(d.name)}</b>${d.p ? " · talk" : ""}<br>${fmt(d.n)} checklists<br>birded with ${d.mates} attendee${d.mates > 1 ? "s" : ""} on ${fmt(d.deg)} shared outing${d.deg > 1 ? "s" : ""}`)
+      .nodeLabel((d) => `<b>${esc(d.name)}</b>${d.p ? " · talk" : ""}${d.c ? `<br>${esc(countryName(d.c))}` : ""}<br>${fmt(d.n)} checklists<br>birded with ${d.mates} attendee${d.mates > 1 ? "s" : ""} on ${fmt(d.deg)} shared outing${d.deg > 1 ? "s" : ""}`)
       .linkLabel((l) => `${esc(l.source.name)} &amp; ${esc(l.target.name)}: ${fmt(l.n)} shared outing${l.n > 1 ? "s" : ""}`)
       .linkColor((l) => {
         if (!st.on) return fade(col.ink3, 0.4);
@@ -101,7 +109,8 @@ export function drawNetwork(el, net, onPick) {
         const r = st.R(d);
         ctx.globalAlpha = st.on && !st.on.has(d.id) ? 0.15 : 1;
         ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, 2 * Math.PI);
-        ctx.fillStyle = d.g < 0 ? col.ink3 : d3.schemeTableau10[d.g]; ctx.fill();
+        const k = st.by === "country" ? d.reg : d.g;
+        ctx.fillStyle = k < 0 ? col.ink3 : d3.schemeTableau10[k]; ctx.fill();
         ctx.lineWidth = (d.id === st.me ? 3.5 : 1.2) / s;
         ctx.strokeStyle = d.id === st.me ? col.hi : col.surface; ctx.stroke();
         ctx.globalAlpha = 1;
@@ -156,5 +165,19 @@ export function drawNetwork(el, net, onPick) {
   return (me) => { st.me = net.adj.has(me) ? me : null; refocus(); };
 }
 
-export const legendHtml = (net) => `${fmt(net.nodes.length)} attendees shared at least one of ${fmt(net.shared)} shared outings.
-  <span class="net-key"><i class="c"></i>size: checklists</span><span class="net-key"><i class="l"></i>width: outings together</span><span class="net-key"><i class="g"></i>colour: birding group</span>`;
+// colour by "country" (of the institution) or "group" (birding group); repaints
+export function colorBy(by) { st.by = by; G?.nodeColor(G.nodeColor()); repaint(); }
+
+export const legendHtml = (net) => {
+  const keys = st.by === "country"
+    ? REGIONS.map((r, k) => [r, d3.schemeTableau10[k], net.nodes.filter((d) => d.reg === k).length])
+        .filter((x) => x[2]).concat([["unknown", "var(--ink-3)", net.nodes.filter((d) => d.reg < 0).length]])
+        .map(([r, c, n]) => `<span class="net-key" title="${n} attendees"><i class="s" style="background:${c}"></i>${r}</span>`).join("")
+    : `<span class="net-key"><i class="g"></i>one colour per birding group</span>`;
+  return `<span class="net-line">${fmt(net.nodes.length)} attendees shared at least one of ${fmt(net.shared)} shared outings.
+  <span class="net-key"><i class="c"></i>size: checklists</span><span class="net-key"><i class="l"></i>width: outings together</span></span>
+  <span class="net-line"><span class="chips net-by" role="group" aria-label="Colour by">
+    <button class="chip" type="button" data-by="country" aria-pressed="${st.by === "country"}">Country</button>
+    <button class="chip" type="button" data-by="group" aria-pressed="${st.by === "group"}">Birding group</button>
+  </span>${keys}</span>${st.by === "country" ? `<span class="net-line net-fine">Country of the institution given in the congress programme, not nationality.</span>` : ""}`;
+};

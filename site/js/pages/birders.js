@@ -4,7 +4,7 @@
 import { clNSpecies, clBirds, clLoc, clDate, clTime, isProper, counted } from "../store.js";
 import { $, esc, fmt, fmt1, dayLabel, checklistUrl, spLink, observerLink, profileUrl, setScope, stickerImg } from "../util.js";
 import { spark } from "../charts.js";
-import { networkData, drawNetwork, legendHtml } from "../network.js";
+import { networkData, drawNetwork, legendHtml, colorBy } from "../network.js";
 
 export const title = "Birders";
 
@@ -445,7 +445,14 @@ function drawNet(ctx) {
   // draw once per scope (and when the page is shown, so the box has its width)
   if (netOf !== c || ctx.changed === "page" || ctx.changed === "mount") {
     if (!c.net) c.net = networkData(c.evObs, ctx.V.observers(), ctx.D.observers);
-    $(".bd-net-note").innerHTML = legendHtml(c.net);
+    const note = $(".bd-net-note");
+    note.innerHTML = legendHtml(c.net);
+    note.onclick = (e) => {
+      const b = e.target.closest("[data-by]");
+      if (!b) return;
+      colorBy(b.dataset.by);
+      note.innerHTML = legendHtml(c.net);
+    };
     netFocus = drawNetwork($(".bd-net"), c.net, (i) => lastCtx?.go("birders", clean({ rank: lastCtx.params.get("rank"), me: i })));
     netOf = c;
   }
