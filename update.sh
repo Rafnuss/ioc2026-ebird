@@ -5,6 +5,8 @@
 #                           (the push redeploys the site on GitHub Pages)
 #   ./update.sh --no-push   the same, but stop before committing (look at it first with
 #                           python3 -m http.server -d site 8000)
+#   REFRESH_ALL=1 ./update.sh   also download every checklist of the window again, to pick
+#                           up photos, sounds and edits added to older lists (slower)
 #
 # API responses are cached in data/raw/, so a run only asks eBird for what can have
 # changed: the feed of recent days, new checklists, and edits to the last few days.

@@ -18,6 +18,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import logging
+import os
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -359,7 +360,10 @@ def checklists(api: EBird) -> None:
     else:
         have = {r[0] for r in con.execute("SELECT sub_id FROM checklist")}
     # Checklists of the last days can still be edited: refresh those too.
-    recent = (today_local() - dt.timedelta(days=RECENT_DAYS)).isoformat()
+    # REFRESH_ALL=1 downloads every checklist again (photos and sounds are often added
+    # weeks later, and observers edit old lists): about one API call per checklist.
+    recent = (WINDOW_START if os.environ.get("REFRESH_ALL")
+              else today_local() - dt.timedelta(days=RECENT_DAYS)).isoformat()
     todo = [r["sub_id"] for r in con.execute(
         "SELECT sub_id, obs_date FROM feed WHERE in_window = 1")
         if r["sub_id"] not in have]
