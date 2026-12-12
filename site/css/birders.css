@@ -138,3 +138,12 @@
 .bd-mapcard { position: relative; padding: 0; overflow: hidden; height: min(60vh, 560px); min-height: 340px; }
 .bd-mapcard .bd-map { position: absolute; inset: 0; }
 .bd-map-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; background: var(--surface); padding: 8px 12px; border-radius: 8px; }
+
+/* laptop and wider: the six records on one row, the sticker smaller in the top corner */
+@media (min-width: 1200px) {
+  .bd-records { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .bd-records .record.has-img { padding-right: 14px; }
+  .bd-records .rec-img { width: 58px; height: 58px; top: 8px; right: 6px; transform: rotate(-4deg); }
+  .bd-records .record:hover .rec-img { transform: rotate(3deg) scale(1.06); }
+  .bd-records .record .ttl { padding-right: 52px; min-height: 2.8em; align-items: flex-start; }
+}

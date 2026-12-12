@@ -413,7 +413,7 @@ function records(ctx, c) {
   const dd = topP((x) => x.ndays);
   if (dd) add({ key: "days", ttl: "Most days in the field", o: dd.x.i, val: fmt(dd.x.ndays), unit: "days", ties: dd.ties });
   const md = topP((x) => x.media);
-  if (md) add({ key: "media", ttl: "Most media", o: md.x.i, val: fmt(md.x.media), unit: "photos & recordings", ties: md.ties });
+  if (md) add({ key: "media", ttl: "Most media", o: md.x.i, val: fmt(md.x.media), unit: "media", ties: md.ties });
 
   // per checklist
   cl("birds", "Most birds counted", top(people, (i) => clBirds(i) || null), fmt, "birds");
