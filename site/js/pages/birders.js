@@ -1,10 +1,11 @@
 // Birders page: leaderboard (rank by any metric), "find yourself" card, and records.
 // Everything is computed in the selected scope. Anonymous lists (observer 0) count for
 // checklists and species elsewhere, but are never ranked as a person here.
-import { clNSpecies, clBirds, clLoc, clDate, clTime, isProper, counted } from "../store.js";
+import { clNSpecies, clBirds, clLoc, clDate, clTime, clHours, clBirdingKm, isProper, counted } from "../store.js";
 import { $, esc, fmt, fmt1, dayLabel, checklistUrl, spLink, observerLink, profileUrl, setScope, stickerImg } from "../util.js";
 import { spark } from "../charts.js";
 import { networkData, drawNetwork, legendHtml, colorBy } from "../network.js";
+import { createMap } from "../map.js";
 
 export const title = "Birders";
 
@@ -90,6 +91,14 @@ export function mount(el) {
         <button class="chip" id="bd-random" type="button" title="Show a random attendee">Surprise me</button>
       </div>
       <div id="bd-me"></div>
+    </div>
+  </div>
+  <div class="block bd-mapblock">
+    <div class="block-head"><h2 id="bd-map-title">Where they birded</h2><span class="muted small" id="bd-map-note"></span></div>
+    <div class="card bd-mapcard">
+      <div class="bd-map"></div>
+      <div class="map-legend" id="bd-legend"></div>
+      <p class="bd-map-empty muted small" hidden></p>
     </div>
   </div>
   <div class="block">
@@ -235,6 +244,7 @@ export function render(ctx) {
   }
   drawNet(ctx);
   drawMe(ctx);
+  drawMap(ctx);
   // a birder picked while the card is off screen (one column on a phone, or far down the
   // leaderboard): bring the card into view
   const me = meOf(ctx);
@@ -439,6 +449,88 @@ function drawRecords(ctx) {
   }).join("");
 }
 
+// ---- map of the selected birder's locations ------------------------------------------------
+// one bubble per location, sized and coloured by the leaderboard's measure, counted on
+// this birder's checklists there
+let bmap = null, bmapFit = null;
+function locValues(ctx, me, k) {
+  const { D, V } = ctx;
+  const out = new Map(), sets = new Map();
+  const add = (l, v) => out.set(l, (out.get(l) || 0) + v);
+  const addSet = (l, x) => { let s = sets.get(l); if (!s) sets.set(l, (s = new Set())); s.add(x); };
+  const spec = new Set(D.specialties.filter(counted));
+  for (const i of V.idx) {
+    if (D.cl.obs[i] !== me) continue;
+    const l = D.cl.loc[i];
+    if (k === "checklists") add(l, 1);
+    else if (k === "complete") add(l, D.cl.comp[i] ? 1 : 0);
+    else if (k === "hours") add(l, clHours(i));
+    else if (k === "km") add(l, clBirdingKm(i));
+    else if (k === "birds") add(l, clBirds(i));
+    else if (k === "days") addSet(l, D.cl.day[i]);
+    else {
+      if (!sets.has(l)) sets.set(l, new Set());
+      for (let j = D.obs.off[i]; j < D.obs.off[i + 1]; j++) {
+        const s = D.obs.sp[j], md = D.mediaByObs.get(j), nm = md ? md[0] + md[1] + md[2] : 0;
+        if (k === "species") addSet(l, s);
+        else if (k === "spec") { if (spec.has(s)) addSet(l, s); }
+        else if (k === "media") add(l, nm);
+        else if (k === "mediasp") { if (nm > 0) addSet(l, s); }
+      }
+    }
+  }
+  for (const [l, set] of sets) if (set.size || !out.has(l)) out.set(l, Math.max(out.get(l) || 0, set.size));
+  return out;
+}
+
+function drawMap(ctx) {
+  const { D, V } = ctx;
+  const me = meOf(ctx), r = rankOf(ctx.params.get("rank"));
+  const block = $(".bd-mapblock");
+  const mine = me == null ? [] : V.idx.filter((i) => D.cl.obs[i] === me);
+  block.hidden = me == null;
+  if (me == null) return;
+  $("#bd-map-title").textContent = `Where ${D.observers[me].n} birded`;
+  const vals = locValues(ctx, me, r.k);
+  const rows = [...vals].map(([l, v]) => ({ l, v, lat: D.locs[l][1], lng: D.locs[l][2] }));
+  const shown = rows.filter((x) => x.v > 0);
+  const nLoc = new Set(mine.map((i) => D.cl.loc[i])).size;
+  $("#bd-map-note").textContent = mine.length
+    ? `${fmt(nLoc)} location${nLoc > 1 ? "s" : ""}${shown.length < nLoc ? `, ${fmt(shown.length)} with ${r.unit}` : ""} · bubbles by ${r.label.toLowerCase()}`
+    : "";
+  const empty = $(".bd-map-empty");
+  empty.hidden = mine.length > 0;
+  if (!mine.length) empty.textContent = "No checklists in this scope.";
+  if (!bmap) bmap = createMap($(".bd-map"), { venue: D.meta.venue, popup: (l) => mapPopup(lastCtx, l) });
+  bmap.syncTheme();
+  if (["mount", "page", "resize"].includes(ctx.changed)) bmap.resize();
+  bmap.update(rows);
+  const max = Math.max(0, ...shown.map((x) => x.v)), min = Math.min(...shown.map((x) => x.v));
+  $("#bd-legend").innerHTML = shown.length ? `
+    <span class="lg-title">${esc(r.label)} per location</span>
+    <span class="ramp"><i></i></span>
+    <span class="ramp-lbl"><span>${r.f(min)}</span><span>${r.f(max)}</span></span>
+    <span><i class="venue"></i>Congress venue</span>` : `<span class="lg-title">No ${esc(r.unit)} here</span>`;
+  // frame this birder's places when the birder or the scope changes
+  const key = `${me}|${ctx.scope}`;
+  if (bmapFit !== key) { bmap.fit(ctx.scope, rows); bmapFit = key; }
+}
+
+function mapPopup(ctx, l) {
+  const { D, V } = ctx;
+  const me = meOf(ctx);
+  const idx = V.idx.filter((i) => D.cl.obs[i] === me && D.cl.loc[i] === l)
+    .sort((a, b) => D.cl.day[a] - D.cl.day[b] || D.cl.t[a] - D.cl.t[b]);
+  const sp = new Set();
+  for (const i of idx) for (let j = D.obs.off[i]; j < D.obs.off[i + 1]; j++) sp.add(D.obs.sp[j]);
+  const r = rankOf(ctx.params.get("rank")), v = locValues(ctx, me, r.k).get(l) || 0;
+  const hs = D.locs[l][6] ? `<a class="pop-eb" href="https://ebird.org/hotspot/${D.locs[l][6]}" target="_blank" rel="noopener">Open on eBird ↗</a>` : "";
+  return `<div class="pop"><h4>${esc(D.locs[l][0])}</h4>${hs}
+    <div class="row"><b>${r.f(v)}</b> ${esc(r.unit)} · ${fmt(idx.length)} checklist${idx.length > 1 ? "s" : ""} · ${fmt(sp.size)} species</div>
+    ${idx.slice(0, 8).map((i) => `<div class="row"><a href="${checklistUrl(D.cl.sub[i])}" target="_blank" rel="noopener">${dayLabel(D.days[D.cl.day[i]], false)}${clTime(i) ? " " + clTime(i) : ""}</a> · <b>${clNSpecies(i)}</b> spp</div>`).join("")}
+    ${idx.length > 8 ? `<div class="row">+${fmt(idx.length - 8)} more</div>` : ""}</div>`;
+}
+
 // ---- network of shared outings ------------------------------------------------------------
 function drawNet(ctx) {
   const c = prep(ctx);
@@ -467,6 +559,8 @@ export function info() {
   <p>"Anonymous eBirder" lists (people who hide their name on eBird) are kept for the totals elsewhere, but they are many people under one name, so they never appear on the leaderboard or in the records.</p>
   <h3>Find yourself</h3>
   <p>Type your name as eBird shows it. The card counts only checklists in the selected scope; switch scope to see the whole trip. "Birded most with" counts outings shared with other attendees (an eBird shared list, or the same place, start time and effort). The best list is the complete checklist with the most species. Each box gives the birder's rank for that measure among attendees, and the top value; click a box to rank the leaderboard by it. The Macaulay Library link opens their photos and recordings from Mexico in the months of the scope, best rated first (only for birders whose eBird profile is known).</p>
+  <h3>Where they birded</h3>
+  <p>The map shows the selected birder's locations in the scope, one bubble per place, sized and coloured by the measure chosen above the leaderboard (species seen there, checklists, hours, media…). Click a bubble for that birder's checklists at the place.</p>
   <h3>Who birded with whom</h3>
   <p>Each circle is an attendee who shared at least one outing with another attendee (an eBird shared checklist, or the same place, start time and effort); its area follows their number of checklists. A line joins two attendees who birded together, thicker for more shared outings. Colours are birding groups, found from the network itself (people who mostly birded with each other); grey circles belong to small groups. Hover a circle to see who they birded with, click it to open their card, drag a circle to move it or the background to pan. Pinch, or hold ctrl/⌘ while scrolling, to zoom (or use the + and − buttons); more names appear as you zoom in.</p>
   <h3>Records</h3>
