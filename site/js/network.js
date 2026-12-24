@@ -179,5 +179,5 @@ export const legendHtml = (net) => {
   <span class="net-line"><span class="chips net-by" role="group" aria-label="Colour by">
     <button class="chip" type="button" data-by="country" aria-pressed="${st.by === "country"}">Country</button>
     <button class="chip" type="button" data-by="group" aria-pressed="${st.by === "group"}">Birding group</button>
-  </span>${keys}</span>${st.by === "country" ? `<span class="net-line net-fine">Country of the institution given in the congress programme, not nationality.</span>` : ""}`;
+  </span>${keys}</span>${st.by === "country" ? `<span class="net-line net-fine">Country of the institution, from the congress programme or publications, not nationality.</span>` : ""}`;
 };

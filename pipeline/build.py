@@ -129,6 +129,17 @@ def _attendee_trips(con) -> None:
         log.warning("some attendees started their trip before window_start: consider %s", min(starts))
 
 
+def _excluded_records(con) -> None:
+    """Sightings left out by hand (data/reference/excluded_records.csv): the rest of the
+    checklist still counts."""
+    con.execute("DROP TABLE IF EXISTS excluded_record")
+    con.execute("CREATE TABLE excluded_record (sub_id TEXT, species_code TEXT, note TEXT, "
+                "PRIMARY KEY (sub_id, species_code))")
+    with open(REF_DIR / "excluded_records.csv", newline="") as f:
+        con.executemany("INSERT INTO excluded_record VALUES (?, ?, ?)",
+                        [(r["sub_id"], r["species_code"], r["note"]) for r in csv.DictReader(f)])
+
+
 def build() -> None:
     con = connect()
     v = CONFIG["venue"]
@@ -140,6 +151,7 @@ def build() -> None:
     cs, ce = CONGRESS_START.isoformat(), CONGRESS_END.isoformat()
     host = CONFIG["regions"]["host_subnational2"]
 
+    _excluded_records(con)
     con.executescript("""
     DROP TABLE IF EXISTS d_obs;
     -- One row per checklist and species. Subspecies groups, forms, intergrades and
@@ -157,6 +169,8 @@ def build() -> None:
            OR (t.category IN ('issf','form','intergrade','domestic') AND t.report_as IS NOT NULL))
       AND COALESCE(o.how_many, 1) > 0
       AND COALESCE(o.exotic, '') <> 'X'
+      AND NOT EXISTS (SELECT 1 FROM excluded_record x
+                      WHERE x.sub_id = o.sub_id AND x.species_code = o.species_code)
     GROUP BY 1, 2;
     CREATE INDEX ix_dobs_sub ON d_obs(sub_id);
     CREATE INDEX ix_dobs_sp ON d_obs(species_code);

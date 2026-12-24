@@ -49,6 +49,9 @@ at least two congress days, or near the venue during the congress. Only attendee
 or were made by the venue during the congress; they count for checklists and species, never
 as a person.
 
+Single doubtful sightings can be left out in `data/reference/excluded_records.csv`; the rest
+of the checklist still counts.
+
 The window starts on 15 Nov, the day the earliest attendee began the trip that took them
 to the congress; the build log reports this check (`attendee trips: ...`).
 
